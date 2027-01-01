@@ -1,0 +1,2948 @@
+{
+  "schema": 1,
+  "version": "2027.01.01",
+  "name": "DAYBREAK 2.1.9 Hotfix-1 + Skin Overhaul",
+  "notes": "Paquete corregido: variantes _l de skins, textos LATAM 1056 + textos de Skin Overhaul, corrección de item_dlc01.",
+  "published_at": "2027-01-01T08:19:23Z",
+  "base_url": null,
+  "base_required": [
+    "Daybreak Launcher - 2.1.9 Hotfix-1.me3",
+    "dll/ServerRedirector/cl_server_redirector.dll",
+    "dll/custom_drop_fxrs.dll",
+    "dll/unlock_wwise_states_nr.dll",
+    "tools/ChanceSetter.dll",
+    "SeamlessCoop/nrsc.dll"
+  ],
+  "base_dirs": [
+    "mod/asset",
+    "mod/chr",
+    "mod/cutscene",
+    "mod/event",
+    "mod/map",
+    "mod/movie",
+    "mod/param",
+    "mod/script",
+    "mod/sd",
+    "mod/sfx",
+    "mod/shader",
+    "mod/action"
+  ],
+  "files": [
+    {
+      "path": "mod/material/allmaterial.matbinbnd.dcx",
+      "size": 4728544,
+      "sha256": "149fb0f52ad25a8784d501438d1c0351eea5f822f85edc862558f570f3ef86bc",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/149fb0f52ad25a8784d501438d1c0351eea5f822f85edc862558f570f3ef86bc.bin"
+    },
+    {
+      "path": "mod/msg/spaar/menu_dlc01.msgbnd.dcx",
+      "size": 347220,
+      "sha256": "7ed8969dd6ee9ca9313e1f56b8f068995e0e227f2bf4e35a9fb58883752cf999",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/7ed8969dd6ee9ca9313e1f56b8f068995e0e227f2bf4e35a9fb58883752cf999.bin"
+    },
+    {
+      "path": "mod/msg/spaar/ngword.msgbnd.dcx",
+      "size": 9888,
+      "sha256": "0106d1c1add48f2ef75a06260f8ac1e71f6d07b768034afd0a01f03aecdd9bcf",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/0106d1c1add48f2ef75a06260f8ac1e71f6d07b768034afd0a01f03aecdd9bcf.bin"
+    },
+    {
+      "path": "mod/msg/spaes/menu_dlc01.msgbnd.dcx",
+      "size": 168080,
+      "sha256": "3885b1ea1a7c24e2eb346ea298168bbf19e088bc25aa08bdd822b3b6d0dcc349",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/3885b1ea1a7c24e2eb346ea298168bbf19e088bc25aa08bdd822b3b6d0dcc349.bin"
+    },
+    {
+      "path": "mod/msg/spaes/ngword.msgbnd.dcx",
+      "size": 9888,
+      "sha256": "0106d1c1add48f2ef75a06260f8ac1e71f6d07b768034afd0a01f03aecdd9bcf",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/0106d1c1add48f2ef75a06260f8ac1e71f6d07b768034afd0a01f03aecdd9bcf.bin"
+    },
+    {
+      "path": "mod/parts/am_m_7000.partsbnd.dcx",
+      "size": 1878832,
+      "sha256": "242e87e3fe5bc82c1aaaa1f475ad9b1b27be6e8fa8ba3d568cde17517c25aed2",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/242e87e3fe5bc82c1aaaa1f475ad9b1b27be6e8fa8ba3d568cde17517c25aed2.bin"
+    },
+    {
+      "path": "mod/parts/am_m_7001.partsbnd.dcx",
+      "size": 1825104,
+      "sha256": "af82b5d200a406970b21a13dd1b68f92d6e6d2ce1dc6dbe96492207f8d272f33",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/af82b5d200a406970b21a13dd1b68f92d6e6d2ce1dc6dbe96492207f8d272f33.bin"
+    },
+    {
+      "path": "mod/parts/am_m_7002.partsbnd.dcx",
+      "size": 2009520,
+      "sha256": "3814395a538b2b43531fa5618834a0fb6b813d4f020cd63c5c6994ab1a239f02",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/3814395a538b2b43531fa5618834a0fb6b813d4f020cd63c5c6994ab1a239f02.bin"
+    },
+    {
+      "path": "mod/parts/am_m_7003.partsbnd.dcx",
+      "size": 1329792,
+      "sha256": "a7f0eefb93ae55cba710a439c38596dda12f7c7b6f16d3d8bf6289d1b6ab17e2",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/a7f0eefb93ae55cba710a439c38596dda12f7c7b6f16d3d8bf6289d1b6ab17e2.bin"
+    },
+    {
+      "path": "mod/parts/am_m_7004.partsbnd.dcx",
+      "size": 2052208,
+      "sha256": "a191d735e5aff7638d237bf2bc12df60d44d29fcb9794a7ae17d8766b8b6d15c",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/a191d735e5aff7638d237bf2bc12df60d44d29fcb9794a7ae17d8766b8b6d15c.bin"
+    },
+    {
+      "path": "mod/parts/am_m_7006.partsbnd.dcx",
+      "size": 2266992,
+      "sha256": "189b78fc39ef4452d8c9fbab18a2c6aca39078bc898b8bf3c47fc6e23f921110",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/189b78fc39ef4452d8c9fbab18a2c6aca39078bc898b8bf3c47fc6e23f921110.bin"
+    },
+    {
+      "path": "mod/parts/am_m_7007.partsbnd.dcx",
+      "size": 1827744,
+      "sha256": "48ed8af5f328e31acd98fcc97c3a9a559d2891fa3951d0676fa6d289f28f25ac",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/48ed8af5f328e31acd98fcc97c3a9a559d2891fa3951d0676fa6d289f28f25ac.bin"
+    },
+    {
+      "path": "mod/parts/am_m_7008.partsbnd.dcx",
+      "size": 2147200,
+      "sha256": "8bdb3ff9d49a42167996db5ea503e31f0a79cae8be031be473fd77a3143cee87",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/8bdb3ff9d49a42167996db5ea503e31f0a79cae8be031be473fd77a3143cee87.bin"
+    },
+    {
+      "path": "mod/parts/am_m_7009.partsbnd.dcx",
+      "size": 12503118,
+      "sha256": "7672a5ce46670e73b14748d73ecbbe4cb519d905d8be4d4e76dd64fc67682ade",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/7672a5ce46670e73b14748d73ecbbe4cb519d905d8be4d4e76dd64fc67682ade.bin"
+    },
+    {
+      "path": "mod/parts/am_m_7010.partsbnd.dcx",
+      "size": 1716240,
+      "sha256": "3a21d1f0ab1e6a175addcb8d8a84819da58f67092a1ac7af6c707048de9e3b74",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/3a21d1f0ab1e6a175addcb8d8a84819da58f67092a1ac7af6c707048de9e3b74.bin"
+    },
+    {
+      "path": "mod/parts/am_m_7011.partsbnd.dcx",
+      "size": 2032032,
+      "sha256": "6784f96afbd543f144696c0ed3d55855f69f3eecfa22ccb99b3aebd1a1c27334",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/6784f96afbd543f144696c0ed3d55855f69f3eecfa22ccb99b3aebd1a1c27334.bin"
+    },
+    {
+      "path": "mod/parts/am_m_7012.partsbnd.dcx",
+      "size": 6702019,
+      "sha256": "5952f181df58666e840ea68cffb143c3d34e8a5094a1e05267c0561d4b60293f",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/5952f181df58666e840ea68cffb143c3d34e8a5094a1e05267c0561d4b60293f.bin"
+    },
+    {
+      "path": "mod/parts/am_m_7013.partsbnd.dcx",
+      "size": 1923104,
+      "sha256": "b293d2023ea0033f59b7e7dbc1067df5f31602b9db062bc57bc647ded5a7a1ab",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/b293d2023ea0033f59b7e7dbc1067df5f31602b9db062bc57bc647ded5a7a1ab.bin"
+    },
+    {
+      "path": "mod/parts/am_m_7100.partsbnd.dcx",
+      "size": 1999936,
+      "sha256": "52bced107e3d9f5558714d75cc712089297db4c6204fd7f881d2dfd360524359",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/52bced107e3d9f5558714d75cc712089297db4c6204fd7f881d2dfd360524359.bin"
+    },
+    {
+      "path": "mod/parts/am_m_7101.partsbnd.dcx",
+      "size": 1967344,
+      "sha256": "8dedd4ce4721c5894e22b9ce9c4cba790044cca5b1fbd8716b3527c297a47a3d",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/8dedd4ce4721c5894e22b9ce9c4cba790044cca5b1fbd8716b3527c297a47a3d.bin"
+    },
+    {
+      "path": "mod/parts/am_m_7102.partsbnd.dcx",
+      "size": 2024992,
+      "sha256": "fe084757372cbc8573532d613abda434cc524aa6ac320a6deb14b0cc36a0c21d",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/fe084757372cbc8573532d613abda434cc524aa6ac320a6deb14b0cc36a0c21d.bin"
+    },
+    {
+      "path": "mod/parts/am_m_7103.partsbnd.dcx",
+      "size": 1968400,
+      "sha256": "ac3be603207cf685292defe83ebdaa1d6e5e981c801b068c37d19cba8235a42b",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/ac3be603207cf685292defe83ebdaa1d6e5e981c801b068c37d19cba8235a42b.bin"
+    },
+    {
+      "path": "mod/parts/am_m_7104.partsbnd.dcx",
+      "size": 623872,
+      "sha256": "c0876b55e292b364b593ab0822a10de86e84c158ccfd3c0260d4b876b7921b4d",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/c0876b55e292b364b593ab0822a10de86e84c158ccfd3c0260d4b876b7921b4d.bin"
+    },
+    {
+      "path": "mod/parts/am_m_7105.partsbnd.dcx",
+      "size": 1893808,
+      "sha256": "41cefc6d54efb168af922e8a55c76047a49de54879878bde0c59c0fa572ec498",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/41cefc6d54efb168af922e8a55c76047a49de54879878bde0c59c0fa572ec498.bin"
+    },
+    {
+      "path": "mod/parts/am_m_7106.partsbnd.dcx",
+      "size": 2010336,
+      "sha256": "b1d3ea88c0ccc08aadee15ce64a7173fa14fa04995c8784fa74c5e4e69221fef",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/b1d3ea88c0ccc08aadee15ce64a7173fa14fa04995c8784fa74c5e4e69221fef.bin"
+    },
+    {
+      "path": "mod/parts/am_m_7107.partsbnd.dcx",
+      "size": 1932160,
+      "sha256": "c367d4d2b01f5eb5e98ba5cc8d7d9975e382ce892dcbe06527d8fd924f31efe4",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/c367d4d2b01f5eb5e98ba5cc8d7d9975e382ce892dcbe06527d8fd924f31efe4.bin"
+    },
+    {
+      "path": "mod/parts/am_m_7108.partsbnd.dcx",
+      "size": 1863344,
+      "sha256": "d550ec9073f8889c7af3ccb36327abb66edf3877ef1e85d86cdcfe2a4332cfc4",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/d550ec9073f8889c7af3ccb36327abb66edf3877ef1e85d86cdcfe2a4332cfc4.bin"
+    },
+    {
+      "path": "mod/parts/am_m_7109.partsbnd.dcx",
+      "size": 2176848,
+      "sha256": "1e47032e6e30d7a373ef26ff9c954eb9e53acc5a959ac296bec172a433242c25",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/1e47032e6e30d7a373ef26ff9c954eb9e53acc5a959ac296bec172a433242c25.bin"
+    },
+    {
+      "path": "mod/parts/am_m_7110.partsbnd.dcx",
+      "size": 2163728,
+      "sha256": "8ad3bd2159715c0d5738602eecabd9f3a652eafbb3aa6c20a1dc6eb6591126eb",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/8ad3bd2159715c0d5738602eecabd9f3a652eafbb3aa6c20a1dc6eb6591126eb.bin"
+    },
+    {
+      "path": "mod/parts/am_m_7111.partsbnd.dcx",
+      "size": 1958752,
+      "sha256": "ad82ab04733660a1d4bf075661a950c9d3c7b40b0857f52996a271d196a906bb",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/ad82ab04733660a1d4bf075661a950c9d3c7b40b0857f52996a271d196a906bb.bin"
+    },
+    {
+      "path": "mod/parts/am_m_7113.partsbnd.dcx",
+      "size": 2164528,
+      "sha256": "01c75d61f96b6c80541a16984bb8b420e7344e2e5702c3a5d549a26e54c9f605",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/01c75d61f96b6c80541a16984bb8b420e7344e2e5702c3a5d549a26e54c9f605.bin"
+    },
+    {
+      "path": "mod/parts/am_m_7114.partsbnd.dcx",
+      "size": 2157805,
+      "sha256": "4cec4164d4b031ff8ae39e3724f5e4e2eddf91d545bac3ef08b9650e4e35df70",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/4cec4164d4b031ff8ae39e3724f5e4e2eddf91d545bac3ef08b9650e4e35df70.bin"
+    },
+    {
+      "path": "mod/parts/am_m_7150.partsbnd.dcx",
+      "size": 1754608,
+      "sha256": "07021794934e5e6352b94ce9a02f8b9c5c87e22ae5117010ca63f0b1922dabcc",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/07021794934e5e6352b94ce9a02f8b9c5c87e22ae5117010ca63f0b1922dabcc.bin"
+    },
+    {
+      "path": "mod/parts/am_m_7151.partsbnd.dcx",
+      "size": 1692512,
+      "sha256": "134c13d98ffafc15dd6a03722d03c382071947c4ff7de48d6a55d9e86abf9d47",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/134c13d98ffafc15dd6a03722d03c382071947c4ff7de48d6a55d9e86abf9d47.bin"
+    },
+    {
+      "path": "mod/parts/am_m_7152.partsbnd.dcx",
+      "size": 4392668,
+      "sha256": "a47ade9c7a9835cda94ac82d3c55aec41539f29458e2bec29688ff002750ad55",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/a47ade9c7a9835cda94ac82d3c55aec41539f29458e2bec29688ff002750ad55.bin"
+    },
+    {
+      "path": "mod/parts/am_m_7200.partsbnd.dcx",
+      "size": 7804192,
+      "sha256": "59a284ef69324641a4ef9bcb87a2d0d7718b3ad76e447dd25d1a21d76241eac4",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/59a284ef69324641a4ef9bcb87a2d0d7718b3ad76e447dd25d1a21d76241eac4.bin"
+    },
+    {
+      "path": "mod/parts/am_m_7201.partsbnd.dcx",
+      "size": 8103024,
+      "sha256": "d2cb52cea13cbe2a6f991aaab099718264e425a381a079dbb6fd966581a6590a",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/d2cb52cea13cbe2a6f991aaab099718264e425a381a079dbb6fd966581a6590a.bin"
+    },
+    {
+      "path": "mod/parts/am_m_7202.partsbnd.dcx",
+      "size": 7798000,
+      "sha256": "f4c646657512d8e4bd759fdc91f294bdb346513e475636362ce08ff78db196e2",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/f4c646657512d8e4bd759fdc91f294bdb346513e475636362ce08ff78db196e2.bin"
+    },
+    {
+      "path": "mod/parts/am_m_7203.partsbnd.dcx",
+      "size": 454256,
+      "sha256": "485379d2a2b097d6b9f3ca38998debf9c30efb9b5c646152320d3848cb020fe7",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/485379d2a2b097d6b9f3ca38998debf9c30efb9b5c646152320d3848cb020fe7.bin"
+    },
+    {
+      "path": "mod/parts/am_m_7204.partsbnd.dcx",
+      "size": 7141632,
+      "sha256": "5136fc6f18264f6c7cb8cbfbbe10031b761a79aedc9e03cd99d6dc304bb0abd9",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/5136fc6f18264f6c7cb8cbfbbe10031b761a79aedc9e03cd99d6dc304bb0abd9.bin"
+    },
+    {
+      "path": "mod/parts/am_m_7205.partsbnd.dcx",
+      "size": 7368336,
+      "sha256": "da14ba38f70ff731766d6e61437e8b0e20c4aa472459e2db3e9b705c5ec8536d",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/da14ba38f70ff731766d6e61437e8b0e20c4aa472459e2db3e9b705c5ec8536d.bin"
+    },
+    {
+      "path": "mod/parts/am_m_7206.partsbnd.dcx",
+      "size": 7584416,
+      "sha256": "b206e2cabe9d3d1a212b3b95e6af361a888f3fc193e6083621930e3f158b8955",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/b206e2cabe9d3d1a212b3b95e6af361a888f3fc193e6083621930e3f158b8955.bin"
+    },
+    {
+      "path": "mod/parts/am_m_7207.partsbnd.dcx",
+      "size": 6869088,
+      "sha256": "bc0cbfdc40e5d1c5e385099259150b820c9e086d2085673cf48908e0392a10a1",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/bc0cbfdc40e5d1c5e385099259150b820c9e086d2085673cf48908e0392a10a1.bin"
+    },
+    {
+      "path": "mod/parts/am_m_7208.partsbnd.dcx",
+      "size": 6490368,
+      "sha256": "ad23924480e2f211a225b62be97fdf7783b65841e27c66f471091bd193ee5b6b",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/ad23924480e2f211a225b62be97fdf7783b65841e27c66f471091bd193ee5b6b.bin"
+    },
+    {
+      "path": "mod/parts/am_m_7250.partsbnd.dcx",
+      "size": 16755702,
+      "sha256": "8f8ed5c54376da9d0e702805d4998c6b7cfbea858377ba84c82f1a26ec794b65",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/8f8ed5c54376da9d0e702805d4998c6b7cfbea858377ba84c82f1a26ec794b65.bin"
+    },
+    {
+      "path": "mod/parts/am_m_7251.partsbnd.dcx",
+      "size": 2157821,
+      "sha256": "4def75aabe15c07e065269ac37455d142b162be926d9137df20e52d954b7575e",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/4def75aabe15c07e065269ac37455d142b162be926d9137df20e52d954b7575e.bin"
+    },
+    {
+      "path": "mod/parts/am_m_7252.partsbnd.dcx",
+      "size": 1646896,
+      "sha256": "de4a421705a588d182a028c860eada3db655f830a6d10f6a1b996d0b8751234a",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/de4a421705a588d182a028c860eada3db655f830a6d10f6a1b996d0b8751234a.bin"
+    },
+    {
+      "path": "mod/parts/am_m_9796.partsbnd.dcx",
+      "size": 7909316,
+      "sha256": "2b743398059a2666c01ff74086308ce62551be7e958f6305154c57f538cac146",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/2b743398059a2666c01ff74086308ce62551be7e958f6305154c57f538cac146.bin"
+    },
+    {
+      "path": "mod/parts/am_m_9797.partsbnd.dcx",
+      "size": 12349806,
+      "sha256": "e673ecd97ddffa7a2a41ac3d8d6823c03e08150730dd3a7d101d48a5d37dae23",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/e673ecd97ddffa7a2a41ac3d8d6823c03e08150730dd3a7d101d48a5d37dae23.bin"
+    },
+    {
+      "path": "mod/parts/am_m_9890.partsbnd.dcx",
+      "size": 20700275,
+      "sha256": "f810eb272d187a683f6ecd4f209fd63c7bb71d5aa5fe285b028c6227f315d7e5",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/f810eb272d187a683f6ecd4f209fd63c7bb71d5aa5fe285b028c6227f315d7e5.bin"
+    },
+    {
+      "path": "mod/parts/am_m_9893.partsbnd.dcx",
+      "size": 686182,
+      "sha256": "7ce27b696b4cb8685fbaa7aa6614bc9ac6fedfa2c589c2c9ca384d535ae825c8",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/7ce27b696b4cb8685fbaa7aa6614bc9ac6fedfa2c589c2c9ca384d535ae825c8.bin"
+    },
+    {
+      "path": "mod/parts/am_m_9894.partsbnd.dcx",
+      "size": 2085962,
+      "sha256": "24c503112b243f877ed5cfd9d54eb3e49db0a06b2b4b643e5d1b91808fceed76",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/24c503112b243f877ed5cfd9d54eb3e49db0a06b2b4b643e5d1b91808fceed76.bin"
+    },
+    {
+      "path": "mod/parts/am_m_9895.partsbnd.dcx",
+      "size": 14120782,
+      "sha256": "bef820b8678ab8b070af95cdfe1355d76ac2434b14c5535022716d2713880f95",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/bef820b8678ab8b070af95cdfe1355d76ac2434b14c5535022716d2713880f95.bin"
+    },
+    {
+      "path": "mod/parts/am_m_9896.partsbnd.dcx",
+      "size": 31383515,
+      "sha256": "7bf44c19f5b04ad5337ef4c3b6bb9bf76dfced7f0faaad37ddd5d7932290d17a",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/7bf44c19f5b04ad5337ef4c3b6bb9bf76dfced7f0faaad37ddd5d7932290d17a.bin"
+    },
+    {
+      "path": "mod/parts/am_m_9898.partsbnd.dcx",
+      "size": 9591240,
+      "sha256": "ed85c59c067a42858a47abf1639dbf41a056839d335c95f3574840f92b8c15e3",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/ed85c59c067a42858a47abf1639dbf41a056839d335c95f3574840f92b8c15e3.bin"
+    },
+    {
+      "path": "mod/parts/am_m_9899.partsbnd.dcx",
+      "size": 6933580,
+      "sha256": "210fbca3b5910c7d59c10785c25a72599d0a17dcd35c0919c0935f6e6da3cd89",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/210fbca3b5910c7d59c10785c25a72599d0a17dcd35c0919c0935f6e6da3cd89.bin"
+    },
+    {
+      "path": "mod/parts/am_m_9991.partsbnd.dcx",
+      "size": 14555166,
+      "sha256": "7971d4ea239c52651c7a03dabd095eb5ff7b095ef4f2514aa35bdcf6efd97d69",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/7971d4ea239c52651c7a03dabd095eb5ff7b095ef4f2514aa35bdcf6efd97d69.bin"
+    },
+    {
+      "path": "mod/parts/am_m_9992.partsbnd.dcx",
+      "size": 18803358,
+      "sha256": "23d546786ea571e1f2a4553c46b7e441704c8f6cffe26852aa75102a13cfd0a4",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/23d546786ea571e1f2a4553c46b7e441704c8f6cffe26852aa75102a13cfd0a4.bin"
+    },
+    {
+      "path": "mod/parts/am_m_9993.partsbnd.dcx",
+      "size": 6611297,
+      "sha256": "5086d40ff19cdc79132034433d4b330af9ba4bfaff15c9f9e529763b35532838",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/5086d40ff19cdc79132034433d4b330af9ba4bfaff15c9f9e529763b35532838.bin"
+    },
+    {
+      "path": "mod/parts/am_m_9998.partsbnd.dcx",
+      "size": 1481426,
+      "sha256": "319354bb8cd024ba8c1513990b2d7aee11f195332b2ea44a50665af5aa715c3c",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/319354bb8cd024ba8c1513990b2d7aee11f195332b2ea44a50665af5aa715c3c.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_7000.partsbnd.dcx",
+      "size": 6860720,
+      "sha256": "0fec8d069a03c0e468645ab3c0d100dd467a278dd0875aee967a4028fae5d374",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/0fec8d069a03c0e468645ab3c0d100dd467a278dd0875aee967a4028fae5d374.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_7001.partsbnd.dcx",
+      "size": 7313200,
+      "sha256": "c1ca0217c280fe52de6d61ca502c0b27bb9346b6ae87cf771af31967114b938d",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/c1ca0217c280fe52de6d61ca502c0b27bb9346b6ae87cf771af31967114b938d.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_7002.partsbnd.dcx",
+      "size": 7778128,
+      "sha256": "67be1fa401a629ce3109572429bda817d6bd0ade5bb599afae3478419e41e8a8",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/67be1fa401a629ce3109572429bda817d6bd0ade5bb599afae3478419e41e8a8.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_7003.partsbnd.dcx",
+      "size": 7896704,
+      "sha256": "fcc6d00ede7780cc0ffdd1f9eebd260e6e7fa7fe3c28aef88fa4323a8acd9f7e",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/fcc6d00ede7780cc0ffdd1f9eebd260e6e7fa7fe3c28aef88fa4323a8acd9f7e.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_7004.partsbnd.dcx",
+      "size": 7866672,
+      "sha256": "0593901d4be18c2c8cec676c66862a4af93dbc7704fd3b6df6e15bd99f5dc635",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/0593901d4be18c2c8cec676c66862a4af93dbc7704fd3b6df6e15bd99f5dc635.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_7006.partsbnd.dcx",
+      "size": 8468656,
+      "sha256": "f8ea47170e6fd385a1a07b0c11dede7958b1707bd753e625f0aec8037f80e6f0",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/f8ea47170e6fd385a1a07b0c11dede7958b1707bd753e625f0aec8037f80e6f0.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_7007.partsbnd.dcx",
+      "size": 8389200,
+      "sha256": "8efa587a38690a30cacf9174ffcb91485bf83457285609a78f239d2409748a76",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/8efa587a38690a30cacf9174ffcb91485bf83457285609a78f239d2409748a76.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_7008.partsbnd.dcx",
+      "size": 7662208,
+      "sha256": "12b35f4ed2bfa66755f37103ef6a15249435a2ee34a01fd6f1186ebf4fb6302b",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/12b35f4ed2bfa66755f37103ef6a15249435a2ee34a01fd6f1186ebf4fb6302b.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_7009.partsbnd.dcx",
+      "size": 8301232,
+      "sha256": "7bc8bf15aa9cb79f43506f30225f1d187ba7739762d0fd507b3e10380b31d873",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/7bc8bf15aa9cb79f43506f30225f1d187ba7739762d0fd507b3e10380b31d873.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_7010.partsbnd.dcx",
+      "size": 7376144,
+      "sha256": "a20ca2c4b54b5515df3376fcf43874365afb55a86b2b7d436c522e7c28957cf7",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/a20ca2c4b54b5515df3376fcf43874365afb55a86b2b7d436c522e7c28957cf7.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_7011.partsbnd.dcx",
+      "size": 7851152,
+      "sha256": "d552712660f969d562e4f3793101b1486c362d810f2107cc24d0e6f9927c7fa4",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/d552712660f969d562e4f3793101b1486c362d810f2107cc24d0e6f9927c7fa4.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_7012.partsbnd.dcx",
+      "size": 7552112,
+      "sha256": "941bd3cc5e1d478097fb4d8f40065bba938cfe12a67dcaeab42828e76a55d1fd",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/941bd3cc5e1d478097fb4d8f40065bba938cfe12a67dcaeab42828e76a55d1fd.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_7013.partsbnd.dcx",
+      "size": 8128560,
+      "sha256": "baef23d9d03aa2cfcf1aa67e39fdaae92fa0d666b1a6768985b713e4664c449d",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/baef23d9d03aa2cfcf1aa67e39fdaae92fa0d666b1a6768985b713e4664c449d.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_7100.partsbnd.dcx",
+      "size": 7599552,
+      "sha256": "aa6ccdeb7c09e617156d403b345cfbfe8722b48ab20dd62eb20668cab582d9a5",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/aa6ccdeb7c09e617156d403b345cfbfe8722b48ab20dd62eb20668cab582d9a5.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_7101.partsbnd.dcx",
+      "size": 6685296,
+      "sha256": "7de1b3a615d3b91d393a230e6c2a807c4bcee353f84281a2996a3ab12d27541f",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/7de1b3a615d3b91d393a230e6c2a807c4bcee353f84281a2996a3ab12d27541f.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_7102.partsbnd.dcx",
+      "size": 8320896,
+      "sha256": "def0ab3f5a94918a62e86fe1697d1c0c360d15b1161a17ea3f0f4b6f4b6ba7b7",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/def0ab3f5a94918a62e86fe1697d1c0c360d15b1161a17ea3f0f4b6f4b6ba7b7.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_7103.partsbnd.dcx",
+      "size": 6795264,
+      "sha256": "23e5cc66307a9b5cd03fd51ee3d05741715f8f3b38ccde9863e13361fca73ff8",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/23e5cc66307a9b5cd03fd51ee3d05741715f8f3b38ccde9863e13361fca73ff8.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_7104.partsbnd.dcx",
+      "size": 7674352,
+      "sha256": "c572b476b5a4a6b3b96bae766a43bd636b4f529a89411e3de6422280e036d3a5",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/c572b476b5a4a6b3b96bae766a43bd636b4f529a89411e3de6422280e036d3a5.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_7105.partsbnd.dcx",
+      "size": 7465952,
+      "sha256": "8f35990061ac5d751d23c063699b1c9dedbf1d0321366c287fdaf5613dad81a1",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/8f35990061ac5d751d23c063699b1c9dedbf1d0321366c287fdaf5613dad81a1.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_7106.partsbnd.dcx",
+      "size": 7344656,
+      "sha256": "28f01b8462964f684f43d701afb092bddc4d596da8c8c1105713abdb1b8896b5",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/28f01b8462964f684f43d701afb092bddc4d596da8c8c1105713abdb1b8896b5.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_7107.partsbnd.dcx",
+      "size": 7491792,
+      "sha256": "66ba627ced1ed24888a450c4d868dc4881da9a4e88e400da1e992401cf4e0207",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/66ba627ced1ed24888a450c4d868dc4881da9a4e88e400da1e992401cf4e0207.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_7108.partsbnd.dcx",
+      "size": 6492720,
+      "sha256": "a2423b29df795802902b022ba5f350b8f1873dfa4a20faa14357b775ab59ae07",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/a2423b29df795802902b022ba5f350b8f1873dfa4a20faa14357b775ab59ae07.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_7109.partsbnd.dcx",
+      "size": 9073008,
+      "sha256": "d67809f53de637628aa0f401e4556ea35c15ea358597d1f958f12f60d6938c3b",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/d67809f53de637628aa0f401e4556ea35c15ea358597d1f958f12f60d6938c3b.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_7110.partsbnd.dcx",
+      "size": 8520064,
+      "sha256": "4cc443c4e71baecdba2cbe69f93854ec93605b9b51aedc4f700e9fb031140f17",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/4cc443c4e71baecdba2cbe69f93854ec93605b9b51aedc4f700e9fb031140f17.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_7111.partsbnd.dcx",
+      "size": 6846064,
+      "sha256": "34ee28d20816dfddc0614704a1c19d3f223db60f43a96e1030fa5de8ddb85131",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/34ee28d20816dfddc0614704a1c19d3f223db60f43a96e1030fa5de8ddb85131.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_7112.partsbnd.dcx",
+      "size": 2704810,
+      "sha256": "ac6c027d718c18b8e88de1836d1b81e5782b0df790a74b3cee1a03910ac1ebb4",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/ac6c027d718c18b8e88de1836d1b81e5782b0df790a74b3cee1a03910ac1ebb4.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_7113.partsbnd.dcx",
+      "size": 8164480,
+      "sha256": "47c6bdcd46a20e387d60f0f1e050313691b7d7d761fab2cce8facd19312945ad",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/47c6bdcd46a20e387d60f0f1e050313691b7d7d761fab2cce8facd19312945ad.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_7114.partsbnd.dcx",
+      "size": 8093024,
+      "sha256": "2dd9f833dae3f14ea3c4ff262c99bced772be796364f182a5e62bc89373e4c22",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/2dd9f833dae3f14ea3c4ff262c99bced772be796364f182a5e62bc89373e4c22.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_7150.partsbnd.dcx",
+      "size": 8348240,
+      "sha256": "f96b1470c20a5b8e06460d77d61740699c434dc0872d5781af7233608884e9ea",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/f96b1470c20a5b8e06460d77d61740699c434dc0872d5781af7233608884e9ea.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_7151.partsbnd.dcx",
+      "size": 8434208,
+      "sha256": "5085ba8bdc4f52618d5a11810b42cae7a5583e0fe853adad42e20764719af8a9",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/5085ba8bdc4f52618d5a11810b42cae7a5583e0fe853adad42e20764719af8a9.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_7152.partsbnd.dcx",
+      "size": 6585276,
+      "sha256": "1187a11a2eb77225abf8d6db690961d03ca80233cf3337bc1a6e61add67c60fc",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/1187a11a2eb77225abf8d6db690961d03ca80233cf3337bc1a6e61add67c60fc.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_7200.partsbnd.dcx",
+      "size": 1456494,
+      "sha256": "37c87ef97e850279231f78cea685a26baf3bb99d4d22886ce4176907bad62729",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/37c87ef97e850279231f78cea685a26baf3bb99d4d22886ce4176907bad62729.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_7201.partsbnd.dcx",
+      "size": 2165853,
+      "sha256": "acfa71fdd7a8f4f522b6dddaed27b29ac209b77632b929c8fd6c2f5b33b61fd3",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/acfa71fdd7a8f4f522b6dddaed27b29ac209b77632b929c8fd6c2f5b33b61fd3.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_7202.partsbnd.dcx",
+      "size": 2141400,
+      "sha256": "cb1c8c91c74903a51369b66d6ceb9f7c1a16431d2bc31c5b5676e3734ac3c3f7",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/cb1c8c91c74903a51369b66d6ceb9f7c1a16431d2bc31c5b5676e3734ac3c3f7.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_7203.partsbnd.dcx",
+      "size": 23895536,
+      "sha256": "2649723f001583a75baf3d0c3c4a4ca94852f1a7cdffb36ddac2ee5bd22b5ead",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/2649723f001583a75baf3d0c3c4a4ca94852f1a7cdffb36ddac2ee5bd22b5ead.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_7204.partsbnd.dcx",
+      "size": 2128199,
+      "sha256": "cfbed8fae05109b2c9d474ac248b22f6ab9712644a5e986aec61d0c92e007cce",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/cfbed8fae05109b2c9d474ac248b22f6ab9712644a5e986aec61d0c92e007cce.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_7205.partsbnd.dcx",
+      "size": 1869128,
+      "sha256": "922c02d92774149c737231cc9c6d35f643754d5ebf5f2255807526de512b50a7",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/922c02d92774149c737231cc9c6d35f643754d5ebf5f2255807526de512b50a7.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_7206.partsbnd.dcx",
+      "size": 2007470,
+      "sha256": "fafcfd9323fdd859cb47b01bac6183323b942fab1205ab149d59bb69193ede7f",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/fafcfd9323fdd859cb47b01bac6183323b942fab1205ab149d59bb69193ede7f.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_7207.partsbnd.dcx",
+      "size": 1243958,
+      "sha256": "47bd15207fd5b06a8072e2f2cbec5439328b816cb3a6d06039687abd5d56e14d",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/47bd15207fd5b06a8072e2f2cbec5439328b816cb3a6d06039687abd5d56e14d.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_7208.partsbnd.dcx",
+      "size": 3419424,
+      "sha256": "3e7902c3d304273d3328eef76c9e8add2d92514d67b1ead8fd1f8ec00630ebe3",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/3e7902c3d304273d3328eef76c9e8add2d92514d67b1ead8fd1f8ec00630ebe3.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_7250.partsbnd.dcx",
+      "size": 6484016,
+      "sha256": "f68611556c82352546f894319a40fe10a5acd36898a2930f753e88c4808bdd57",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/f68611556c82352546f894319a40fe10a5acd36898a2930f753e88c4808bdd57.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_7251.partsbnd.dcx",
+      "size": 7382340,
+      "sha256": "d1000f2f9e8861af5bc6cc82b91f99e2611aa33e8e0d81fc8c64ff5d414d8222",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/d1000f2f9e8861af5bc6cc82b91f99e2611aa33e8e0d81fc8c64ff5d414d8222.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_7252.partsbnd.dcx",
+      "size": 6675872,
+      "sha256": "c31b134dd8bffb16f28118e16f4c2b8f01fa407f62b42f100cb95313ff5211f2",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/c31b134dd8bffb16f28118e16f4c2b8f01fa407f62b42f100cb95313ff5211f2.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_9795.partsbnd.dcx",
+      "size": 27111188,
+      "sha256": "e2b2a2af6e1d9a6989eaf34e93caf90a315bd861f9ef99312d9fb499de46c9d1",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/e2b2a2af6e1d9a6989eaf34e93caf90a315bd861f9ef99312d9fb499de46c9d1.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_9796.partsbnd.dcx",
+      "size": 16922416,
+      "sha256": "20738b06963e7d704ccc7adb3e9e57bdd87a7fda3ed3ed4e5c301056c4fcd108",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/20738b06963e7d704ccc7adb3e9e57bdd87a7fda3ed3ed4e5c301056c4fcd108.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_9797.partsbnd.dcx",
+      "size": 39831674,
+      "sha256": "0a9e17349fca5aff53a326bad065226033e7d252131a51aaa2d6e6e4f750239f",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/0a9e17349fca5aff53a326bad065226033e7d252131a51aaa2d6e6e4f750239f.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_9798.partsbnd.dcx",
+      "size": 15183634,
+      "sha256": "c7691356adba2687233747e854e724a71ae854445376b748953a41548d7866b5",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/c7691356adba2687233747e854e724a71ae854445376b748953a41548d7866b5.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_9799.partsbnd.dcx",
+      "size": 5136267,
+      "sha256": "1825206d784772fdca60e785b038a03bdb1c2af2bc8132b77469c61f3e3c7de8",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/1825206d784772fdca60e785b038a03bdb1c2af2bc8132b77469c61f3e3c7de8.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_9890.partsbnd.dcx",
+      "size": 73512194,
+      "sha256": "786803df62df67dfa6aa970e7973a6d6bcaf78f6d2ed5309eada1cf7877574d8",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/786803df62df67dfa6aa970e7973a6d6bcaf78f6d2ed5309eada1cf7877574d8.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_9891.partsbnd.dcx",
+      "size": 22607030,
+      "sha256": "dd282c2b448ddc2bcec10ae54ac25196c0b99c145032f9bcb946fb13d9135d54",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/dd282c2b448ddc2bcec10ae54ac25196c0b99c145032f9bcb946fb13d9135d54.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_9892.partsbnd.dcx",
+      "size": 24705822,
+      "sha256": "a16e7ed4b29ff38c75faea37b3ec22759bd19cfc93ce8c4fdcc795cc40335205",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/a16e7ed4b29ff38c75faea37b3ec22759bd19cfc93ce8c4fdcc795cc40335205.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_9893.partsbnd.dcx",
+      "size": 3956138,
+      "sha256": "efb31041eed5b7151fe0be3f5f2bd58bf03c0559fa8380b85db32946efdaf671",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/efb31041eed5b7151fe0be3f5f2bd58bf03c0559fa8380b85db32946efdaf671.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_9894.partsbnd.dcx",
+      "size": 10372093,
+      "sha256": "69bfd627b923a7116be4156260fffb167b420210c8b6e6d0f73b37fb844794db",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/69bfd627b923a7116be4156260fffb167b420210c8b6e6d0f73b37fb844794db.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_9895.partsbnd.dcx",
+      "size": 25450563,
+      "sha256": "89916c2c5cecef019ed80f8006276778d8a28df16fb3cf56d6b89d99aa2a1274",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/89916c2c5cecef019ed80f8006276778d8a28df16fb3cf56d6b89d99aa2a1274.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_9896.partsbnd.dcx",
+      "size": 10225887,
+      "sha256": "1fcc88caa87894c794e92f6c1ef705f5f8d995a706f9dcf6909299d8b1917137",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/1fcc88caa87894c794e92f6c1ef705f5f8d995a706f9dcf6909299d8b1917137.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_9897.partsbnd.dcx",
+      "size": 32276667,
+      "sha256": "0944f48781b6e5fc232f0a8603d2748b7ba3abdb41619417f165d2a5d0b5253e",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/0944f48781b6e5fc232f0a8603d2748b7ba3abdb41619417f165d2a5d0b5253e.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_9898.partsbnd.dcx",
+      "size": 9708388,
+      "sha256": "79da66c20a16746ffc9c9102e3f112b60b913bbaa5883fd6baaf45fb679a79ba",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/79da66c20a16746ffc9c9102e3f112b60b913bbaa5883fd6baaf45fb679a79ba.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_9899.partsbnd.dcx",
+      "size": 6930648,
+      "sha256": "5a439f8cc4f13f4a977b502a21bf196d0326e333ac6587ff211b0928ff25a723",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/5a439f8cc4f13f4a977b502a21bf196d0326e333ac6587ff211b0928ff25a723.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_9990.partsbnd.dcx",
+      "size": 3883695,
+      "sha256": "8065933c91affbd2574046213971e025a8740f7faffd51a444ec4bbf5ce9d624",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/8065933c91affbd2574046213971e025a8740f7faffd51a444ec4bbf5ce9d624.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_9991.partsbnd.dcx",
+      "size": 11796,
+      "sha256": "8a73719c28aa7c54fc042ca9e4ff136dd2c278e7bed27b74723c2788bdb9be4b",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/8a73719c28aa7c54fc042ca9e4ff136dd2c278e7bed27b74723c2788bdb9be4b.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_9992.partsbnd.dcx",
+      "size": 20435024,
+      "sha256": "143c1a703b04f8cddff290b4761a3d6189e71d34fd061cd5199480ad5fe94501",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/143c1a703b04f8cddff290b4761a3d6189e71d34fd061cd5199480ad5fe94501.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_9993.partsbnd.dcx",
+      "size": 25187071,
+      "sha256": "c7c6f78b50143af8a688610b4b35da241f7584d68e2398eb8516abe3647e5678",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/c7c6f78b50143af8a688610b4b35da241f7584d68e2398eb8516abe3647e5678.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_9994.partsbnd.dcx",
+      "size": 7004025,
+      "sha256": "5173ea12d7676f12b9832ee55aa56901a0b381ebbb4e9bb7f23f7b4dd9fe9aa4",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/5173ea12d7676f12b9832ee55aa56901a0b381ebbb4e9bb7f23f7b4dd9fe9aa4.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_9995.partsbnd.dcx",
+      "size": 19055723,
+      "sha256": "3fbffe37708cfbfdfd898daf86de9cf5e18a45829e6bf5f27ad00579db3d7653",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/3fbffe37708cfbfdfd898daf86de9cf5e18a45829e6bf5f27ad00579db3d7653.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_9996.partsbnd.dcx",
+      "size": 14310504,
+      "sha256": "7cf5ec0cf16a91dc9100909911b016d184c77913b377dffd329b64cc57bbb564",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/7cf5ec0cf16a91dc9100909911b016d184c77913b377dffd329b64cc57bbb564.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_9997.partsbnd.dcx",
+      "size": 35426592,
+      "sha256": "0f232ef43ccf4bfa239e3da4a28df67b67838f6952f761675339c92cb2c7a2bf",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/0f232ef43ccf4bfa239e3da4a28df67b67838f6952f761675339c92cb2c7a2bf.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_9998.partsbnd.dcx",
+      "size": 8190643,
+      "sha256": "83a9d1d534d02d3f4acdc886c8b40f28f6df13a16db2841309644b4fe1835a9e",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/83a9d1d534d02d3f4acdc886c8b40f28f6df13a16db2841309644b4fe1835a9e.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_9999.partsbnd.dcx",
+      "size": 11643346,
+      "sha256": "708cb2cf5d96bd5d8e348dd789b6d68251d872dce9adf86a7294118ba9420d3b",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/708cb2cf5d96bd5d8e348dd789b6d68251d872dce9adf86a7294118ba9420d3b.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_7000.partsbnd.dcx",
+      "size": 2002560,
+      "sha256": "8ca9e1d48e3d70e543be01ab43f01e5d1fe10b687e5235db05a8992f0ab6e656",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/8ca9e1d48e3d70e543be01ab43f01e5d1fe10b687e5235db05a8992f0ab6e656.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_7001.partsbnd.dcx",
+      "size": 8516575,
+      "sha256": "e1f310174e2cfbd4681a3283e01c52bd54c879fe4db469bdeaf7b067c3722bb6",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/e1f310174e2cfbd4681a3283e01c52bd54c879fe4db469bdeaf7b067c3722bb6.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_7002.partsbnd.dcx",
+      "size": 2136560,
+      "sha256": "86f052de8f7dd9b6278ab65020622ed21969809b52bc53b661116a333264591d",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/86f052de8f7dd9b6278ab65020622ed21969809b52bc53b661116a333264591d.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_7003.partsbnd.dcx",
+      "size": 2095920,
+      "sha256": "4b0a34c88df395c04a9b804c5a28a7f4a13bfad2e44da292518ad2a4edd782f0",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/4b0a34c88df395c04a9b804c5a28a7f4a13bfad2e44da292518ad2a4edd782f0.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_7004.partsbnd.dcx",
+      "size": 1924224,
+      "sha256": "bfeaa2eb8734aff61cde1e6b19108d1109e51dd03cff16899cb4a5bde2e6d144",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/bfeaa2eb8734aff61cde1e6b19108d1109e51dd03cff16899cb4a5bde2e6d144.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_7006.partsbnd.dcx",
+      "size": 8904718,
+      "sha256": "f59a2c9c5f4582618af99d7d035d4fe9bfb87fe5b8881dc3472d15a78ee9ac27",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/f59a2c9c5f4582618af99d7d035d4fe9bfb87fe5b8881dc3472d15a78ee9ac27.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_7007.partsbnd.dcx",
+      "size": 5129528,
+      "sha256": "9b7815b0d77e53b00061b519541ac86a2511920ab9bcdd81ab6ec246acc43401",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/9b7815b0d77e53b00061b519541ac86a2511920ab9bcdd81ab6ec246acc43401.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_7008.partsbnd.dcx",
+      "size": 2175456,
+      "sha256": "ce8d487a0ee77f4d304ce0ee03c421a26528ec06222a7aa189653956e28b0fbd",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/ce8d487a0ee77f4d304ce0ee03c421a26528ec06222a7aa189653956e28b0fbd.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_7009.partsbnd.dcx",
+      "size": 5673204,
+      "sha256": "ff6fae5f2cd154f124a7c4ece4824524e874c34ce1ccb95fd2897b5013c99cf3",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/ff6fae5f2cd154f124a7c4ece4824524e874c34ce1ccb95fd2897b5013c99cf3.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_7010.partsbnd.dcx",
+      "size": 1614160,
+      "sha256": "72eff028683af953410dd7d9da253e63081c956bf267dda757726400c0a29fce",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/72eff028683af953410dd7d9da253e63081c956bf267dda757726400c0a29fce.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_7011.partsbnd.dcx",
+      "size": 1938208,
+      "sha256": "0a641b3ac122dc5627251396793567ae3fa2f743f2f6bb083c8e6ae1c8ad66ff",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/0a641b3ac122dc5627251396793567ae3fa2f743f2f6bb083c8e6ae1c8ad66ff.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_7012.partsbnd.dcx",
+      "size": 5976881,
+      "sha256": "b50b04a9f3b49374944777806dfea8c63ee73618aeb11a25a86756fda6450fac",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/b50b04a9f3b49374944777806dfea8c63ee73618aeb11a25a86756fda6450fac.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_7013.partsbnd.dcx",
+      "size": 2243136,
+      "sha256": "a9465a90f96b46bf05e8b2de98171a2f383ecf6bdfc7a74c832f7cce3815e517",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/a9465a90f96b46bf05e8b2de98171a2f383ecf6bdfc7a74c832f7cce3815e517.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_7100.partsbnd.dcx",
+      "size": 2594576,
+      "sha256": "9b9647d5798a48f6b8fff99e8dc1e813b14f9ce7de70045d3772886aeda0f1bb",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/9b9647d5798a48f6b8fff99e8dc1e813b14f9ce7de70045d3772886aeda0f1bb.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_7101.partsbnd.dcx",
+      "size": 2216256,
+      "sha256": "0b5518522b5fec39f9c1c1280f0a78d97cc9161a0cd8c3d568fc9823d4a845ae",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/0b5518522b5fec39f9c1c1280f0a78d97cc9161a0cd8c3d568fc9823d4a845ae.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_7102.partsbnd.dcx",
+      "size": 1883024,
+      "sha256": "45fe8c655bba0253d38cc5140bfab111cfa3efa8aefae35385d482fd904ba9c6",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/45fe8c655bba0253d38cc5140bfab111cfa3efa8aefae35385d482fd904ba9c6.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_7103.partsbnd.dcx",
+      "size": 8644939,
+      "sha256": "1c2b632e6f3ff0380fbaf537a18b0708d23b451e22cdd5243fbabac28d1db7e1",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/1c2b632e6f3ff0380fbaf537a18b0708d23b451e22cdd5243fbabac28d1db7e1.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_7104.partsbnd.dcx",
+      "size": 692352,
+      "sha256": "8f2485afc3744a374b36b822fee5523d9f0d7307a7053ff22e81c96d0bbc4f1b",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/8f2485afc3744a374b36b822fee5523d9f0d7307a7053ff22e81c96d0bbc4f1b.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_7105.partsbnd.dcx",
+      "size": 2355264,
+      "sha256": "e6050766876c608743f75cfdd5e0842b2f0791dc00ba347530570d39d1a9ee96",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/e6050766876c608743f75cfdd5e0842b2f0791dc00ba347530570d39d1a9ee96.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_7106.partsbnd.dcx",
+      "size": 2195776,
+      "sha256": "24abd983e5f00c9bc66185c81789896c165df3e367f9d948457a332a930cff27",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/24abd983e5f00c9bc66185c81789896c165df3e367f9d948457a332a930cff27.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_7107.partsbnd.dcx",
+      "size": 1802528,
+      "sha256": "866dc35f04fa011cb887542413143c27ed56956645774857119770bebd3b313a",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/866dc35f04fa011cb887542413143c27ed56956645774857119770bebd3b313a.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_7108.partsbnd.dcx",
+      "size": 9160111,
+      "sha256": "844812deaee06f07a7f9c08a7da076fd4e6a3ec85177c31a2b5da90c4569d722",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/844812deaee06f07a7f9c08a7da076fd4e6a3ec85177c31a2b5da90c4569d722.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_7109.partsbnd.dcx",
+      "size": 784000,
+      "sha256": "d1a4d175aa5e49b91c52710cad154ffd221f2e666650201e0b7f54dde48701a1",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/d1a4d175aa5e49b91c52710cad154ffd221f2e666650201e0b7f54dde48701a1.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_7110.partsbnd.dcx",
+      "size": 2599964,
+      "sha256": "46afa2acbacb9dc86171b70e0bd1ea99a69149e422c48e25dd20c75c994db49d",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/46afa2acbacb9dc86171b70e0bd1ea99a69149e422c48e25dd20c75c994db49d.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_7111.partsbnd.dcx",
+      "size": 1989792,
+      "sha256": "874173188b875da0971aac4f5d158b3a5cea7e1550f9a5913ef958fda0c3e0e2",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/874173188b875da0971aac4f5d158b3a5cea7e1550f9a5913ef958fda0c3e0e2.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_7112.partsbnd.dcx",
+      "size": 6321553,
+      "sha256": "1bd44d7bd04a9bbe119b8da63eaef75e8c1332ccf37491573477660bb1a708cc",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/1bd44d7bd04a9bbe119b8da63eaef75e8c1332ccf37491573477660bb1a708cc.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_7113.partsbnd.dcx",
+      "size": 2275600,
+      "sha256": "2eb0e9c34cf89f029bb1c9de2ff0aa2ac2f5157db28c50c9884eadb6b9dd9077",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/2eb0e9c34cf89f029bb1c9de2ff0aa2ac2f5157db28c50c9884eadb6b9dd9077.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_7114.partsbnd.dcx",
+      "size": 2412176,
+      "sha256": "1f2ce2c6a9f3e99cc03ee1042087939528a95e89d02ff15b368621824fa119eb",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/1f2ce2c6a9f3e99cc03ee1042087939528a95e89d02ff15b368621824fa119eb.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_7150.partsbnd.dcx",
+      "size": 8594920,
+      "sha256": "ccb1dd1b82585f35c8e4812dfe739bacc114e4d5d17d33b16dfc8c5c78a04cb6",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/ccb1dd1b82585f35c8e4812dfe739bacc114e4d5d17d33b16dfc8c5c78a04cb6.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_7151.partsbnd.dcx",
+      "size": 2686373,
+      "sha256": "5555d48f0382ac3b3750fe7ac331a83ad23d9648eb07cb256ca9b7626259a82d",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/5555d48f0382ac3b3750fe7ac331a83ad23d9648eb07cb256ca9b7626259a82d.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_7152.partsbnd.dcx",
+      "size": 9444527,
+      "sha256": "9d68d1ed5cf50641ea816e1c65d918c787feee4974753177d66e07e9f6c273a5",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/9d68d1ed5cf50641ea816e1c65d918c787feee4974753177d66e07e9f6c273a5.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_7200.partsbnd.dcx",
+      "size": 1876720,
+      "sha256": "430d2c3163186865dd6cb5c5cba0fa96a9cbd2140eb52ea9744486fc62253d32",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/430d2c3163186865dd6cb5c5cba0fa96a9cbd2140eb52ea9744486fc62253d32.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_7201.partsbnd.dcx",
+      "size": 1997328,
+      "sha256": "dd565ca622a66acd6cc98f69f87b1eaf1f47486ed5870362a4e3d2a8a9467a54",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/dd565ca622a66acd6cc98f69f87b1eaf1f47486ed5870362a4e3d2a8a9467a54.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_7202.partsbnd.dcx",
+      "size": 2166160,
+      "sha256": "e972ed509968207a70515fbf14260ac9ffa2be79534650b00a05a53d8b747158",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/e972ed509968207a70515fbf14260ac9ffa2be79534650b00a05a53d8b747158.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_7203.partsbnd.dcx",
+      "size": 29720384,
+      "sha256": "d56e4d8a4b82e1ec444d2271455225d46da00f2b83b5e8aede1346f00fc0807d",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/d56e4d8a4b82e1ec444d2271455225d46da00f2b83b5e8aede1346f00fc0807d.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_7204.partsbnd.dcx",
+      "size": 9058501,
+      "sha256": "8a3b55e692ad266df40d7480ed31254f931fe1b1ab528ec4f07a1e6411bc6df6",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/8a3b55e692ad266df40d7480ed31254f931fe1b1ab528ec4f07a1e6411bc6df6.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_7205.partsbnd.dcx",
+      "size": 2301168,
+      "sha256": "49ace3d4bd2d10899fd40f5aadcdd952538cc1b093d49d97b9c0196a9421a341",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/49ace3d4bd2d10899fd40f5aadcdd952538cc1b093d49d97b9c0196a9421a341.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_7206.partsbnd.dcx",
+      "size": 1908336,
+      "sha256": "352abd06838aaa027208d7089544f128d51be43feaf060b33c624045760dabe0",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/352abd06838aaa027208d7089544f128d51be43feaf060b33c624045760dabe0.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_7207.partsbnd.dcx",
+      "size": 1700064,
+      "sha256": "544cd15d5651768c1617c0bc3399ce76b919253e351720badad667f28291e3ec",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/544cd15d5651768c1617c0bc3399ce76b919253e351720badad667f28291e3ec.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_7208.partsbnd.dcx",
+      "size": 1747328,
+      "sha256": "c475ca4bae4a6a9b5eee16933ecf2f1f9e467b71f95f45c34af8e223d309c7b7",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/c475ca4bae4a6a9b5eee16933ecf2f1f9e467b71f95f45c34af8e223d309c7b7.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_7250.partsbnd.dcx",
+      "size": 1950624,
+      "sha256": "30d8e07edf4784d540b8b66e1456c281c66d73a13a57aec5dad69ddd8e501012",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/30d8e07edf4784d540b8b66e1456c281c66d73a13a57aec5dad69ddd8e501012.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_7251.partsbnd.dcx",
+      "size": 7767864,
+      "sha256": "17ac08728abc77ff1307e46b77fae60ccc1fa74ddda61513320f27e37be42699",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/17ac08728abc77ff1307e46b77fae60ccc1fa74ddda61513320f27e37be42699.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_7252.partsbnd.dcx",
+      "size": 1745264,
+      "sha256": "9235d2a2e23dc5266b37228815c01815c9405f2879c4f09696399af10056acb1",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/9235d2a2e23dc5266b37228815c01815c9405f2879c4f09696399af10056acb1.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_9795.partsbnd.dcx",
+      "size": 11395915,
+      "sha256": "0be71fe82c0dda209b3efd940f02eaa785bae451481533354b06e59f61603962",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/0be71fe82c0dda209b3efd940f02eaa785bae451481533354b06e59f61603962.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_9796.partsbnd.dcx",
+      "size": 11556256,
+      "sha256": "9d3f8cdf2e2d0a5f123882437bbc906a2a28b1b8d654cb8ca10fb23546861316",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/9d3f8cdf2e2d0a5f123882437bbc906a2a28b1b8d654cb8ca10fb23546861316.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_9797.partsbnd.dcx",
+      "size": 48225333,
+      "sha256": "9f4dd44e2f449698cd203f48912a16bde687e3dd018b827f9d4bf606557ad3c5",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/9f4dd44e2f449698cd203f48912a16bde687e3dd018b827f9d4bf606557ad3c5.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_9798.partsbnd.dcx",
+      "size": 8468598,
+      "sha256": "069f4ce6fdfd3d1a785409bba48877d46ed7fb856ca4da6c92a123f2c86cc3bd",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/069f4ce6fdfd3d1a785409bba48877d46ed7fb856ca4da6c92a123f2c86cc3bd.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_9890.partsbnd.dcx",
+      "size": 21212724,
+      "sha256": "bc6e8e974f320d575441c7175ca206974290d1286e73810a3e7b0eeaf80267b1",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/bc6e8e974f320d575441c7175ca206974290d1286e73810a3e7b0eeaf80267b1.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_9893.partsbnd.dcx",
+      "size": 756467,
+      "sha256": "195727f7735e51f59cf3c1812299f9d2a2bc6243ab578e1eee5572642964316f",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/195727f7735e51f59cf3c1812299f9d2a2bc6243ab578e1eee5572642964316f.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_9894.partsbnd.dcx",
+      "size": 2129641,
+      "sha256": "7f15cab1aab8e0c3960ed0b1f8777424a940e9eca632b04a44ca745aec69a856",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/7f15cab1aab8e0c3960ed0b1f8777424a940e9eca632b04a44ca745aec69a856.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_9895.partsbnd.dcx",
+      "size": 25494691,
+      "sha256": "f2cb4f0166492629517a1fbe49aa651891f8ad4af78525804e7c206010ddbc25",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/f2cb4f0166492629517a1fbe49aa651891f8ad4af78525804e7c206010ddbc25.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_9896.partsbnd.dcx",
+      "size": 10123155,
+      "sha256": "f47e3493a0c3e4afc848fa42633a099b82a74ae56e3f9dc7ec8fc27010ab2ee8",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/f47e3493a0c3e4afc848fa42633a099b82a74ae56e3f9dc7ec8fc27010ab2ee8.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_9898.partsbnd.dcx",
+      "size": 9878966,
+      "sha256": "b8db911273862a33cf2f5d5cb6fc8204b3f2cd70dc754a20c8c717b3be52978c",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/b8db911273862a33cf2f5d5cb6fc8204b3f2cd70dc754a20c8c717b3be52978c.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_9899.partsbnd.dcx",
+      "size": 11243375,
+      "sha256": "849b57bec15fa8ac3ad2ce1470fda241cf4c63345a49ef61584cbb764756063c",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/849b57bec15fa8ac3ad2ce1470fda241cf4c63345a49ef61584cbb764756063c.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_9991.partsbnd.dcx",
+      "size": 8751165,
+      "sha256": "2efd1b39511806c12f3088d5f13f0d6a54e2af9b8a2fc21677b744acd8289384",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/2efd1b39511806c12f3088d5f13f0d6a54e2af9b8a2fc21677b744acd8289384.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_9992.partsbnd.dcx",
+      "size": 13203472,
+      "sha256": "f5943e513906ee3b7893e636c1ddf22c39e75d7ed4bd543e3906b8353f013bf0",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/f5943e513906ee3b7893e636c1ddf22c39e75d7ed4bd543e3906b8353f013bf0.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_9993.partsbnd.dcx",
+      "size": 4914685,
+      "sha256": "03e10c65129621051de24f640a83bcbc4a78e239a7f8db195976da572d53d510",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/03e10c65129621051de24f640a83bcbc4a78e239a7f8db195976da572d53d510.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_9994.partsbnd.dcx",
+      "size": 1539603,
+      "sha256": "31a13dda8c65514f74196eb6eaf8fae6d021a903f4d8ce1d10d149f3b82f023d",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/31a13dda8c65514f74196eb6eaf8fae6d021a903f4d8ce1d10d149f3b82f023d.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_9995.partsbnd.dcx",
+      "size": 3267619,
+      "sha256": "91895753447e34c0257fd884a81381d4227d4c9a958a09cb35b916a1dec59c7e",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/91895753447e34c0257fd884a81381d4227d4c9a958a09cb35b916a1dec59c7e.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_9996.partsbnd.dcx",
+      "size": 2583388,
+      "sha256": "cd432e69ce35d2919607e2f91f1c9730d55f74c0c0ff5858b4748ce20d5b9a41",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/cd432e69ce35d2919607e2f91f1c9730d55f74c0c0ff5858b4748ce20d5b9a41.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_9998.partsbnd.dcx",
+      "size": 2860200,
+      "sha256": "41724d7c01f0aab1dd9503923db2bd73d791777b76a1f4429ad05e14edb433ac",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/41724d7c01f0aab1dd9503923db2bd73d791777b76a1f4429ad05e14edb433ac.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_9999.partsbnd.dcx",
+      "size": 26184113,
+      "sha256": "711c9e953f13c9cba36c132a0e63b1052af5ef4725d3ee5f391fe64252a0ddbc",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/711c9e953f13c9cba36c132a0e63b1052af5ef4725d3ee5f391fe64252a0ddbc.bin"
+    },
+    {
+      "path": "mod/parts/lg_m_7000.partsbnd.dcx",
+      "size": 3790432,
+      "sha256": "d9584732ebe6e792dd8f14e39e47e2ab568b8fa6ca1518ee10cec017d6e04ceb",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/d9584732ebe6e792dd8f14e39e47e2ab568b8fa6ca1518ee10cec017d6e04ceb.bin"
+    },
+    {
+      "path": "mod/parts/lg_m_7001.partsbnd.dcx",
+      "size": 3537952,
+      "sha256": "2d5b7734eb9827efb14dd25b857958b0ba88edd43b3690602ac6ce6180bcb7d2",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/2d5b7734eb9827efb14dd25b857958b0ba88edd43b3690602ac6ce6180bcb7d2.bin"
+    },
+    {
+      "path": "mod/parts/lg_m_7002.partsbnd.dcx",
+      "size": 4360240,
+      "sha256": "8a32ea5a6152f1fe740eab4d57022f18c2e8588d75b903bf1d29f9b76d4a8502",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/8a32ea5a6152f1fe740eab4d57022f18c2e8588d75b903bf1d29f9b76d4a8502.bin"
+    },
+    {
+      "path": "mod/parts/lg_m_7003.partsbnd.dcx",
+      "size": 4558688,
+      "sha256": "73e724defe96f5af27d901389fcde6bb69dc34aac81e4951819c09e8996b1bd9",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/73e724defe96f5af27d901389fcde6bb69dc34aac81e4951819c09e8996b1bd9.bin"
+    },
+    {
+      "path": "mod/parts/lg_m_7004.partsbnd.dcx",
+      "size": 4290720,
+      "sha256": "2376889d6c2dbf47177f59612da3987c1c90cbc9d4fe438b624541ae7ab1e36d",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/2376889d6c2dbf47177f59612da3987c1c90cbc9d4fe438b624541ae7ab1e36d.bin"
+    },
+    {
+      "path": "mod/parts/lg_m_7006.partsbnd.dcx",
+      "size": 4458688,
+      "sha256": "d1f0ad2a117fba005cb4e95e498a9a187de73014d31e6e12c02ec639a1d3ebe2",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/d1f0ad2a117fba005cb4e95e498a9a187de73014d31e6e12c02ec639a1d3ebe2.bin"
+    },
+    {
+      "path": "mod/parts/lg_m_7007.partsbnd.dcx",
+      "size": 3901472,
+      "sha256": "270774f128e1192171b777dd59a2ed1aced6cdc999d95ee6d52ec651dd5f84cb",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/270774f128e1192171b777dd59a2ed1aced6cdc999d95ee6d52ec651dd5f84cb.bin"
+    },
+    {
+      "path": "mod/parts/lg_m_7008.partsbnd.dcx",
+      "size": 3634256,
+      "sha256": "d763209f47ebd4743471b19d2b0806257c19dfc843d042143533928273656ca1",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/d763209f47ebd4743471b19d2b0806257c19dfc843d042143533928273656ca1.bin"
+    },
+    {
+      "path": "mod/parts/lg_m_7009.partsbnd.dcx",
+      "size": 4304416,
+      "sha256": "ccd8aa3e3636ec37c008db2cf835817d8af6d6a3d92a07a122eaca090a21129e",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/ccd8aa3e3636ec37c008db2cf835817d8af6d6a3d92a07a122eaca090a21129e.bin"
+    },
+    {
+      "path": "mod/parts/lg_m_7010.partsbnd.dcx",
+      "size": 3687088,
+      "sha256": "023065cf6658321bcb4807ad9b9e281785edb9b6b6e6821230eff227dd170943",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/023065cf6658321bcb4807ad9b9e281785edb9b6b6e6821230eff227dd170943.bin"
+    },
+    {
+      "path": "mod/parts/lg_m_7011.partsbnd.dcx",
+      "size": 3624768,
+      "sha256": "3a389a04af9d93d6547e962dd3991a751b1986a9a53db79cf7c0c75746a9f8a4",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/3a389a04af9d93d6547e962dd3991a751b1986a9a53db79cf7c0c75746a9f8a4.bin"
+    },
+    {
+      "path": "mod/parts/lg_m_7013.partsbnd.dcx",
+      "size": 4251056,
+      "sha256": "7e1d007562ca717bf29d3dbab871ec9b44112ec909c1fa076e783ca9f72185ce",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/7e1d007562ca717bf29d3dbab871ec9b44112ec909c1fa076e783ca9f72185ce.bin"
+    },
+    {
+      "path": "mod/parts/lg_m_7100.partsbnd.dcx",
+      "size": 4245760,
+      "sha256": "171a47adea6f564beb4b01e802c77db7d4634ffd4c32aa7f50a07c44d34565b7",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/171a47adea6f564beb4b01e802c77db7d4634ffd4c32aa7f50a07c44d34565b7.bin"
+    },
+    {
+      "path": "mod/parts/lg_m_7101.partsbnd.dcx",
+      "size": 2961968,
+      "sha256": "3e657e601f751e92783fb887d877fde383839e08b0c96561c2c404e07eda423b",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/3e657e601f751e92783fb887d877fde383839e08b0c96561c2c404e07eda423b.bin"
+    },
+    {
+      "path": "mod/parts/lg_m_7102.partsbnd.dcx",
+      "size": 4160144,
+      "sha256": "f738e8ed2864494c70970e6fdb27280627db8540c3d332f7eed680465ba7519c",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/f738e8ed2864494c70970e6fdb27280627db8540c3d332f7eed680465ba7519c.bin"
+    },
+    {
+      "path": "mod/parts/lg_m_7103.partsbnd.dcx",
+      "size": 3624704,
+      "sha256": "52f99c8931063cd46fa2645dfb1b9fadd61aa679b3a5de60fbf378edc320f85b",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/52f99c8931063cd46fa2645dfb1b9fadd61aa679b3a5de60fbf378edc320f85b.bin"
+    },
+    {
+      "path": "mod/parts/lg_m_7104.partsbnd.dcx",
+      "size": 3838976,
+      "sha256": "c3c4eb6030590ee32037443b3d91d5e7a3818e886069e0eb4b5911baca219603",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/c3c4eb6030590ee32037443b3d91d5e7a3818e886069e0eb4b5911baca219603.bin"
+    },
+    {
+      "path": "mod/parts/lg_m_7105.partsbnd.dcx",
+      "size": 3779872,
+      "sha256": "4eac4374210909bfd29991c033c88c43ef0dcbf59568fef89a85a11252c292f1",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/4eac4374210909bfd29991c033c88c43ef0dcbf59568fef89a85a11252c292f1.bin"
+    },
+    {
+      "path": "mod/parts/lg_m_7106.partsbnd.dcx",
+      "size": 3600480,
+      "sha256": "c9c4b22cef4f00664be4adfbcd0d1ce3722bfb5ca2511839e79921e5d32d7d09",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/c9c4b22cef4f00664be4adfbcd0d1ce3722bfb5ca2511839e79921e5d32d7d09.bin"
+    },
+    {
+      "path": "mod/parts/lg_m_7107.partsbnd.dcx",
+      "size": 3866816,
+      "sha256": "8ae58433a0e98bf9fcce2dfd440fd6b0f3f3892a66ac9e75a2420a37c908fb11",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/8ae58433a0e98bf9fcce2dfd440fd6b0f3f3892a66ac9e75a2420a37c908fb11.bin"
+    },
+    {
+      "path": "mod/parts/lg_m_7108.partsbnd.dcx",
+      "size": 3707360,
+      "sha256": "9875bdc93fc822c8f8dc774e13078c4a1b7e2572a8aa1d8ebf9d2c4e51c2ac0d",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/9875bdc93fc822c8f8dc774e13078c4a1b7e2572a8aa1d8ebf9d2c4e51c2ac0d.bin"
+    },
+    {
+      "path": "mod/parts/lg_m_7109.partsbnd.dcx",
+      "size": 4323808,
+      "sha256": "52cd9b3f67b056d5ff024a086ab6f6fbd78690a28307efc739e4d2cd0cafdcab",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/52cd9b3f67b056d5ff024a086ab6f6fbd78690a28307efc739e4d2cd0cafdcab.bin"
+    },
+    {
+      "path": "mod/parts/lg_m_7110.partsbnd.dcx",
+      "size": 3831008,
+      "sha256": "93ee52a170176106a7dddb6081c8e69d20f82866f6201db9b6a21796ec5109fa",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/93ee52a170176106a7dddb6081c8e69d20f82866f6201db9b6a21796ec5109fa.bin"
+    },
+    {
+      "path": "mod/parts/lg_m_7111.partsbnd.dcx",
+      "size": 3473568,
+      "sha256": "186689f85fd2928a374674e328194cffdac9f9718aaed0040c22572b97a9eaa8",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/186689f85fd2928a374674e328194cffdac9f9718aaed0040c22572b97a9eaa8.bin"
+    },
+    {
+      "path": "mod/parts/lg_m_7112.partsbnd.dcx",
+      "size": 6212326,
+      "sha256": "c384623c401ea948b13d72e618741d497881a8c1cafa6d28e2b13a617811ec4e",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/c384623c401ea948b13d72e618741d497881a8c1cafa6d28e2b13a617811ec4e.bin"
+    },
+    {
+      "path": "mod/parts/lg_m_7113.partsbnd.dcx",
+      "size": 3995200,
+      "sha256": "d7f94d04e7adfa679971c1dff4d496edcb17fc31e195fc97ee9dc390a04249f4",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/d7f94d04e7adfa679971c1dff4d496edcb17fc31e195fc97ee9dc390a04249f4.bin"
+    },
+    {
+      "path": "mod/parts/lg_m_7114.partsbnd.dcx",
+      "size": 5245968,
+      "sha256": "c3872be396040b2038b6a38541797eb5a933ca07939b1a117482c3a142df2b1c",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/c3872be396040b2038b6a38541797eb5a933ca07939b1a117482c3a142df2b1c.bin"
+    },
+    {
+      "path": "mod/parts/lg_m_7150.partsbnd.dcx",
+      "size": 3260976,
+      "sha256": "ac68b2e3f491c031d94eef70b7f0a52a162476fa62b76bbdd8484a59445a1bcf",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/ac68b2e3f491c031d94eef70b7f0a52a162476fa62b76bbdd8484a59445a1bcf.bin"
+    },
+    {
+      "path": "mod/parts/lg_m_7151.partsbnd.dcx",
+      "size": 3708112,
+      "sha256": "9e130d11aa0c101519dcca8f241e91427f78c2bd8b4759b95791dc064ec5b89a",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/9e130d11aa0c101519dcca8f241e91427f78c2bd8b4759b95791dc064ec5b89a.bin"
+    },
+    {
+      "path": "mod/parts/lg_m_7152.partsbnd.dcx",
+      "size": 7023687,
+      "sha256": "39b998f9f3605e5892153ef605456c058cc02aedff9dd7a53eb957a3544271e0",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/39b998f9f3605e5892153ef605456c058cc02aedff9dd7a53eb957a3544271e0.bin"
+    },
+    {
+      "path": "mod/parts/lg_m_7200.partsbnd.dcx",
+      "size": 11383182,
+      "sha256": "a5e4e206718680750315958c16a1593113afeec6357e5a3fb5d45cf48c4bc9a2",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/a5e4e206718680750315958c16a1593113afeec6357e5a3fb5d45cf48c4bc9a2.bin"
+    },
+    {
+      "path": "mod/parts/lg_m_7201.partsbnd.dcx",
+      "size": 3620880,
+      "sha256": "297dabc39ea5ae5a777343dbba104f60a9106c21f0de4fca729504518ac9be2c",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/297dabc39ea5ae5a777343dbba104f60a9106c21f0de4fca729504518ac9be2c.bin"
+    },
+    {
+      "path": "mod/parts/lg_m_7202.partsbnd.dcx",
+      "size": 3809056,
+      "sha256": "ba6206d9fedb8e3261bcae1c98f714a513a68b7a4e315cf784edd0df79a5aec3",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/ba6206d9fedb8e3261bcae1c98f714a513a68b7a4e315cf784edd0df79a5aec3.bin"
+    },
+    {
+      "path": "mod/parts/lg_m_7203.partsbnd.dcx",
+      "size": 25716128,
+      "sha256": "108b1682bcad3c7849c685105cb472fb6a5dbe1fc009c38d3a6058aea6d72bd7",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/108b1682bcad3c7849c685105cb472fb6a5dbe1fc009c38d3a6058aea6d72bd7.bin"
+    },
+    {
+      "path": "mod/parts/lg_m_7204.partsbnd.dcx",
+      "size": 3569760,
+      "sha256": "663d80981809c42dfdbceb7fa6f49c5deb7b9d7a60d829dfa861986183b8b50e",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/663d80981809c42dfdbceb7fa6f49c5deb7b9d7a60d829dfa861986183b8b50e.bin"
+    },
+    {
+      "path": "mod/parts/lg_m_7205.partsbnd.dcx",
+      "size": 3528256,
+      "sha256": "ea2ad0d9c48318b3fa868756f2a49553cc56465e64190a565a01b54acac29943",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/ea2ad0d9c48318b3fa868756f2a49553cc56465e64190a565a01b54acac29943.bin"
+    },
+    {
+      "path": "mod/parts/lg_m_7206.partsbnd.dcx",
+      "size": 3699088,
+      "sha256": "ec82e0fab7452548f1bebd28c0c9afe20bc7875c65fefc4847b88d9337167f91",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/ec82e0fab7452548f1bebd28c0c9afe20bc7875c65fefc4847b88d9337167f91.bin"
+    },
+    {
+      "path": "mod/parts/lg_m_7207.partsbnd.dcx",
+      "size": 3899312,
+      "sha256": "5377b358c031935acdcf0cd83a5781dd061ee6942362d6ef933f37b8c0aa7219",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/5377b358c031935acdcf0cd83a5781dd061ee6942362d6ef933f37b8c0aa7219.bin"
+    },
+    {
+      "path": "mod/parts/lg_m_7208.partsbnd.dcx",
+      "size": 1794896,
+      "sha256": "5403b396a8d4ae7cdb37a8be9548c23c5e306152bdc3a573adfe840561169ef7",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/5403b396a8d4ae7cdb37a8be9548c23c5e306152bdc3a573adfe840561169ef7.bin"
+    },
+    {
+      "path": "mod/parts/lg_m_7250.partsbnd.dcx",
+      "size": 3620992,
+      "sha256": "854d19e5c831cac69586508c609bd5a4a1e7e93d7959f9cff2323e856418b30d",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/854d19e5c831cac69586508c609bd5a4a1e7e93d7959f9cff2323e856418b30d.bin"
+    },
+    {
+      "path": "mod/parts/lg_m_7252.partsbnd.dcx",
+      "size": 3283360,
+      "sha256": "9dba4cbbf8fa2de30f1ad89c5bdb25004e232f58922356e954a420c7d39cf9fb",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/9dba4cbbf8fa2de30f1ad89c5bdb25004e232f58922356e954a420c7d39cf9fb.bin"
+    },
+    {
+      "path": "mod/parts/lg_m_9796.partsbnd.dcx",
+      "size": 16021728,
+      "sha256": "d34385e03e61bd2e051cdedceffb34ef5296869217c2ca168535ee457b932fdc",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/d34385e03e61bd2e051cdedceffb34ef5296869217c2ca168535ee457b932fdc.bin"
+    },
+    {
+      "path": "mod/parts/lg_m_9797.partsbnd.dcx",
+      "size": 11702461,
+      "sha256": "1ddb7a39d1def5d32e6954b171b8064a41ddc15aed81a022266f57482bbce69e",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/1ddb7a39d1def5d32e6954b171b8064a41ddc15aed81a022266f57482bbce69e.bin"
+    },
+    {
+      "path": "mod/parts/lg_m_9798.partsbnd.dcx",
+      "size": 47324983,
+      "sha256": "2e89702e8c3d48b52b1366ad5374f47f21a9a45c2c8dbd2a0631b8e69fa5bf57",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/2e89702e8c3d48b52b1366ad5374f47f21a9a45c2c8dbd2a0631b8e69fa5bf57.bin"
+    },
+    {
+      "path": "mod/parts/lg_m_9890.partsbnd.dcx",
+      "size": 20715730,
+      "sha256": "929601da4609bc77cf5f0fe2735b0e22d39a3e79ca95bb63e49ecbac47ecadb0",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/929601da4609bc77cf5f0fe2735b0e22d39a3e79ca95bb63e49ecbac47ecadb0.bin"
+    },
+    {
+      "path": "mod/parts/lg_m_9893.partsbnd.dcx",
+      "size": 1500808,
+      "sha256": "5965cabc2c9fec6a64bae5bfb737f320899689a16781c436e5b6265a78dac005",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/5965cabc2c9fec6a64bae5bfb737f320899689a16781c436e5b6265a78dac005.bin"
+    },
+    {
+      "path": "mod/parts/lg_m_9894.partsbnd.dcx",
+      "size": 7764227,
+      "sha256": "43b8a2f7e277615a9d9fa42854f16909e3ea07ed5b5452781642b2749e1e43a9",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/43b8a2f7e277615a9d9fa42854f16909e3ea07ed5b5452781642b2749e1e43a9.bin"
+    },
+    {
+      "path": "mod/parts/lg_m_9896.partsbnd.dcx",
+      "size": 22303536,
+      "sha256": "0cf3c0dadd91325c70e3a2cbce71475334464614671c3ac48c590ae3a766aa3f",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/0cf3c0dadd91325c70e3a2cbce71475334464614671c3ac48c590ae3a766aa3f.bin"
+    },
+    {
+      "path": "mod/parts/lg_m_9898.partsbnd.dcx",
+      "size": 17834935,
+      "sha256": "fa06ff20ade6bc694f92c66ce98e629681ac877645e78821cfe6febdc0a8a397",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/fa06ff20ade6bc694f92c66ce98e629681ac877645e78821cfe6febdc0a8a397.bin"
+    },
+    {
+      "path": "mod/parts/lg_m_9899.partsbnd.dcx",
+      "size": 15661779,
+      "sha256": "93ed06b2cb8b97732294bf32f15f527133bb3965015b448a58c9e168ff4be87a",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/93ed06b2cb8b97732294bf32f15f527133bb3965015b448a58c9e168ff4be87a.bin"
+    },
+    {
+      "path": "mod/parts/lg_m_9991.partsbnd.dcx",
+      "size": 13653545,
+      "sha256": "7748ae7393ca7e9f610fa05dc90f1762b9345bc7cdc22f9f9f6a68581d72910d",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/7748ae7393ca7e9f610fa05dc90f1762b9345bc7cdc22f9f9f6a68581d72910d.bin"
+    },
+    {
+      "path": "mod/parts/lg_m_9993.partsbnd.dcx",
+      "size": 7753029,
+      "sha256": "a3a862e935db0df00d7dc715bb48ebf59a24a228c19d2b3f54f1ae3f7eb8858b",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/a3a862e935db0df00d7dc715bb48ebf59a24a228c19d2b3f54f1ae3f7eb8858b.bin"
+    },
+    {
+      "path": "mod/parts/lg_m_9998.partsbnd.dcx",
+      "size": 2494257,
+      "sha256": "f956fdc4d260b50a147aef3109eab2bdc05915745afd9829f23381ecbd305e7d",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/f956fdc4d260b50a147aef3109eab2bdc05915745afd9829f23381ecbd305e7d.bin"
+    },
+    {
+      "path": "mod/regulation.bin",
+      "size": 2532944,
+      "sha256": "794e80cf962c122693dfaa92519783fe118356b8ee6c633c5bb8ff2830e02f12",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/794e80cf962c122693dfaa92519783fe118356b8ee6c633c5bb8ff2830e02f12.bin"
+    },
+    {
+      "path": "mod/menu/05_dummy_h.sblytbnd.dcx",
+      "size": 1336,
+      "sha256": "cc96b0923387f33c1d454701bf2d0c808356638cd5acb3c90b103bed32698ff9",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/cc96b0923387f33c1d454701bf2d0c808356638cd5acb3c90b103bed32698ff9.bin"
+    },
+    {
+      "path": "mod/menu/05_dummy_h.tpf.dcx",
+      "size": 3282131,
+      "sha256": "82f861fc17bd42cebee3714aedb6cb4675bb1d7577a45dbdcc3f45591b23db4c",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/82f861fc17bd42cebee3714aedb6cb4675bb1d7577a45dbdcc3f45591b23db4c.bin"
+    },
+    {
+      "path": "mod/msg/spaar/item_dlc01.msgbnd.dcx",
+      "size": 393609,
+      "sha256": "c31e0222ead4cc546c122f7b834dfad1a44474f7779223e52dae3b20bee280fd",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/c31e0222ead4cc546c122f7b834dfad1a44474f7779223e52dae3b20bee280fd.bin"
+    },
+    {
+      "path": "mod/msg/spaes/item_dlc01.msgbnd.dcx",
+      "size": 228576,
+      "sha256": "290613aaf5a94959b64e2c3d767d2be37148cb268fffb7f0f14b14fa2ed96941",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/290613aaf5a94959b64e2c3d767d2be37148cb268fffb7f0f14b14fa2ed96941.bin"
+    },
+    {
+      "path": "mod/parts/am_m_7000_l.partsbnd.dcx",
+      "size": 1878832,
+      "sha256": "242e87e3fe5bc82c1aaaa1f475ad9b1b27be6e8fa8ba3d568cde17517c25aed2",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/242e87e3fe5bc82c1aaaa1f475ad9b1b27be6e8fa8ba3d568cde17517c25aed2.bin"
+    },
+    {
+      "path": "mod/parts/am_m_7001_l.partsbnd.dcx",
+      "size": 1825104,
+      "sha256": "af82b5d200a406970b21a13dd1b68f92d6e6d2ce1dc6dbe96492207f8d272f33",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/af82b5d200a406970b21a13dd1b68f92d6e6d2ce1dc6dbe96492207f8d272f33.bin"
+    },
+    {
+      "path": "mod/parts/am_m_7002_l.partsbnd.dcx",
+      "size": 2009520,
+      "sha256": "3814395a538b2b43531fa5618834a0fb6b813d4f020cd63c5c6994ab1a239f02",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/3814395a538b2b43531fa5618834a0fb6b813d4f020cd63c5c6994ab1a239f02.bin"
+    },
+    {
+      "path": "mod/parts/am_m_7003_l.partsbnd.dcx",
+      "size": 1329792,
+      "sha256": "a7f0eefb93ae55cba710a439c38596dda12f7c7b6f16d3d8bf6289d1b6ab17e2",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/a7f0eefb93ae55cba710a439c38596dda12f7c7b6f16d3d8bf6289d1b6ab17e2.bin"
+    },
+    {
+      "path": "mod/parts/am_m_7004_l.partsbnd.dcx",
+      "size": 2052208,
+      "sha256": "a191d735e5aff7638d237bf2bc12df60d44d29fcb9794a7ae17d8766b8b6d15c",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/a191d735e5aff7638d237bf2bc12df60d44d29fcb9794a7ae17d8766b8b6d15c.bin"
+    },
+    {
+      "path": "mod/parts/am_m_7006_l.partsbnd.dcx",
+      "size": 2266992,
+      "sha256": "189b78fc39ef4452d8c9fbab18a2c6aca39078bc898b8bf3c47fc6e23f921110",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/189b78fc39ef4452d8c9fbab18a2c6aca39078bc898b8bf3c47fc6e23f921110.bin"
+    },
+    {
+      "path": "mod/parts/am_m_7007_l.partsbnd.dcx",
+      "size": 1827744,
+      "sha256": "48ed8af5f328e31acd98fcc97c3a9a559d2891fa3951d0676fa6d289f28f25ac",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/48ed8af5f328e31acd98fcc97c3a9a559d2891fa3951d0676fa6d289f28f25ac.bin"
+    },
+    {
+      "path": "mod/parts/am_m_7008_l.partsbnd.dcx",
+      "size": 2147200,
+      "sha256": "8bdb3ff9d49a42167996db5ea503e31f0a79cae8be031be473fd77a3143cee87",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/8bdb3ff9d49a42167996db5ea503e31f0a79cae8be031be473fd77a3143cee87.bin"
+    },
+    {
+      "path": "mod/parts/am_m_7009_l.partsbnd.dcx",
+      "size": 12503118,
+      "sha256": "7672a5ce46670e73b14748d73ecbbe4cb519d905d8be4d4e76dd64fc67682ade",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/7672a5ce46670e73b14748d73ecbbe4cb519d905d8be4d4e76dd64fc67682ade.bin"
+    },
+    {
+      "path": "mod/parts/am_m_7010_l.partsbnd.dcx",
+      "size": 1716240,
+      "sha256": "3a21d1f0ab1e6a175addcb8d8a84819da58f67092a1ac7af6c707048de9e3b74",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/3a21d1f0ab1e6a175addcb8d8a84819da58f67092a1ac7af6c707048de9e3b74.bin"
+    },
+    {
+      "path": "mod/parts/am_m_7011_l.partsbnd.dcx",
+      "size": 2032032,
+      "sha256": "6784f96afbd543f144696c0ed3d55855f69f3eecfa22ccb99b3aebd1a1c27334",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/6784f96afbd543f144696c0ed3d55855f69f3eecfa22ccb99b3aebd1a1c27334.bin"
+    },
+    {
+      "path": "mod/parts/am_m_7012_l.partsbnd.dcx",
+      "size": 6702019,
+      "sha256": "5952f181df58666e840ea68cffb143c3d34e8a5094a1e05267c0561d4b60293f",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/5952f181df58666e840ea68cffb143c3d34e8a5094a1e05267c0561d4b60293f.bin"
+    },
+    {
+      "path": "mod/parts/am_m_7013_l.partsbnd.dcx",
+      "size": 1923104,
+      "sha256": "b293d2023ea0033f59b7e7dbc1067df5f31602b9db062bc57bc647ded5a7a1ab",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/b293d2023ea0033f59b7e7dbc1067df5f31602b9db062bc57bc647ded5a7a1ab.bin"
+    },
+    {
+      "path": "mod/parts/am_m_7100_l.partsbnd.dcx",
+      "size": 1999936,
+      "sha256": "52bced107e3d9f5558714d75cc712089297db4c6204fd7f881d2dfd360524359",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/52bced107e3d9f5558714d75cc712089297db4c6204fd7f881d2dfd360524359.bin"
+    },
+    {
+      "path": "mod/parts/am_m_7101_l.partsbnd.dcx",
+      "size": 1967344,
+      "sha256": "8dedd4ce4721c5894e22b9ce9c4cba790044cca5b1fbd8716b3527c297a47a3d",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/8dedd4ce4721c5894e22b9ce9c4cba790044cca5b1fbd8716b3527c297a47a3d.bin"
+    },
+    {
+      "path": "mod/parts/am_m_7102_l.partsbnd.dcx",
+      "size": 2024992,
+      "sha256": "fe084757372cbc8573532d613abda434cc524aa6ac320a6deb14b0cc36a0c21d",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/fe084757372cbc8573532d613abda434cc524aa6ac320a6deb14b0cc36a0c21d.bin"
+    },
+    {
+      "path": "mod/parts/am_m_7103_l.partsbnd.dcx",
+      "size": 1968400,
+      "sha256": "ac3be603207cf685292defe83ebdaa1d6e5e981c801b068c37d19cba8235a42b",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/ac3be603207cf685292defe83ebdaa1d6e5e981c801b068c37d19cba8235a42b.bin"
+    },
+    {
+      "path": "mod/parts/am_m_7104_l.partsbnd.dcx",
+      "size": 623872,
+      "sha256": "c0876b55e292b364b593ab0822a10de86e84c158ccfd3c0260d4b876b7921b4d",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/c0876b55e292b364b593ab0822a10de86e84c158ccfd3c0260d4b876b7921b4d.bin"
+    },
+    {
+      "path": "mod/parts/am_m_7105_l.partsbnd.dcx",
+      "size": 1893808,
+      "sha256": "41cefc6d54efb168af922e8a55c76047a49de54879878bde0c59c0fa572ec498",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/41cefc6d54efb168af922e8a55c76047a49de54879878bde0c59c0fa572ec498.bin"
+    },
+    {
+      "path": "mod/parts/am_m_7106_l.partsbnd.dcx",
+      "size": 2010336,
+      "sha256": "b1d3ea88c0ccc08aadee15ce64a7173fa14fa04995c8784fa74c5e4e69221fef",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/b1d3ea88c0ccc08aadee15ce64a7173fa14fa04995c8784fa74c5e4e69221fef.bin"
+    },
+    {
+      "path": "mod/parts/am_m_7107_l.partsbnd.dcx",
+      "size": 1932160,
+      "sha256": "c367d4d2b01f5eb5e98ba5cc8d7d9975e382ce892dcbe06527d8fd924f31efe4",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/c367d4d2b01f5eb5e98ba5cc8d7d9975e382ce892dcbe06527d8fd924f31efe4.bin"
+    },
+    {
+      "path": "mod/parts/am_m_7108_l.partsbnd.dcx",
+      "size": 1863344,
+      "sha256": "d550ec9073f8889c7af3ccb36327abb66edf3877ef1e85d86cdcfe2a4332cfc4",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/d550ec9073f8889c7af3ccb36327abb66edf3877ef1e85d86cdcfe2a4332cfc4.bin"
+    },
+    {
+      "path": "mod/parts/am_m_7109_l.partsbnd.dcx",
+      "size": 2176848,
+      "sha256": "1e47032e6e30d7a373ef26ff9c954eb9e53acc5a959ac296bec172a433242c25",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/1e47032e6e30d7a373ef26ff9c954eb9e53acc5a959ac296bec172a433242c25.bin"
+    },
+    {
+      "path": "mod/parts/am_m_7110_l.partsbnd.dcx",
+      "size": 2163728,
+      "sha256": "8ad3bd2159715c0d5738602eecabd9f3a652eafbb3aa6c20a1dc6eb6591126eb",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/8ad3bd2159715c0d5738602eecabd9f3a652eafbb3aa6c20a1dc6eb6591126eb.bin"
+    },
+    {
+      "path": "mod/parts/am_m_7111_l.partsbnd.dcx",
+      "size": 1958752,
+      "sha256": "ad82ab04733660a1d4bf075661a950c9d3c7b40b0857f52996a271d196a906bb",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/ad82ab04733660a1d4bf075661a950c9d3c7b40b0857f52996a271d196a906bb.bin"
+    },
+    {
+      "path": "mod/parts/am_m_7113_l.partsbnd.dcx",
+      "size": 2164528,
+      "sha256": "01c75d61f96b6c80541a16984bb8b420e7344e2e5702c3a5d549a26e54c9f605",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/01c75d61f96b6c80541a16984bb8b420e7344e2e5702c3a5d549a26e54c9f605.bin"
+    },
+    {
+      "path": "mod/parts/am_m_7114_l.partsbnd.dcx",
+      "size": 2157805,
+      "sha256": "4cec4164d4b031ff8ae39e3724f5e4e2eddf91d545bac3ef08b9650e4e35df70",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/4cec4164d4b031ff8ae39e3724f5e4e2eddf91d545bac3ef08b9650e4e35df70.bin"
+    },
+    {
+      "path": "mod/parts/am_m_7150_l.partsbnd.dcx",
+      "size": 1754608,
+      "sha256": "07021794934e5e6352b94ce9a02f8b9c5c87e22ae5117010ca63f0b1922dabcc",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/07021794934e5e6352b94ce9a02f8b9c5c87e22ae5117010ca63f0b1922dabcc.bin"
+    },
+    {
+      "path": "mod/parts/am_m_7151_l.partsbnd.dcx",
+      "size": 1692512,
+      "sha256": "134c13d98ffafc15dd6a03722d03c382071947c4ff7de48d6a55d9e86abf9d47",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/134c13d98ffafc15dd6a03722d03c382071947c4ff7de48d6a55d9e86abf9d47.bin"
+    },
+    {
+      "path": "mod/parts/am_m_7152_l.partsbnd.dcx",
+      "size": 4392668,
+      "sha256": "a47ade9c7a9835cda94ac82d3c55aec41539f29458e2bec29688ff002750ad55",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/a47ade9c7a9835cda94ac82d3c55aec41539f29458e2bec29688ff002750ad55.bin"
+    },
+    {
+      "path": "mod/parts/am_m_7200_l.partsbnd.dcx",
+      "size": 7804192,
+      "sha256": "59a284ef69324641a4ef9bcb87a2d0d7718b3ad76e447dd25d1a21d76241eac4",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/59a284ef69324641a4ef9bcb87a2d0d7718b3ad76e447dd25d1a21d76241eac4.bin"
+    },
+    {
+      "path": "mod/parts/am_m_7201_l.partsbnd.dcx",
+      "size": 8103024,
+      "sha256": "d2cb52cea13cbe2a6f991aaab099718264e425a381a079dbb6fd966581a6590a",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/d2cb52cea13cbe2a6f991aaab099718264e425a381a079dbb6fd966581a6590a.bin"
+    },
+    {
+      "path": "mod/parts/am_m_7202_l.partsbnd.dcx",
+      "size": 7798000,
+      "sha256": "f4c646657512d8e4bd759fdc91f294bdb346513e475636362ce08ff78db196e2",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/f4c646657512d8e4bd759fdc91f294bdb346513e475636362ce08ff78db196e2.bin"
+    },
+    {
+      "path": "mod/parts/am_m_7203_l.partsbnd.dcx",
+      "size": 454256,
+      "sha256": "485379d2a2b097d6b9f3ca38998debf9c30efb9b5c646152320d3848cb020fe7",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/485379d2a2b097d6b9f3ca38998debf9c30efb9b5c646152320d3848cb020fe7.bin"
+    },
+    {
+      "path": "mod/parts/am_m_7204_l.partsbnd.dcx",
+      "size": 7141632,
+      "sha256": "5136fc6f18264f6c7cb8cbfbbe10031b761a79aedc9e03cd99d6dc304bb0abd9",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/5136fc6f18264f6c7cb8cbfbbe10031b761a79aedc9e03cd99d6dc304bb0abd9.bin"
+    },
+    {
+      "path": "mod/parts/am_m_7205_l.partsbnd.dcx",
+      "size": 7368336,
+      "sha256": "da14ba38f70ff731766d6e61437e8b0e20c4aa472459e2db3e9b705c5ec8536d",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/da14ba38f70ff731766d6e61437e8b0e20c4aa472459e2db3e9b705c5ec8536d.bin"
+    },
+    {
+      "path": "mod/parts/am_m_7206_l.partsbnd.dcx",
+      "size": 7584416,
+      "sha256": "b206e2cabe9d3d1a212b3b95e6af361a888f3fc193e6083621930e3f158b8955",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/b206e2cabe9d3d1a212b3b95e6af361a888f3fc193e6083621930e3f158b8955.bin"
+    },
+    {
+      "path": "mod/parts/am_m_7207_l.partsbnd.dcx",
+      "size": 6869088,
+      "sha256": "bc0cbfdc40e5d1c5e385099259150b820c9e086d2085673cf48908e0392a10a1",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/bc0cbfdc40e5d1c5e385099259150b820c9e086d2085673cf48908e0392a10a1.bin"
+    },
+    {
+      "path": "mod/parts/am_m_7208_l.partsbnd.dcx",
+      "size": 6490368,
+      "sha256": "ad23924480e2f211a225b62be97fdf7783b65841e27c66f471091bd193ee5b6b",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/ad23924480e2f211a225b62be97fdf7783b65841e27c66f471091bd193ee5b6b.bin"
+    },
+    {
+      "path": "mod/parts/am_m_7250_l.partsbnd.dcx",
+      "size": 16755702,
+      "sha256": "8f8ed5c54376da9d0e702805d4998c6b7cfbea858377ba84c82f1a26ec794b65",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/8f8ed5c54376da9d0e702805d4998c6b7cfbea858377ba84c82f1a26ec794b65.bin"
+    },
+    {
+      "path": "mod/parts/am_m_7251_l.partsbnd.dcx",
+      "size": 2157821,
+      "sha256": "4def75aabe15c07e065269ac37455d142b162be926d9137df20e52d954b7575e",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/4def75aabe15c07e065269ac37455d142b162be926d9137df20e52d954b7575e.bin"
+    },
+    {
+      "path": "mod/parts/am_m_7252_l.partsbnd.dcx",
+      "size": 1646896,
+      "sha256": "de4a421705a588d182a028c860eada3db655f830a6d10f6a1b996d0b8751234a",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/de4a421705a588d182a028c860eada3db655f830a6d10f6a1b996d0b8751234a.bin"
+    },
+    {
+      "path": "mod/parts/am_m_9796_l.partsbnd.dcx",
+      "size": 7909316,
+      "sha256": "2b743398059a2666c01ff74086308ce62551be7e958f6305154c57f538cac146",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/2b743398059a2666c01ff74086308ce62551be7e958f6305154c57f538cac146.bin"
+    },
+    {
+      "path": "mod/parts/am_m_9797_l.partsbnd.dcx",
+      "size": 12349806,
+      "sha256": "e673ecd97ddffa7a2a41ac3d8d6823c03e08150730dd3a7d101d48a5d37dae23",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/e673ecd97ddffa7a2a41ac3d8d6823c03e08150730dd3a7d101d48a5d37dae23.bin"
+    },
+    {
+      "path": "mod/parts/am_m_9890_l.partsbnd.dcx",
+      "size": 20700275,
+      "sha256": "f810eb272d187a683f6ecd4f209fd63c7bb71d5aa5fe285b028c6227f315d7e5",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/f810eb272d187a683f6ecd4f209fd63c7bb71d5aa5fe285b028c6227f315d7e5.bin"
+    },
+    {
+      "path": "mod/parts/am_m_9893_l.partsbnd.dcx",
+      "size": 686182,
+      "sha256": "7ce27b696b4cb8685fbaa7aa6614bc9ac6fedfa2c589c2c9ca384d535ae825c8",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/7ce27b696b4cb8685fbaa7aa6614bc9ac6fedfa2c589c2c9ca384d535ae825c8.bin"
+    },
+    {
+      "path": "mod/parts/am_m_9894_l.partsbnd.dcx",
+      "size": 2085962,
+      "sha256": "24c503112b243f877ed5cfd9d54eb3e49db0a06b2b4b643e5d1b91808fceed76",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/24c503112b243f877ed5cfd9d54eb3e49db0a06b2b4b643e5d1b91808fceed76.bin"
+    },
+    {
+      "path": "mod/parts/am_m_9895_l.partsbnd.dcx",
+      "size": 14120782,
+      "sha256": "bef820b8678ab8b070af95cdfe1355d76ac2434b14c5535022716d2713880f95",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/bef820b8678ab8b070af95cdfe1355d76ac2434b14c5535022716d2713880f95.bin"
+    },
+    {
+      "path": "mod/parts/am_m_9896_l.partsbnd.dcx",
+      "size": 31383515,
+      "sha256": "7bf44c19f5b04ad5337ef4c3b6bb9bf76dfced7f0faaad37ddd5d7932290d17a",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/7bf44c19f5b04ad5337ef4c3b6bb9bf76dfced7f0faaad37ddd5d7932290d17a.bin"
+    },
+    {
+      "path": "mod/parts/am_m_9898_l.partsbnd.dcx",
+      "size": 9591240,
+      "sha256": "ed85c59c067a42858a47abf1639dbf41a056839d335c95f3574840f92b8c15e3",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/ed85c59c067a42858a47abf1639dbf41a056839d335c95f3574840f92b8c15e3.bin"
+    },
+    {
+      "path": "mod/parts/am_m_9899_l.partsbnd.dcx",
+      "size": 6933580,
+      "sha256": "210fbca3b5910c7d59c10785c25a72599d0a17dcd35c0919c0935f6e6da3cd89",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/210fbca3b5910c7d59c10785c25a72599d0a17dcd35c0919c0935f6e6da3cd89.bin"
+    },
+    {
+      "path": "mod/parts/am_m_9991_l.partsbnd.dcx",
+      "size": 14555166,
+      "sha256": "7971d4ea239c52651c7a03dabd095eb5ff7b095ef4f2514aa35bdcf6efd97d69",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/7971d4ea239c52651c7a03dabd095eb5ff7b095ef4f2514aa35bdcf6efd97d69.bin"
+    },
+    {
+      "path": "mod/parts/am_m_9992_l.partsbnd.dcx",
+      "size": 18803358,
+      "sha256": "23d546786ea571e1f2a4553c46b7e441704c8f6cffe26852aa75102a13cfd0a4",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/23d546786ea571e1f2a4553c46b7e441704c8f6cffe26852aa75102a13cfd0a4.bin"
+    },
+    {
+      "path": "mod/parts/am_m_9993_l.partsbnd.dcx",
+      "size": 6611297,
+      "sha256": "5086d40ff19cdc79132034433d4b330af9ba4bfaff15c9f9e529763b35532838",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/5086d40ff19cdc79132034433d4b330af9ba4bfaff15c9f9e529763b35532838.bin"
+    },
+    {
+      "path": "mod/parts/am_m_9998_l.partsbnd.dcx",
+      "size": 1481426,
+      "sha256": "319354bb8cd024ba8c1513990b2d7aee11f195332b2ea44a50665af5aa715c3c",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/319354bb8cd024ba8c1513990b2d7aee11f195332b2ea44a50665af5aa715c3c.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_7000_l.partsbnd.dcx",
+      "size": 6860720,
+      "sha256": "0fec8d069a03c0e468645ab3c0d100dd467a278dd0875aee967a4028fae5d374",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/0fec8d069a03c0e468645ab3c0d100dd467a278dd0875aee967a4028fae5d374.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_7001_l.partsbnd.dcx",
+      "size": 7313200,
+      "sha256": "c1ca0217c280fe52de6d61ca502c0b27bb9346b6ae87cf771af31967114b938d",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/c1ca0217c280fe52de6d61ca502c0b27bb9346b6ae87cf771af31967114b938d.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_7002_l.partsbnd.dcx",
+      "size": 7778128,
+      "sha256": "67be1fa401a629ce3109572429bda817d6bd0ade5bb599afae3478419e41e8a8",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/67be1fa401a629ce3109572429bda817d6bd0ade5bb599afae3478419e41e8a8.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_7003_l.partsbnd.dcx",
+      "size": 7896704,
+      "sha256": "fcc6d00ede7780cc0ffdd1f9eebd260e6e7fa7fe3c28aef88fa4323a8acd9f7e",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/fcc6d00ede7780cc0ffdd1f9eebd260e6e7fa7fe3c28aef88fa4323a8acd9f7e.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_7004_l.partsbnd.dcx",
+      "size": 7866672,
+      "sha256": "0593901d4be18c2c8cec676c66862a4af93dbc7704fd3b6df6e15bd99f5dc635",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/0593901d4be18c2c8cec676c66862a4af93dbc7704fd3b6df6e15bd99f5dc635.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_7006_l.partsbnd.dcx",
+      "size": 8468656,
+      "sha256": "f8ea47170e6fd385a1a07b0c11dede7958b1707bd753e625f0aec8037f80e6f0",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/f8ea47170e6fd385a1a07b0c11dede7958b1707bd753e625f0aec8037f80e6f0.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_7007_l.partsbnd.dcx",
+      "size": 8389200,
+      "sha256": "8efa587a38690a30cacf9174ffcb91485bf83457285609a78f239d2409748a76",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/8efa587a38690a30cacf9174ffcb91485bf83457285609a78f239d2409748a76.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_7008_l.partsbnd.dcx",
+      "size": 7662208,
+      "sha256": "12b35f4ed2bfa66755f37103ef6a15249435a2ee34a01fd6f1186ebf4fb6302b",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/12b35f4ed2bfa66755f37103ef6a15249435a2ee34a01fd6f1186ebf4fb6302b.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_7009_l.partsbnd.dcx",
+      "size": 8301232,
+      "sha256": "7bc8bf15aa9cb79f43506f30225f1d187ba7739762d0fd507b3e10380b31d873",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/7bc8bf15aa9cb79f43506f30225f1d187ba7739762d0fd507b3e10380b31d873.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_7010_l.partsbnd.dcx",
+      "size": 7376144,
+      "sha256": "a20ca2c4b54b5515df3376fcf43874365afb55a86b2b7d436c522e7c28957cf7",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/a20ca2c4b54b5515df3376fcf43874365afb55a86b2b7d436c522e7c28957cf7.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_7011_l.partsbnd.dcx",
+      "size": 7851152,
+      "sha256": "d552712660f969d562e4f3793101b1486c362d810f2107cc24d0e6f9927c7fa4",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/d552712660f969d562e4f3793101b1486c362d810f2107cc24d0e6f9927c7fa4.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_7012_l.partsbnd.dcx",
+      "size": 7552112,
+      "sha256": "941bd3cc5e1d478097fb4d8f40065bba938cfe12a67dcaeab42828e76a55d1fd",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/941bd3cc5e1d478097fb4d8f40065bba938cfe12a67dcaeab42828e76a55d1fd.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_7013_l.partsbnd.dcx",
+      "size": 8128560,
+      "sha256": "baef23d9d03aa2cfcf1aa67e39fdaae92fa0d666b1a6768985b713e4664c449d",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/baef23d9d03aa2cfcf1aa67e39fdaae92fa0d666b1a6768985b713e4664c449d.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_7100_l.partsbnd.dcx",
+      "size": 7599552,
+      "sha256": "aa6ccdeb7c09e617156d403b345cfbfe8722b48ab20dd62eb20668cab582d9a5",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/aa6ccdeb7c09e617156d403b345cfbfe8722b48ab20dd62eb20668cab582d9a5.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_7101_l.partsbnd.dcx",
+      "size": 6685296,
+      "sha256": "7de1b3a615d3b91d393a230e6c2a807c4bcee353f84281a2996a3ab12d27541f",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/7de1b3a615d3b91d393a230e6c2a807c4bcee353f84281a2996a3ab12d27541f.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_7102_l.partsbnd.dcx",
+      "size": 8320896,
+      "sha256": "def0ab3f5a94918a62e86fe1697d1c0c360d15b1161a17ea3f0f4b6f4b6ba7b7",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/def0ab3f5a94918a62e86fe1697d1c0c360d15b1161a17ea3f0f4b6f4b6ba7b7.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_7103_l.partsbnd.dcx",
+      "size": 6795264,
+      "sha256": "23e5cc66307a9b5cd03fd51ee3d05741715f8f3b38ccde9863e13361fca73ff8",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/23e5cc66307a9b5cd03fd51ee3d05741715f8f3b38ccde9863e13361fca73ff8.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_7104_l.partsbnd.dcx",
+      "size": 7674352,
+      "sha256": "c572b476b5a4a6b3b96bae766a43bd636b4f529a89411e3de6422280e036d3a5",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/c572b476b5a4a6b3b96bae766a43bd636b4f529a89411e3de6422280e036d3a5.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_7105_l.partsbnd.dcx",
+      "size": 7465952,
+      "sha256": "8f35990061ac5d751d23c063699b1c9dedbf1d0321366c287fdaf5613dad81a1",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/8f35990061ac5d751d23c063699b1c9dedbf1d0321366c287fdaf5613dad81a1.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_7106_l.partsbnd.dcx",
+      "size": 7344656,
+      "sha256": "28f01b8462964f684f43d701afb092bddc4d596da8c8c1105713abdb1b8896b5",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/28f01b8462964f684f43d701afb092bddc4d596da8c8c1105713abdb1b8896b5.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_7107_l.partsbnd.dcx",
+      "size": 7491792,
+      "sha256": "66ba627ced1ed24888a450c4d868dc4881da9a4e88e400da1e992401cf4e0207",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/66ba627ced1ed24888a450c4d868dc4881da9a4e88e400da1e992401cf4e0207.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_7108_l.partsbnd.dcx",
+      "size": 6492720,
+      "sha256": "a2423b29df795802902b022ba5f350b8f1873dfa4a20faa14357b775ab59ae07",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/a2423b29df795802902b022ba5f350b8f1873dfa4a20faa14357b775ab59ae07.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_7109_l.partsbnd.dcx",
+      "size": 9073008,
+      "sha256": "d67809f53de637628aa0f401e4556ea35c15ea358597d1f958f12f60d6938c3b",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/d67809f53de637628aa0f401e4556ea35c15ea358597d1f958f12f60d6938c3b.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_7110_l.partsbnd.dcx",
+      "size": 8520064,
+      "sha256": "4cc443c4e71baecdba2cbe69f93854ec93605b9b51aedc4f700e9fb031140f17",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/4cc443c4e71baecdba2cbe69f93854ec93605b9b51aedc4f700e9fb031140f17.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_7111_l.partsbnd.dcx",
+      "size": 6846064,
+      "sha256": "34ee28d20816dfddc0614704a1c19d3f223db60f43a96e1030fa5de8ddb85131",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/34ee28d20816dfddc0614704a1c19d3f223db60f43a96e1030fa5de8ddb85131.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_7112_l.partsbnd.dcx",
+      "size": 2704810,
+      "sha256": "ac6c027d718c18b8e88de1836d1b81e5782b0df790a74b3cee1a03910ac1ebb4",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/ac6c027d718c18b8e88de1836d1b81e5782b0df790a74b3cee1a03910ac1ebb4.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_7113_l.partsbnd.dcx",
+      "size": 8164480,
+      "sha256": "47c6bdcd46a20e387d60f0f1e050313691b7d7d761fab2cce8facd19312945ad",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/47c6bdcd46a20e387d60f0f1e050313691b7d7d761fab2cce8facd19312945ad.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_7114_l.partsbnd.dcx",
+      "size": 8093024,
+      "sha256": "2dd9f833dae3f14ea3c4ff262c99bced772be796364f182a5e62bc89373e4c22",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/2dd9f833dae3f14ea3c4ff262c99bced772be796364f182a5e62bc89373e4c22.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_7150_l.partsbnd.dcx",
+      "size": 8348240,
+      "sha256": "f96b1470c20a5b8e06460d77d61740699c434dc0872d5781af7233608884e9ea",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/f96b1470c20a5b8e06460d77d61740699c434dc0872d5781af7233608884e9ea.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_7151_l.partsbnd.dcx",
+      "size": 8434208,
+      "sha256": "5085ba8bdc4f52618d5a11810b42cae7a5583e0fe853adad42e20764719af8a9",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/5085ba8bdc4f52618d5a11810b42cae7a5583e0fe853adad42e20764719af8a9.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_7152_l.partsbnd.dcx",
+      "size": 6585276,
+      "sha256": "1187a11a2eb77225abf8d6db690961d03ca80233cf3337bc1a6e61add67c60fc",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/1187a11a2eb77225abf8d6db690961d03ca80233cf3337bc1a6e61add67c60fc.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_7200_l.partsbnd.dcx",
+      "size": 1456494,
+      "sha256": "37c87ef97e850279231f78cea685a26baf3bb99d4d22886ce4176907bad62729",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/37c87ef97e850279231f78cea685a26baf3bb99d4d22886ce4176907bad62729.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_7201_l.partsbnd.dcx",
+      "size": 2165853,
+      "sha256": "acfa71fdd7a8f4f522b6dddaed27b29ac209b77632b929c8fd6c2f5b33b61fd3",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/acfa71fdd7a8f4f522b6dddaed27b29ac209b77632b929c8fd6c2f5b33b61fd3.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_7202_l.partsbnd.dcx",
+      "size": 2141400,
+      "sha256": "cb1c8c91c74903a51369b66d6ceb9f7c1a16431d2bc31c5b5676e3734ac3c3f7",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/cb1c8c91c74903a51369b66d6ceb9f7c1a16431d2bc31c5b5676e3734ac3c3f7.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_7203_l.partsbnd.dcx",
+      "size": 23895536,
+      "sha256": "2649723f001583a75baf3d0c3c4a4ca94852f1a7cdffb36ddac2ee5bd22b5ead",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/2649723f001583a75baf3d0c3c4a4ca94852f1a7cdffb36ddac2ee5bd22b5ead.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_7204_l.partsbnd.dcx",
+      "size": 2128199,
+      "sha256": "cfbed8fae05109b2c9d474ac248b22f6ab9712644a5e986aec61d0c92e007cce",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/cfbed8fae05109b2c9d474ac248b22f6ab9712644a5e986aec61d0c92e007cce.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_7205_l.partsbnd.dcx",
+      "size": 1869128,
+      "sha256": "922c02d92774149c737231cc9c6d35f643754d5ebf5f2255807526de512b50a7",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/922c02d92774149c737231cc9c6d35f643754d5ebf5f2255807526de512b50a7.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_7206_l.partsbnd.dcx",
+      "size": 2007470,
+      "sha256": "fafcfd9323fdd859cb47b01bac6183323b942fab1205ab149d59bb69193ede7f",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/fafcfd9323fdd859cb47b01bac6183323b942fab1205ab149d59bb69193ede7f.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_7207_l.partsbnd.dcx",
+      "size": 1243958,
+      "sha256": "47bd15207fd5b06a8072e2f2cbec5439328b816cb3a6d06039687abd5d56e14d",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/47bd15207fd5b06a8072e2f2cbec5439328b816cb3a6d06039687abd5d56e14d.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_7208_l.partsbnd.dcx",
+      "size": 3419424,
+      "sha256": "3e7902c3d304273d3328eef76c9e8add2d92514d67b1ead8fd1f8ec00630ebe3",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/3e7902c3d304273d3328eef76c9e8add2d92514d67b1ead8fd1f8ec00630ebe3.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_7250_l.partsbnd.dcx",
+      "size": 6484016,
+      "sha256": "f68611556c82352546f894319a40fe10a5acd36898a2930f753e88c4808bdd57",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/f68611556c82352546f894319a40fe10a5acd36898a2930f753e88c4808bdd57.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_7251_l.partsbnd.dcx",
+      "size": 7382340,
+      "sha256": "d1000f2f9e8861af5bc6cc82b91f99e2611aa33e8e0d81fc8c64ff5d414d8222",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/d1000f2f9e8861af5bc6cc82b91f99e2611aa33e8e0d81fc8c64ff5d414d8222.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_7252_l.partsbnd.dcx",
+      "size": 6675872,
+      "sha256": "c31b134dd8bffb16f28118e16f4c2b8f01fa407f62b42f100cb95313ff5211f2",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/c31b134dd8bffb16f28118e16f4c2b8f01fa407f62b42f100cb95313ff5211f2.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_9795_l.partsbnd.dcx",
+      "size": 27111188,
+      "sha256": "e2b2a2af6e1d9a6989eaf34e93caf90a315bd861f9ef99312d9fb499de46c9d1",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/e2b2a2af6e1d9a6989eaf34e93caf90a315bd861f9ef99312d9fb499de46c9d1.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_9796_l.partsbnd.dcx",
+      "size": 16922416,
+      "sha256": "20738b06963e7d704ccc7adb3e9e57bdd87a7fda3ed3ed4e5c301056c4fcd108",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/20738b06963e7d704ccc7adb3e9e57bdd87a7fda3ed3ed4e5c301056c4fcd108.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_9797_l.partsbnd.dcx",
+      "size": 39831674,
+      "sha256": "0a9e17349fca5aff53a326bad065226033e7d252131a51aaa2d6e6e4f750239f",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/0a9e17349fca5aff53a326bad065226033e7d252131a51aaa2d6e6e4f750239f.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_9798_l.partsbnd.dcx",
+      "size": 15183634,
+      "sha256": "c7691356adba2687233747e854e724a71ae854445376b748953a41548d7866b5",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/c7691356adba2687233747e854e724a71ae854445376b748953a41548d7866b5.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_9799_l.partsbnd.dcx",
+      "size": 5136267,
+      "sha256": "1825206d784772fdca60e785b038a03bdb1c2af2bc8132b77469c61f3e3c7de8",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/1825206d784772fdca60e785b038a03bdb1c2af2bc8132b77469c61f3e3c7de8.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_9890_l.partsbnd.dcx",
+      "size": 73512194,
+      "sha256": "786803df62df67dfa6aa970e7973a6d6bcaf78f6d2ed5309eada1cf7877574d8",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/786803df62df67dfa6aa970e7973a6d6bcaf78f6d2ed5309eada1cf7877574d8.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_9891_l.partsbnd.dcx",
+      "size": 22607030,
+      "sha256": "dd282c2b448ddc2bcec10ae54ac25196c0b99c145032f9bcb946fb13d9135d54",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/dd282c2b448ddc2bcec10ae54ac25196c0b99c145032f9bcb946fb13d9135d54.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_9892_l.partsbnd.dcx",
+      "size": 24705822,
+      "sha256": "a16e7ed4b29ff38c75faea37b3ec22759bd19cfc93ce8c4fdcc795cc40335205",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/a16e7ed4b29ff38c75faea37b3ec22759bd19cfc93ce8c4fdcc795cc40335205.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_9893_l.partsbnd.dcx",
+      "size": 3956138,
+      "sha256": "efb31041eed5b7151fe0be3f5f2bd58bf03c0559fa8380b85db32946efdaf671",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/efb31041eed5b7151fe0be3f5f2bd58bf03c0559fa8380b85db32946efdaf671.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_9894_l.partsbnd.dcx",
+      "size": 10372093,
+      "sha256": "69bfd627b923a7116be4156260fffb167b420210c8b6e6d0f73b37fb844794db",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/69bfd627b923a7116be4156260fffb167b420210c8b6e6d0f73b37fb844794db.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_9895_l.partsbnd.dcx",
+      "size": 25450563,
+      "sha256": "89916c2c5cecef019ed80f8006276778d8a28df16fb3cf56d6b89d99aa2a1274",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/89916c2c5cecef019ed80f8006276778d8a28df16fb3cf56d6b89d99aa2a1274.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_9896_l.partsbnd.dcx",
+      "size": 10225887,
+      "sha256": "1fcc88caa87894c794e92f6c1ef705f5f8d995a706f9dcf6909299d8b1917137",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/1fcc88caa87894c794e92f6c1ef705f5f8d995a706f9dcf6909299d8b1917137.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_9897_l.partsbnd.dcx",
+      "size": 32276667,
+      "sha256": "0944f48781b6e5fc232f0a8603d2748b7ba3abdb41619417f165d2a5d0b5253e",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/0944f48781b6e5fc232f0a8603d2748b7ba3abdb41619417f165d2a5d0b5253e.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_9898_l.partsbnd.dcx",
+      "size": 9708388,
+      "sha256": "79da66c20a16746ffc9c9102e3f112b60b913bbaa5883fd6baaf45fb679a79ba",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/79da66c20a16746ffc9c9102e3f112b60b913bbaa5883fd6baaf45fb679a79ba.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_9899_l.partsbnd.dcx",
+      "size": 6930648,
+      "sha256": "5a439f8cc4f13f4a977b502a21bf196d0326e333ac6587ff211b0928ff25a723",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/5a439f8cc4f13f4a977b502a21bf196d0326e333ac6587ff211b0928ff25a723.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_9990_l.partsbnd.dcx",
+      "size": 3883695,
+      "sha256": "8065933c91affbd2574046213971e025a8740f7faffd51a444ec4bbf5ce9d624",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/8065933c91affbd2574046213971e025a8740f7faffd51a444ec4bbf5ce9d624.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_9991_l.partsbnd.dcx",
+      "size": 11796,
+      "sha256": "8a73719c28aa7c54fc042ca9e4ff136dd2c278e7bed27b74723c2788bdb9be4b",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/8a73719c28aa7c54fc042ca9e4ff136dd2c278e7bed27b74723c2788bdb9be4b.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_9992_l.partsbnd.dcx",
+      "size": 20435024,
+      "sha256": "143c1a703b04f8cddff290b4761a3d6189e71d34fd061cd5199480ad5fe94501",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/143c1a703b04f8cddff290b4761a3d6189e71d34fd061cd5199480ad5fe94501.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_9993_l.partsbnd.dcx",
+      "size": 25187071,
+      "sha256": "c7c6f78b50143af8a688610b4b35da241f7584d68e2398eb8516abe3647e5678",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/c7c6f78b50143af8a688610b4b35da241f7584d68e2398eb8516abe3647e5678.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_9994_l.partsbnd.dcx",
+      "size": 7004025,
+      "sha256": "5173ea12d7676f12b9832ee55aa56901a0b381ebbb4e9bb7f23f7b4dd9fe9aa4",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/5173ea12d7676f12b9832ee55aa56901a0b381ebbb4e9bb7f23f7b4dd9fe9aa4.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_9995_l.partsbnd.dcx",
+      "size": 19055723,
+      "sha256": "3fbffe37708cfbfdfd898daf86de9cf5e18a45829e6bf5f27ad00579db3d7653",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/3fbffe37708cfbfdfd898daf86de9cf5e18a45829e6bf5f27ad00579db3d7653.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_9996_l.partsbnd.dcx",
+      "size": 14310504,
+      "sha256": "7cf5ec0cf16a91dc9100909911b016d184c77913b377dffd329b64cc57bbb564",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/7cf5ec0cf16a91dc9100909911b016d184c77913b377dffd329b64cc57bbb564.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_9997_l.partsbnd.dcx",
+      "size": 35426592,
+      "sha256": "0f232ef43ccf4bfa239e3da4a28df67b67838f6952f761675339c92cb2c7a2bf",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/0f232ef43ccf4bfa239e3da4a28df67b67838f6952f761675339c92cb2c7a2bf.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_9998_l.partsbnd.dcx",
+      "size": 8190643,
+      "sha256": "83a9d1d534d02d3f4acdc886c8b40f28f6df13a16db2841309644b4fe1835a9e",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/83a9d1d534d02d3f4acdc886c8b40f28f6df13a16db2841309644b4fe1835a9e.bin"
+    },
+    {
+      "path": "mod/parts/bd_m_9999_l.partsbnd.dcx",
+      "size": 11643346,
+      "sha256": "708cb2cf5d96bd5d8e348dd789b6d68251d872dce9adf86a7294118ba9420d3b",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/708cb2cf5d96bd5d8e348dd789b6d68251d872dce9adf86a7294118ba9420d3b.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_7000_l.partsbnd.dcx",
+      "size": 2002560,
+      "sha256": "8ca9e1d48e3d70e543be01ab43f01e5d1fe10b687e5235db05a8992f0ab6e656",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/8ca9e1d48e3d70e543be01ab43f01e5d1fe10b687e5235db05a8992f0ab6e656.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_7001_l.partsbnd.dcx",
+      "size": 8516575,
+      "sha256": "e1f310174e2cfbd4681a3283e01c52bd54c879fe4db469bdeaf7b067c3722bb6",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/e1f310174e2cfbd4681a3283e01c52bd54c879fe4db469bdeaf7b067c3722bb6.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_7002_l.partsbnd.dcx",
+      "size": 2136560,
+      "sha256": "86f052de8f7dd9b6278ab65020622ed21969809b52bc53b661116a333264591d",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/86f052de8f7dd9b6278ab65020622ed21969809b52bc53b661116a333264591d.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_7003_l.partsbnd.dcx",
+      "size": 2095920,
+      "sha256": "4b0a34c88df395c04a9b804c5a28a7f4a13bfad2e44da292518ad2a4edd782f0",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/4b0a34c88df395c04a9b804c5a28a7f4a13bfad2e44da292518ad2a4edd782f0.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_7004_l.partsbnd.dcx",
+      "size": 1924224,
+      "sha256": "bfeaa2eb8734aff61cde1e6b19108d1109e51dd03cff16899cb4a5bde2e6d144",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/bfeaa2eb8734aff61cde1e6b19108d1109e51dd03cff16899cb4a5bde2e6d144.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_7006_l.partsbnd.dcx",
+      "size": 8904718,
+      "sha256": "f59a2c9c5f4582618af99d7d035d4fe9bfb87fe5b8881dc3472d15a78ee9ac27",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/f59a2c9c5f4582618af99d7d035d4fe9bfb87fe5b8881dc3472d15a78ee9ac27.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_7007_l.partsbnd.dcx",
+      "size": 5129528,
+      "sha256": "9b7815b0d77e53b00061b519541ac86a2511920ab9bcdd81ab6ec246acc43401",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/9b7815b0d77e53b00061b519541ac86a2511920ab9bcdd81ab6ec246acc43401.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_7008_l.partsbnd.dcx",
+      "size": 2175456,
+      "sha256": "ce8d487a0ee77f4d304ce0ee03c421a26528ec06222a7aa189653956e28b0fbd",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/ce8d487a0ee77f4d304ce0ee03c421a26528ec06222a7aa189653956e28b0fbd.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_7009_l.partsbnd.dcx",
+      "size": 5673204,
+      "sha256": "ff6fae5f2cd154f124a7c4ece4824524e874c34ce1ccb95fd2897b5013c99cf3",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/ff6fae5f2cd154f124a7c4ece4824524e874c34ce1ccb95fd2897b5013c99cf3.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_7010_l.partsbnd.dcx",
+      "size": 1614160,
+      "sha256": "72eff028683af953410dd7d9da253e63081c956bf267dda757726400c0a29fce",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/72eff028683af953410dd7d9da253e63081c956bf267dda757726400c0a29fce.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_7011_l.partsbnd.dcx",
+      "size": 1938208,
+      "sha256": "0a641b3ac122dc5627251396793567ae3fa2f743f2f6bb083c8e6ae1c8ad66ff",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/0a641b3ac122dc5627251396793567ae3fa2f743f2f6bb083c8e6ae1c8ad66ff.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_7012_l.partsbnd.dcx",
+      "size": 5976881,
+      "sha256": "b50b04a9f3b49374944777806dfea8c63ee73618aeb11a25a86756fda6450fac",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/b50b04a9f3b49374944777806dfea8c63ee73618aeb11a25a86756fda6450fac.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_7013_l.partsbnd.dcx",
+      "size": 2243136,
+      "sha256": "a9465a90f96b46bf05e8b2de98171a2f383ecf6bdfc7a74c832f7cce3815e517",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/a9465a90f96b46bf05e8b2de98171a2f383ecf6bdfc7a74c832f7cce3815e517.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_7100_l.partsbnd.dcx",
+      "size": 2594576,
+      "sha256": "9b9647d5798a48f6b8fff99e8dc1e813b14f9ce7de70045d3772886aeda0f1bb",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/9b9647d5798a48f6b8fff99e8dc1e813b14f9ce7de70045d3772886aeda0f1bb.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_7101_l.partsbnd.dcx",
+      "size": 2216256,
+      "sha256": "0b5518522b5fec39f9c1c1280f0a78d97cc9161a0cd8c3d568fc9823d4a845ae",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/0b5518522b5fec39f9c1c1280f0a78d97cc9161a0cd8c3d568fc9823d4a845ae.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_7102_l.partsbnd.dcx",
+      "size": 1883024,
+      "sha256": "45fe8c655bba0253d38cc5140bfab111cfa3efa8aefae35385d482fd904ba9c6",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/45fe8c655bba0253d38cc5140bfab111cfa3efa8aefae35385d482fd904ba9c6.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_7103_l.partsbnd.dcx",
+      "size": 8644939,
+      "sha256": "1c2b632e6f3ff0380fbaf537a18b0708d23b451e22cdd5243fbabac28d1db7e1",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/1c2b632e6f3ff0380fbaf537a18b0708d23b451e22cdd5243fbabac28d1db7e1.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_7104_l.partsbnd.dcx",
+      "size": 692352,
+      "sha256": "8f2485afc3744a374b36b822fee5523d9f0d7307a7053ff22e81c96d0bbc4f1b",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/8f2485afc3744a374b36b822fee5523d9f0d7307a7053ff22e81c96d0bbc4f1b.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_7105_l.partsbnd.dcx",
+      "size": 2355264,
+      "sha256": "e6050766876c608743f75cfdd5e0842b2f0791dc00ba347530570d39d1a9ee96",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/e6050766876c608743f75cfdd5e0842b2f0791dc00ba347530570d39d1a9ee96.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_7106_l.partsbnd.dcx",
+      "size": 2195776,
+      "sha256": "24abd983e5f00c9bc66185c81789896c165df3e367f9d948457a332a930cff27",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/24abd983e5f00c9bc66185c81789896c165df3e367f9d948457a332a930cff27.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_7107_l.partsbnd.dcx",
+      "size": 1802528,
+      "sha256": "866dc35f04fa011cb887542413143c27ed56956645774857119770bebd3b313a",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/866dc35f04fa011cb887542413143c27ed56956645774857119770bebd3b313a.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_7108_l.partsbnd.dcx",
+      "size": 9160111,
+      "sha256": "844812deaee06f07a7f9c08a7da076fd4e6a3ec85177c31a2b5da90c4569d722",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/844812deaee06f07a7f9c08a7da076fd4e6a3ec85177c31a2b5da90c4569d722.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_7109_l.partsbnd.dcx",
+      "size": 784000,
+      "sha256": "d1a4d175aa5e49b91c52710cad154ffd221f2e666650201e0b7f54dde48701a1",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/d1a4d175aa5e49b91c52710cad154ffd221f2e666650201e0b7f54dde48701a1.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_7110_l.partsbnd.dcx",
+      "size": 2599964,
+      "sha256": "46afa2acbacb9dc86171b70e0bd1ea99a69149e422c48e25dd20c75c994db49d",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/46afa2acbacb9dc86171b70e0bd1ea99a69149e422c48e25dd20c75c994db49d.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_7111_l.partsbnd.dcx",
+      "size": 1989792,
+      "sha256": "874173188b875da0971aac4f5d158b3a5cea7e1550f9a5913ef958fda0c3e0e2",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/874173188b875da0971aac4f5d158b3a5cea7e1550f9a5913ef958fda0c3e0e2.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_7112_l.partsbnd.dcx",
+      "size": 6321553,
+      "sha256": "1bd44d7bd04a9bbe119b8da63eaef75e8c1332ccf37491573477660bb1a708cc",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/1bd44d7bd04a9bbe119b8da63eaef75e8c1332ccf37491573477660bb1a708cc.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_7113_l.partsbnd.dcx",
+      "size": 2275600,
+      "sha256": "2eb0e9c34cf89f029bb1c9de2ff0aa2ac2f5157db28c50c9884eadb6b9dd9077",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/2eb0e9c34cf89f029bb1c9de2ff0aa2ac2f5157db28c50c9884eadb6b9dd9077.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_7114_l.partsbnd.dcx",
+      "size": 2412176,
+      "sha256": "1f2ce2c6a9f3e99cc03ee1042087939528a95e89d02ff15b368621824fa119eb",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/1f2ce2c6a9f3e99cc03ee1042087939528a95e89d02ff15b368621824fa119eb.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_7150_l.partsbnd.dcx",
+      "size": 8594920,
+      "sha256": "ccb1dd1b82585f35c8e4812dfe739bacc114e4d5d17d33b16dfc8c5c78a04cb6",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/ccb1dd1b82585f35c8e4812dfe739bacc114e4d5d17d33b16dfc8c5c78a04cb6.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_7151_l.partsbnd.dcx",
+      "size": 2686373,
+      "sha256": "5555d48f0382ac3b3750fe7ac331a83ad23d9648eb07cb256ca9b7626259a82d",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/5555d48f0382ac3b3750fe7ac331a83ad23d9648eb07cb256ca9b7626259a82d.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_7152_l.partsbnd.dcx",
+      "size": 9444527,
+      "sha256": "9d68d1ed5cf50641ea816e1c65d918c787feee4974753177d66e07e9f6c273a5",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/9d68d1ed5cf50641ea816e1c65d918c787feee4974753177d66e07e9f6c273a5.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_7200_l.partsbnd.dcx",
+      "size": 1876720,
+      "sha256": "430d2c3163186865dd6cb5c5cba0fa96a9cbd2140eb52ea9744486fc62253d32",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/430d2c3163186865dd6cb5c5cba0fa96a9cbd2140eb52ea9744486fc62253d32.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_7201_l.partsbnd.dcx",
+      "size": 1997328,
+      "sha256": "dd565ca622a66acd6cc98f69f87b1eaf1f47486ed5870362a4e3d2a8a9467a54",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/dd565ca622a66acd6cc98f69f87b1eaf1f47486ed5870362a4e3d2a8a9467a54.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_7202_l.partsbnd.dcx",
+      "size": 2166160,
+      "sha256": "e972ed509968207a70515fbf14260ac9ffa2be79534650b00a05a53d8b747158",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/e972ed509968207a70515fbf14260ac9ffa2be79534650b00a05a53d8b747158.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_7203_l.partsbnd.dcx",
+      "size": 29720384,
+      "sha256": "d56e4d8a4b82e1ec444d2271455225d46da00f2b83b5e8aede1346f00fc0807d",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/d56e4d8a4b82e1ec444d2271455225d46da00f2b83b5e8aede1346f00fc0807d.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_7204_l.partsbnd.dcx",
+      "size": 9058501,
+      "sha256": "8a3b55e692ad266df40d7480ed31254f931fe1b1ab528ec4f07a1e6411bc6df6",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/8a3b55e692ad266df40d7480ed31254f931fe1b1ab528ec4f07a1e6411bc6df6.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_7205_l.partsbnd.dcx",
+      "size": 2301168,
+      "sha256": "49ace3d4bd2d10899fd40f5aadcdd952538cc1b093d49d97b9c0196a9421a341",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/49ace3d4bd2d10899fd40f5aadcdd952538cc1b093d49d97b9c0196a9421a341.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_7206_l.partsbnd.dcx",
+      "size": 1908336,
+      "sha256": "352abd06838aaa027208d7089544f128d51be43feaf060b33c624045760dabe0",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/352abd06838aaa027208d7089544f128d51be43feaf060b33c624045760dabe0.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_7207_l.partsbnd.dcx",
+      "size": 1700064,
+      "sha256": "544cd15d5651768c1617c0bc3399ce76b919253e351720badad667f28291e3ec",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/544cd15d5651768c1617c0bc3399ce76b919253e351720badad667f28291e3ec.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_7208_l.partsbnd.dcx",
+      "size": 1747328,
+      "sha256": "c475ca4bae4a6a9b5eee16933ecf2f1f9e467b71f95f45c34af8e223d309c7b7",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/c475ca4bae4a6a9b5eee16933ecf2f1f9e467b71f95f45c34af8e223d309c7b7.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_7250_l.partsbnd.dcx",
+      "size": 1950624,
+      "sha256": "30d8e07edf4784d540b8b66e1456c281c66d73a13a57aec5dad69ddd8e501012",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/30d8e07edf4784d540b8b66e1456c281c66d73a13a57aec5dad69ddd8e501012.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_7251_l.partsbnd.dcx",
+      "size": 7767864,
+      "sha256": "17ac08728abc77ff1307e46b77fae60ccc1fa74ddda61513320f27e37be42699",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/17ac08728abc77ff1307e46b77fae60ccc1fa74ddda61513320f27e37be42699.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_7252_l.partsbnd.dcx",
+      "size": 1745264,
+      "sha256": "9235d2a2e23dc5266b37228815c01815c9405f2879c4f09696399af10056acb1",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/9235d2a2e23dc5266b37228815c01815c9405f2879c4f09696399af10056acb1.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_9795_l.partsbnd.dcx",
+      "size": 11395915,
+      "sha256": "0be71fe82c0dda209b3efd940f02eaa785bae451481533354b06e59f61603962",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/0be71fe82c0dda209b3efd940f02eaa785bae451481533354b06e59f61603962.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_9796_l.partsbnd.dcx",
+      "size": 11556256,
+      "sha256": "9d3f8cdf2e2d0a5f123882437bbc906a2a28b1b8d654cb8ca10fb23546861316",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/9d3f8cdf2e2d0a5f123882437bbc906a2a28b1b8d654cb8ca10fb23546861316.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_9797_l.partsbnd.dcx",
+      "size": 48225333,
+      "sha256": "9f4dd44e2f449698cd203f48912a16bde687e3dd018b827f9d4bf606557ad3c5",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/9f4dd44e2f449698cd203f48912a16bde687e3dd018b827f9d4bf606557ad3c5.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_9798_l.partsbnd.dcx",
+      "size": 8468598,
+      "sha256": "069f4ce6fdfd3d1a785409bba48877d46ed7fb856ca4da6c92a123f2c86cc3bd",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/069f4ce6fdfd3d1a785409bba48877d46ed7fb856ca4da6c92a123f2c86cc3bd.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_9890_l.partsbnd.dcx",
+      "size": 21212724,
+      "sha256": "bc6e8e974f320d575441c7175ca206974290d1286e73810a3e7b0eeaf80267b1",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/bc6e8e974f320d575441c7175ca206974290d1286e73810a3e7b0eeaf80267b1.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_9893_l.partsbnd.dcx",
+      "size": 756467,
+      "sha256": "195727f7735e51f59cf3c1812299f9d2a2bc6243ab578e1eee5572642964316f",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/195727f7735e51f59cf3c1812299f9d2a2bc6243ab578e1eee5572642964316f.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_9894_l.partsbnd.dcx",
+      "size": 2129641,
+      "sha256": "7f15cab1aab8e0c3960ed0b1f8777424a940e9eca632b04a44ca745aec69a856",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/7f15cab1aab8e0c3960ed0b1f8777424a940e9eca632b04a44ca745aec69a856.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_9895_l.partsbnd.dcx",
+      "size": 25494691,
+      "sha256": "f2cb4f0166492629517a1fbe49aa651891f8ad4af78525804e7c206010ddbc25",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/f2cb4f0166492629517a1fbe49aa651891f8ad4af78525804e7c206010ddbc25.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_9896_l.partsbnd.dcx",
+      "size": 10123155,
+      "sha256": "f47e3493a0c3e4afc848fa42633a099b82a74ae56e3f9dc7ec8fc27010ab2ee8",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/f47e3493a0c3e4afc848fa42633a099b82a74ae56e3f9dc7ec8fc27010ab2ee8.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_9898_l.partsbnd.dcx",
+      "size": 9878966,
+      "sha256": "b8db911273862a33cf2f5d5cb6fc8204b3f2cd70dc754a20c8c717b3be52978c",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/b8db911273862a33cf2f5d5cb6fc8204b3f2cd70dc754a20c8c717b3be52978c.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_9899_l.partsbnd.dcx",
+      "size": 11243375,
+      "sha256": "849b57bec15fa8ac3ad2ce1470fda241cf4c63345a49ef61584cbb764756063c",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/849b57bec15fa8ac3ad2ce1470fda241cf4c63345a49ef61584cbb764756063c.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_9991_l.partsbnd.dcx",
+      "size": 8751165,
+      "sha256": "2efd1b39511806c12f3088d5f13f0d6a54e2af9b8a2fc21677b744acd8289384",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/2efd1b39511806c12f3088d5f13f0d6a54e2af9b8a2fc21677b744acd8289384.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_9992_l.partsbnd.dcx",
+      "size": 13203472,
+      "sha256": "f5943e513906ee3b7893e636c1ddf22c39e75d7ed4bd543e3906b8353f013bf0",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/f5943e513906ee3b7893e636c1ddf22c39e75d7ed4bd543e3906b8353f013bf0.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_9993_l.partsbnd.dcx",
+      "size": 4914685,
+      "sha256": "03e10c65129621051de24f640a83bcbc4a78e239a7f8db195976da572d53d510",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/03e10c65129621051de24f640a83bcbc4a78e239a7f8db195976da572d53d510.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_9994_l.partsbnd.dcx",
+      "size": 1539603,
+      "sha256": "31a13dda8c65514f74196eb6eaf8fae6d021a903f4d8ce1d10d149f3b82f023d",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/31a13dda8c65514f74196eb6eaf8fae6d021a903f4d8ce1d10d149f3b82f023d.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_9995_l.partsbnd.dcx",
+      "size": 3267619,
+      "sha256": "91895753447e34c0257fd884a81381d4227d4c9a958a09cb35b916a1dec59c7e",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/91895753447e34c0257fd884a81381d4227d4c9a958a09cb35b916a1dec59c7e.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_9996_l.partsbnd.dcx",
+      "size": 2583388,
+      "sha256": "cd432e69ce35d2919607e2f91f1c9730d55f74c0c0ff5858b4748ce20d5b9a41",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/cd432e69ce35d2919607e2f91f1c9730d55f74c0c0ff5858b4748ce20d5b9a41.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_9998_l.partsbnd.dcx",
+      "size": 2860200,
+      "sha256": "41724d7c01f0aab1dd9503923db2bd73d791777b76a1f4429ad05e14edb433ac",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/41724d7c01f0aab1dd9503923db2bd73d791777b76a1f4429ad05e14edb433ac.bin"
+    },
+    {
+      "path": "mod/parts/hd_m_9999_l.partsbnd.dcx",
+      "size": 26184113,
+      "sha256": "711c9e953f13c9cba36c132a0e63b1052af5ef4725d3ee5f391fe64252a0ddbc",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/711c9e953f13c9cba36c132a0e63b1052af5ef4725d3ee5f391fe64252a0ddbc.bin"
+    },
+    {
+      "path": "mod/parts/lg_m_7000_l.partsbnd.dcx",
+      "size": 3790432,
+      "sha256": "d9584732ebe6e792dd8f14e39e47e2ab568b8fa6ca1518ee10cec017d6e04ceb",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/d9584732ebe6e792dd8f14e39e47e2ab568b8fa6ca1518ee10cec017d6e04ceb.bin"
+    },
+    {
+      "path": "mod/parts/lg_m_7001_l.partsbnd.dcx",
+      "size": 3537952,
+      "sha256": "2d5b7734eb9827efb14dd25b857958b0ba88edd43b3690602ac6ce6180bcb7d2",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/2d5b7734eb9827efb14dd25b857958b0ba88edd43b3690602ac6ce6180bcb7d2.bin"
+    },
+    {
+      "path": "mod/parts/lg_m_7002_l.partsbnd.dcx",
+      "size": 4360240,
+      "sha256": "8a32ea5a6152f1fe740eab4d57022f18c2e8588d75b903bf1d29f9b76d4a8502",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/8a32ea5a6152f1fe740eab4d57022f18c2e8588d75b903bf1d29f9b76d4a8502.bin"
+    },
+    {
+      "path": "mod/parts/lg_m_7003_l.partsbnd.dcx",
+      "size": 4558688,
+      "sha256": "73e724defe96f5af27d901389fcde6bb69dc34aac81e4951819c09e8996b1bd9",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/73e724defe96f5af27d901389fcde6bb69dc34aac81e4951819c09e8996b1bd9.bin"
+    },
+    {
+      "path": "mod/parts/lg_m_7004_l.partsbnd.dcx",
+      "size": 4290720,
+      "sha256": "2376889d6c2dbf47177f59612da3987c1c90cbc9d4fe438b624541ae7ab1e36d",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/2376889d6c2dbf47177f59612da3987c1c90cbc9d4fe438b624541ae7ab1e36d.bin"
+    },
+    {
+      "path": "mod/parts/lg_m_7006_l.partsbnd.dcx",
+      "size": 4458688,
+      "sha256": "d1f0ad2a117fba005cb4e95e498a9a187de73014d31e6e12c02ec639a1d3ebe2",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/d1f0ad2a117fba005cb4e95e498a9a187de73014d31e6e12c02ec639a1d3ebe2.bin"
+    },
+    {
+      "path": "mod/parts/lg_m_7007_l.partsbnd.dcx",
+      "size": 3901472,
+      "sha256": "270774f128e1192171b777dd59a2ed1aced6cdc999d95ee6d52ec651dd5f84cb",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/270774f128e1192171b777dd59a2ed1aced6cdc999d95ee6d52ec651dd5f84cb.bin"
+    },
+    {
+      "path": "mod/parts/lg_m_7008_l.partsbnd.dcx",
+      "size": 3634256,
+      "sha256": "d763209f47ebd4743471b19d2b0806257c19dfc843d042143533928273656ca1",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/d763209f47ebd4743471b19d2b0806257c19dfc843d042143533928273656ca1.bin"
+    },
+    {
+      "path": "mod/parts/lg_m_7009_l.partsbnd.dcx",
+      "size": 4304416,
+      "sha256": "ccd8aa3e3636ec37c008db2cf835817d8af6d6a3d92a07a122eaca090a21129e",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/ccd8aa3e3636ec37c008db2cf835817d8af6d6a3d92a07a122eaca090a21129e.bin"
+    },
+    {
+      "path": "mod/parts/lg_m_7010_l.partsbnd.dcx",
+      "size": 3687088,
+      "sha256": "023065cf6658321bcb4807ad9b9e281785edb9b6b6e6821230eff227dd170943",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/023065cf6658321bcb4807ad9b9e281785edb9b6b6e6821230eff227dd170943.bin"
+    },
+    {
+      "path": "mod/parts/lg_m_7011_l.partsbnd.dcx",
+      "size": 3624768,
+      "sha256": "3a389a04af9d93d6547e962dd3991a751b1986a9a53db79cf7c0c75746a9f8a4",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/3a389a04af9d93d6547e962dd3991a751b1986a9a53db79cf7c0c75746a9f8a4.bin"
+    },
+    {
+      "path": "mod/parts/lg_m_7013_l.partsbnd.dcx",
+      "size": 4251056,
+      "sha256": "7e1d007562ca717bf29d3dbab871ec9b44112ec909c1fa076e783ca9f72185ce",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/7e1d007562ca717bf29d3dbab871ec9b44112ec909c1fa076e783ca9f72185ce.bin"
+    },
+    {
+      "path": "mod/parts/lg_m_7100_l.partsbnd.dcx",
+      "size": 4245760,
+      "sha256": "171a47adea6f564beb4b01e802c77db7d4634ffd4c32aa7f50a07c44d34565b7",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/171a47adea6f564beb4b01e802c77db7d4634ffd4c32aa7f50a07c44d34565b7.bin"
+    },
+    {
+      "path": "mod/parts/lg_m_7101_l.partsbnd.dcx",
+      "size": 2961968,
+      "sha256": "3e657e601f751e92783fb887d877fde383839e08b0c96561c2c404e07eda423b",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/3e657e601f751e92783fb887d877fde383839e08b0c96561c2c404e07eda423b.bin"
+    },
+    {
+      "path": "mod/parts/lg_m_7102_l.partsbnd.dcx",
+      "size": 4160144,
+      "sha256": "f738e8ed2864494c70970e6fdb27280627db8540c3d332f7eed680465ba7519c",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/f738e8ed2864494c70970e6fdb27280627db8540c3d332f7eed680465ba7519c.bin"
+    },
+    {
+      "path": "mod/parts/lg_m_7103_l.partsbnd.dcx",
+      "size": 3624704,
+      "sha256": "52f99c8931063cd46fa2645dfb1b9fadd61aa679b3a5de60fbf378edc320f85b",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/52f99c8931063cd46fa2645dfb1b9fadd61aa679b3a5de60fbf378edc320f85b.bin"
+    },
+    {
+      "path": "mod/parts/lg_m_7104_l.partsbnd.dcx",
+      "size": 3838976,
+      "sha256": "c3c4eb6030590ee32037443b3d91d5e7a3818e886069e0eb4b5911baca219603",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/c3c4eb6030590ee32037443b3d91d5e7a3818e886069e0eb4b5911baca219603.bin"
+    },
+    {
+      "path": "mod/parts/lg_m_7105_l.partsbnd.dcx",
+      "size": 3779872,
+      "sha256": "4eac4374210909bfd29991c033c88c43ef0dcbf59568fef89a85a11252c292f1",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/4eac4374210909bfd29991c033c88c43ef0dcbf59568fef89a85a11252c292f1.bin"
+    },
+    {
+      "path": "mod/parts/lg_m_7106_l.partsbnd.dcx",
+      "size": 3600480,
+      "sha256": "c9c4b22cef4f00664be4adfbcd0d1ce3722bfb5ca2511839e79921e5d32d7d09",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/c9c4b22cef4f00664be4adfbcd0d1ce3722bfb5ca2511839e79921e5d32d7d09.bin"
+    },
+    {
+      "path": "mod/parts/lg_m_7107_l.partsbnd.dcx",
+      "size": 3866816,
+      "sha256": "8ae58433a0e98bf9fcce2dfd440fd6b0f3f3892a66ac9e75a2420a37c908fb11",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/8ae58433a0e98bf9fcce2dfd440fd6b0f3f3892a66ac9e75a2420a37c908fb11.bin"
+    },
+    {
+      "path": "mod/parts/lg_m_7108_l.partsbnd.dcx",
+      "size": 3707360,
+      "sha256": "9875bdc93fc822c8f8dc774e13078c4a1b7e2572a8aa1d8ebf9d2c4e51c2ac0d",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/9875bdc93fc822c8f8dc774e13078c4a1b7e2572a8aa1d8ebf9d2c4e51c2ac0d.bin"
+    },
+    {
+      "path": "mod/parts/lg_m_7109_l.partsbnd.dcx",
+      "size": 4323808,
+      "sha256": "52cd9b3f67b056d5ff024a086ab6f6fbd78690a28307efc739e4d2cd0cafdcab",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/52cd9b3f67b056d5ff024a086ab6f6fbd78690a28307efc739e4d2cd0cafdcab.bin"
+    },
+    {
+      "path": "mod/parts/lg_m_7110_l.partsbnd.dcx",
+      "size": 3831008,
+      "sha256": "93ee52a170176106a7dddb6081c8e69d20f82866f6201db9b6a21796ec5109fa",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/93ee52a170176106a7dddb6081c8e69d20f82866f6201db9b6a21796ec5109fa.bin"
+    },
+    {
+      "path": "mod/parts/lg_m_7111_l.partsbnd.dcx",
+      "size": 3473568,
+      "sha256": "186689f85fd2928a374674e328194cffdac9f9718aaed0040c22572b97a9eaa8",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/186689f85fd2928a374674e328194cffdac9f9718aaed0040c22572b97a9eaa8.bin"
+    },
+    {
+      "path": "mod/parts/lg_m_7112_l.partsbnd.dcx",
+      "size": 6212326,
+      "sha256": "c384623c401ea948b13d72e618741d497881a8c1cafa6d28e2b13a617811ec4e",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/c384623c401ea948b13d72e618741d497881a8c1cafa6d28e2b13a617811ec4e.bin"
+    },
+    {
+      "path": "mod/parts/lg_m_7113_l.partsbnd.dcx",
+      "size": 3995200,
+      "sha256": "d7f94d04e7adfa679971c1dff4d496edcb17fc31e195fc97ee9dc390a04249f4",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/d7f94d04e7adfa679971c1dff4d496edcb17fc31e195fc97ee9dc390a04249f4.bin"
+    },
+    {
+      "path": "mod/parts/lg_m_7114_l.partsbnd.dcx",
+      "size": 5245968,
+      "sha256": "c3872be396040b2038b6a38541797eb5a933ca07939b1a117482c3a142df2b1c",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/c3872be396040b2038b6a38541797eb5a933ca07939b1a117482c3a142df2b1c.bin"
+    },
+    {
+      "path": "mod/parts/lg_m_7150_l.partsbnd.dcx",
+      "size": 3260976,
+      "sha256": "ac68b2e3f491c031d94eef70b7f0a52a162476fa62b76bbdd8484a59445a1bcf",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/ac68b2e3f491c031d94eef70b7f0a52a162476fa62b76bbdd8484a59445a1bcf.bin"
+    },
+    {
+      "path": "mod/parts/lg_m_7151_l.partsbnd.dcx",
+      "size": 3708112,
+      "sha256": "9e130d11aa0c101519dcca8f241e91427f78c2bd8b4759b95791dc064ec5b89a",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/9e130d11aa0c101519dcca8f241e91427f78c2bd8b4759b95791dc064ec5b89a.bin"
+    },
+    {
+      "path": "mod/parts/lg_m_7152_l.partsbnd.dcx",
+      "size": 7023687,
+      "sha256": "39b998f9f3605e5892153ef605456c058cc02aedff9dd7a53eb957a3544271e0",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/39b998f9f3605e5892153ef605456c058cc02aedff9dd7a53eb957a3544271e0.bin"
+    },
+    {
+      "path": "mod/parts/lg_m_7200_l.partsbnd.dcx",
+      "size": 11383182,
+      "sha256": "a5e4e206718680750315958c16a1593113afeec6357e5a3fb5d45cf48c4bc9a2",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/a5e4e206718680750315958c16a1593113afeec6357e5a3fb5d45cf48c4bc9a2.bin"
+    },
+    {
+      "path": "mod/parts/lg_m_7201_l.partsbnd.dcx",
+      "size": 3620880,
+      "sha256": "297dabc39ea5ae5a777343dbba104f60a9106c21f0de4fca729504518ac9be2c",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/297dabc39ea5ae5a777343dbba104f60a9106c21f0de4fca729504518ac9be2c.bin"
+    },
+    {
+      "path": "mod/parts/lg_m_7202_l.partsbnd.dcx",
+      "size": 3809056,
+      "sha256": "ba6206d9fedb8e3261bcae1c98f714a513a68b7a4e315cf784edd0df79a5aec3",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/ba6206d9fedb8e3261bcae1c98f714a513a68b7a4e315cf784edd0df79a5aec3.bin"
+    },
+    {
+      "path": "mod/parts/lg_m_7203_l.partsbnd.dcx",
+      "size": 25716128,
+      "sha256": "108b1682bcad3c7849c685105cb472fb6a5dbe1fc009c38d3a6058aea6d72bd7",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/108b1682bcad3c7849c685105cb472fb6a5dbe1fc009c38d3a6058aea6d72bd7.bin"
+    },
+    {
+      "path": "mod/parts/lg_m_7204_l.partsbnd.dcx",
+      "size": 3569760,
+      "sha256": "663d80981809c42dfdbceb7fa6f49c5deb7b9d7a60d829dfa861986183b8b50e",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/663d80981809c42dfdbceb7fa6f49c5deb7b9d7a60d829dfa861986183b8b50e.bin"
+    },
+    {
+      "path": "mod/parts/lg_m_7205_l.partsbnd.dcx",
+      "size": 3528256,
+      "sha256": "ea2ad0d9c48318b3fa868756f2a49553cc56465e64190a565a01b54acac29943",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/ea2ad0d9c48318b3fa868756f2a49553cc56465e64190a565a01b54acac29943.bin"
+    },
+    {
+      "path": "mod/parts/lg_m_7206_l.partsbnd.dcx",
+      "size": 3699088,
+      "sha256": "ec82e0fab7452548f1bebd28c0c9afe20bc7875c65fefc4847b88d9337167f91",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/ec82e0fab7452548f1bebd28c0c9afe20bc7875c65fefc4847b88d9337167f91.bin"
+    },
+    {
+      "path": "mod/parts/lg_m_7207_l.partsbnd.dcx",
+      "size": 3899312,
+      "sha256": "5377b358c031935acdcf0cd83a5781dd061ee6942362d6ef933f37b8c0aa7219",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/5377b358c031935acdcf0cd83a5781dd061ee6942362d6ef933f37b8c0aa7219.bin"
+    },
+    {
+      "path": "mod/parts/lg_m_7208_l.partsbnd.dcx",
+      "size": 1794896,
+      "sha256": "5403b396a8d4ae7cdb37a8be9548c23c5e306152bdc3a573adfe840561169ef7",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/5403b396a8d4ae7cdb37a8be9548c23c5e306152bdc3a573adfe840561169ef7.bin"
+    },
+    {
+      "path": "mod/parts/lg_m_7250_l.partsbnd.dcx",
+      "size": 3620992,
+      "sha256": "854d19e5c831cac69586508c609bd5a4a1e7e93d7959f9cff2323e856418b30d",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/854d19e5c831cac69586508c609bd5a4a1e7e93d7959f9cff2323e856418b30d.bin"
+    },
+    {
+      "path": "mod/parts/lg_m_7252_l.partsbnd.dcx",
+      "size": 3283360,
+      "sha256": "9dba4cbbf8fa2de30f1ad89c5bdb25004e232f58922356e954a420c7d39cf9fb",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/9dba4cbbf8fa2de30f1ad89c5bdb25004e232f58922356e954a420c7d39cf9fb.bin"
+    },
+    {
+      "path": "mod/parts/lg_m_9796_l.partsbnd.dcx",
+      "size": 16021728,
+      "sha256": "d34385e03e61bd2e051cdedceffb34ef5296869217c2ca168535ee457b932fdc",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/d34385e03e61bd2e051cdedceffb34ef5296869217c2ca168535ee457b932fdc.bin"
+    },
+    {
+      "path": "mod/parts/lg_m_9797_l.partsbnd.dcx",
+      "size": 11702461,
+      "sha256": "1ddb7a39d1def5d32e6954b171b8064a41ddc15aed81a022266f57482bbce69e",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/1ddb7a39d1def5d32e6954b171b8064a41ddc15aed81a022266f57482bbce69e.bin"
+    },
+    {
+      "path": "mod/parts/lg_m_9798_l.partsbnd.dcx",
+      "size": 47324983,
+      "sha256": "2e89702e8c3d48b52b1366ad5374f47f21a9a45c2c8dbd2a0631b8e69fa5bf57",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/2e89702e8c3d48b52b1366ad5374f47f21a9a45c2c8dbd2a0631b8e69fa5bf57.bin"
+    },
+    {
+      "path": "mod/parts/lg_m_9890_l.partsbnd.dcx",
+      "size": 20715730,
+      "sha256": "929601da4609bc77cf5f0fe2735b0e22d39a3e79ca95bb63e49ecbac47ecadb0",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/929601da4609bc77cf5f0fe2735b0e22d39a3e79ca95bb63e49ecbac47ecadb0.bin"
+    },
+    {
+      "path": "mod/parts/lg_m_9893_l.partsbnd.dcx",
+      "size": 1500808,
+      "sha256": "5965cabc2c9fec6a64bae5bfb737f320899689a16781c436e5b6265a78dac005",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/5965cabc2c9fec6a64bae5bfb737f320899689a16781c436e5b6265a78dac005.bin"
+    },
+    {
+      "path": "mod/parts/lg_m_9894_l.partsbnd.dcx",
+      "size": 7764227,
+      "sha256": "43b8a2f7e277615a9d9fa42854f16909e3ea07ed5b5452781642b2749e1e43a9",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/43b8a2f7e277615a9d9fa42854f16909e3ea07ed5b5452781642b2749e1e43a9.bin"
+    },
+    {
+      "path": "mod/parts/lg_m_9896_l.partsbnd.dcx",
+      "size": 22303536,
+      "sha256": "0cf3c0dadd91325c70e3a2cbce71475334464614671c3ac48c590ae3a766aa3f",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/0cf3c0dadd91325c70e3a2cbce71475334464614671c3ac48c590ae3a766aa3f.bin"
+    },
+    {
+      "path": "mod/parts/lg_m_9898_l.partsbnd.dcx",
+      "size": 17834935,
+      "sha256": "fa06ff20ade6bc694f92c66ce98e629681ac877645e78821cfe6febdc0a8a397",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/fa06ff20ade6bc694f92c66ce98e629681ac877645e78821cfe6febdc0a8a397.bin"
+    },
+    {
+      "path": "mod/parts/lg_m_9899_l.partsbnd.dcx",
+      "size": 15661779,
+      "sha256": "93ed06b2cb8b97732294bf32f15f527133bb3965015b448a58c9e168ff4be87a",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/93ed06b2cb8b97732294bf32f15f527133bb3965015b448a58c9e168ff4be87a.bin"
+    },
+    {
+      "path": "mod/parts/lg_m_9991_l.partsbnd.dcx",
+      "size": 13653545,
+      "sha256": "7748ae7393ca7e9f610fa05dc90f1762b9345bc7cdc22f9f9f6a68581d72910d",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/7748ae7393ca7e9f610fa05dc90f1762b9345bc7cdc22f9f9f6a68581d72910d.bin"
+    },
+    {
+      "path": "mod/parts/lg_m_9993_l.partsbnd.dcx",
+      "size": 7753029,
+      "sha256": "a3a862e935db0df00d7dc715bb48ebf59a24a228c19d2b3f54f1ae3f7eb8858b",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/a3a862e935db0df00d7dc715bb48ebf59a24a228c19d2b3f54f1ae3f7eb8858b.bin"
+    },
+    {
+      "path": "mod/parts/lg_m_9998_l.partsbnd.dcx",
+      "size": 2494257,
+      "sha256": "f956fdc4d260b50a147aef3109eab2bdc05915745afd9829f23381ecbd305e7d",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/f956fdc4d260b50a147aef3109eab2bdc05915745afd9829f23381ecbd305e7d.bin"
+    }
+  ]
+}
