@@ -25,17 +25,61 @@ jobs:
       - name: Install frontend dependencies
         run: npm ci
 
-      - name: Build Tauri app (NSIS installer)
+      - name: Build Tauri app (NSIS installer + updater signature)
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         run: npm run tauri build -- --bundles nsis
 
+      - name: Generate latest.json for updater
+        if: startsWith(github.ref, 'refs/tags/app-v')
+        shell: pwsh
+        run: |
+          $tag = "${{ github.ref_name }}"
+          $version = $tag.Substring(5)
+          $nsis = "src-tauri/target/release/bundle/nsis"
+          $exe = Get-ChildItem $nsis -Filter "*-setup.exe" | Select-Object -First 1
+          if (-not $exe) {
+            Get-ChildItem $nsis -Recurse
+            throw "No se encontró el instalador NSIS"
+          }
+          $sigPath = "$($exe.FullName).sig"
+          if (-not (Test-Path $sigPath)) {
+            Get-ChildItem $nsis -Recurse
+            throw "No se encontró la firma del updater: $sigPath"
+          }
+          $sig = (Get-Content $sigPath -Raw).Trim()
+          $url = "https://github.com/${{ github.repository }}/releases/download/$tag/$($exe.Name)"
+          $pub = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ")
+          $payload = [ordered]@{
+            version = $version
+            notes = "Actualización de Daybreak Launcher. Mejoras y correcciones."
+            pub_date = $pub
+            platforms = @{
+              "windows-x86_64" = @{
+                signature = $sig
+                url = $url
+              }
+            }
+          }
+          $payload | ConvertTo-Json -Depth 6 | Set-Content -Path "$nsis/latest.json" -Encoding UTF8
+          Write-Host "latest.json generado para v$version -> $url"
+
       - name: Upload installer artifact
+        if: startsWith(github.ref, 'refs/tags/app-v')
         uses: actions/upload-artifact@v4
         with:
           name: daybreak-launcher-windows
-          path: src-tauri/target/release/bundle/nsis/*.exe
+          path: |
+            src-tauri/target/release/bundle/nsis/*.exe
+            src-tauri/target/release/bundle/nsis/*.sig
+            src-tauri/target/release/bundle/nsis/latest.json
 
       - name: Attach installer to GitHub Release (tags app-v*)
         if: startsWith(github.ref, 'refs/tags/app-v')
         uses: softprops/action-gh-release@v2
         with:
-          files: src-tauri/target/release/bundle/nsis/*.exe
+          files: |
+            src-tauri/target/release/bundle/nsis/*.exe
+            src-tauri/target/release/bundle/nsis/*.sig
+            src-tauri/target/release/bundle/nsis/latest.json

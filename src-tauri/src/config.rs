@@ -6,6 +6,10 @@ use std::sync::Mutex;
 pub const DEFAULT_MANIFEST_URL: &str =
     "https://raw.githubusercontent.com/Whejseider/daybreak-launcher/main/manifest.json";
 
+fn default_auto_update() -> bool {
+    true
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Config {
@@ -13,6 +17,8 @@ pub struct Config {
     pub daybreak_dir: Option<String>,
     pub me3_path: Option<String>,
     pub manifest_url: String,
+    #[serde(default = "default_auto_update")]
+    pub auto_update: bool,
 }
 
 impl Default for Config {
@@ -22,6 +28,7 @@ impl Default for Config {
             daybreak_dir: None,
             me3_path: None,
             manifest_url: DEFAULT_MANIFEST_URL.to_string(),
+            auto_update: true,
         }
     }
 }

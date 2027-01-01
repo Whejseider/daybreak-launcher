@@ -3,6 +3,7 @@ export interface Config {
   daybreak_dir: string | null;
   me3_path: string | null;
   manifest_url: string;
+  auto_update: boolean;
 }
 
 export interface GameCheck {

@@ -59,6 +59,43 @@ El script:
 `https://raw.githubusercontent.com/Whejseider/daybreak-launcher/main/manifest.json`
 (es la URL por defecto del launcher; también se puede cambiar desde Configuración).
 
+## Autoactualización del launcher
+
+El launcher usa el **updater oficial de Tauri v2** (`tauri-plugin-updater`) con `latest.json` publicado en cada release `app-v*`.
+
+- Al iniciar busca actualizaciones en `https://github.com/Whejseider/daybreak-launcher/releases/latest/download/latest.json`.
+- Si hay una versión nueva:
+  - Con **«Instalar automáticamente…»** activado (por defecto): descarga, instala y reinicia el launcher solo.
+  - Con la opción desactivada: muestra un aviso con botón **«Actualizar y reiniciar»** y «Más tarde».
+- En **Configuración** también está el botón **«Buscar actualización»**, el estado de versión y el interruptor de autoactualización.
+
+### Configurar las claves de firma (una sola vez)
+
+Los updates se firman con una clave privada; la pública ya debe estar en `src-tauri/tauri.conf.json`. Para generarlas y cargarlas como secretos de GitHub:
+
+```bash
+bash tools/setup-updater-keys.sh
+```
+
+El script:
+1. Genera la clave en `~/.config/daybreak-launcher/daybreak-launcher.key` (y su contraseña en `key-password.txt`, permisos 600).
+2. Carga `TAURI_SIGNING_PRIVATE_KEY` y `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` en GitHub Secrets.
+3. Escribe la clave pública en `src-tauri/tauri.conf.json`.
+
+> Guardá una copia de `~/.config/daybreak-launcher/` en un lugar seguro. Si se pierde la clave privada no se van a poder publicar actualizaciones que instalen las versiones ya distribuidas. Nunca subas la clave privada al repo.
+
+### Publicar una nueva versión del launcher
+
+1. Subir la versión en `package.json`, `src-tauri/Cargo.toml` y `src-tauri/tauri.conf.json`.
+2. Commit + push.
+3. Crear y pushear el tag:
+
+```bash
+git tag app-v0.2.1 && git push origin app-v0.2.1
+```
+
+El workflow compila el instalador NSIS firmado, genera `latest.json` y adjunta el `.exe`, el `.sig` y `latest.json` al release. Los releases del mod se crean con `--latest=false`, así que el endpoint `releases/latest/download/latest.json` siempre apunta al último release del launcher.
+
 ## Compilar el launcher
 
 ### Linux (desarrollo)

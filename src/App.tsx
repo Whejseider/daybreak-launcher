@@ -1,7 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
+import { getVersion } from "@tauri-apps/api/app";
 import { open } from "@tauri-apps/plugin-dialog";
+import { check, Update } from "@tauri-apps/plugin-updater";
+import { relaunch } from "@tauri-apps/plugin-process";
 import {
   Config,
   Detection,
@@ -17,6 +20,7 @@ import {
 } from "./types";
 
 type BusyKind = "init" | "detect" | "save" | "verify" | "update" | "launch" | null;
+type LauncherUpdateStatus = "idle" | "checking" | "available" | "up-to-date" | "downloading" | "installing" | "error";
 
 interface Banner {
   kind: "error" | "success" | "warn";
@@ -161,9 +165,16 @@ export default function App() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [manifestDraft, setManifestDraft] = useState("");
   const [logPath, setLogPath] = useState<string | null>(null);
+  const [launcherVersion, setLauncherVersion] = useState<string>("");
+  const [launcherUpdate, setLauncherUpdate] = useState<Update | null>(null);
+  const [launcherUpdateStatus, setLauncherUpdateStatus] = useState<LauncherUpdateStatus>("idle");
+  const [launcherUpdateProgress, setLauncherUpdateProgress] = useState({ downloaded: 0, total: 0 });
+  const [launcherUpdateError, setLauncherUpdateError] = useState<string | null>(null);
+  const [launcherUpdateDismissed, setLauncherUpdateDismissed] = useState(false);
   const consoleLogRef = useRef<HTMLDivElement | null>(null);
   const mainColRef = useRef<HTMLDivElement | null>(null);
   const initStarted = useRef(false);
+  const launcherCheckRef = useRef(false);
 
   const addLog = useCallback((level: LogEntry["level"], message: string) => {
     setLogs((prev) => [...prev.slice(-199), { time: nowTime(), level, message }]);
@@ -249,6 +260,98 @@ export default function App() {
     [addLog, showError]
   );
 
+  const installLauncherUpdate = useCallback(
+    async (update: Update) => {
+      setLauncherUpdateStatus("downloading");
+      setLauncherUpdateError(null);
+      setBanner(null);
+      setLauncherUpdateProgress({ downloaded: 0, total: 0 });
+      addLog("info", `Descargando actualización del launcher v${update.version}...`);
+      try {
+        let downloaded = 0;
+        let total = 0;
+        await update.downloadAndInstall(
+          (event) => {
+            if (event.event === "Started") {
+              total = event.data.contentLength ?? 0;
+              setLauncherUpdateProgress({ downloaded: 0, total });
+            } else if (event.event === "Progress") {
+              downloaded += event.data.chunkLength;
+              setLauncherUpdateProgress({ downloaded, total });
+            } else if (event.event === "Finished") {
+              setLauncherUpdateStatus("installing");
+              addLog("info", "Descarga lista. Instalando actualización del launcher...");
+            }
+          },
+          { restartAfterInstall: true }
+        );
+        addLog("ok", "Actualización del launcher instalada. Reiniciando...");
+        setLauncherUpdateStatus("installing");
+        await relaunch();
+      } catch (err) {
+        const parts = errorToParts(err);
+        const msg = parts.detail ? `${parts.message} — ${parts.detail}` : parts.message;
+        setLauncherUpdateStatus("error");
+        setLauncherUpdateError(msg);
+        addLog("error", `No se pudo actualizar el launcher: ${parts.message}`);
+        setBanner({
+          kind: "error",
+          message: "No se pudo actualizar el launcher",
+          detail: msg,
+        });
+      }
+    },
+    [addLog]
+  );
+
+  const checkLauncherUpdate = useCallback(
+    async (opts?: { silent?: boolean; autoInstall?: boolean }) => {
+      if (launcherCheckRef.current) return;
+      launcherCheckRef.current = true;
+      setLauncherUpdateStatus("checking");
+      setLauncherUpdateError(null);
+      try {
+        const update = await check();
+        if (update) {
+          setLauncherUpdate(update);
+          setLauncherUpdateDismissed(false);
+          setLauncherUpdateStatus("available");
+          addLog("info", `Nueva versión del launcher disponible: v${update.version}`);
+          if (opts?.autoInstall) {
+            launcherCheckRef.current = false;
+            await installLauncherUpdate(update);
+            return;
+          }
+        } else {
+          setLauncherUpdate(null);
+          setLauncherUpdateStatus("up-to-date");
+          if (!opts?.silent) {
+            addLog("ok", "El launcher ya está en la última versión");
+            setBanner({ kind: "success", message: "El launcher ya está actualizado" });
+          }
+        }
+      } catch (err) {
+        const parts = errorToParts(err);
+        const msg = parts.detail ? `${parts.message} — ${parts.detail}` : parts.message;
+        setLauncherUpdateStatus("error");
+        setLauncherUpdateError(msg);
+        if (!opts?.silent) {
+          addLog("error", `Buscar actualización del launcher: ${parts.message}`);
+          setBanner({
+            kind: "error",
+            message: "No se pudo buscar actualización del launcher",
+            detail: msg,
+          });
+        } else {
+          addLog("warn", `No se pudo comprobar la actualización del launcher: ${parts.message}`);
+        }
+      } finally {
+        launcherCheckRef.current = false;
+      }
+    },
+    [addLog, installLauncherUpdate]
+  );
+
   const saveConfigAndRefresh = useCallback(
     async (next: Config, logMessage?: string) => {
       setBusy("save");
@@ -288,6 +391,11 @@ export default function App() {
         setLogPath(lp);
         setConfig(cfg);
         setBusy(null);
+        getVersion()
+          .then((v) => setLauncherVersion(v))
+          .catch(() => {});
+        // Buscar actualizacion del launcher en segundo plano (o instalarla si esta activado).
+        void checkLauncherUpdate({ silent: true, autoInstall: cfg.auto_update });
         let current = cfg;
         try {
           const det = await invoke<Detection>("detect_paths", { ignoreSaved: false });
@@ -326,7 +434,20 @@ export default function App() {
         setBusy(null);
       }
     })();
-  }, [addLog, checkModFor, showError]);
+  }, [addLog, checkLauncherUpdate, checkModFor, showError]);
+
+  const handleToggleAutoUpdate = async (enabled: boolean) => {
+    if (!config) return;
+    try {
+      const saved = await invoke<Config>("save_config", {
+        config: { ...config, auto_update: enabled },
+      });
+      setConfig(saved);
+      addLog("info", `Actualización automática del launcher ${enabled ? "activada" : "desactivada"}`);
+    } catch (err) {
+      showError("No se pudo guardar la preferencia de actualización", err);
+    }
+  };
 
   const handleDetect = async () => {
     if (!config) return;
@@ -491,6 +612,16 @@ export default function App() {
 
   const updatePercent = updateProgress && updateProgress.bytes_total > 0 ? Math.min(100, (updateProgress.bytes_done / updateProgress.bytes_total) * 100) : 0;
   const verifyPercent = verifyProgress && verifyProgress.total > 0 ? Math.min(100, (verifyProgress.done / verifyProgress.total) * 100) : 0;
+  const launcherUpdatePercent =
+    launcherUpdateProgress.total > 0
+      ? Math.min(100, (launcherUpdateProgress.downloaded / launcherUpdateProgress.total) * 100)
+      : 0;
+  const launcherUpdating = launcherUpdateStatus === "downloading" || launcherUpdateStatus === "installing";
+  const showLauncherUpdateBanner =
+    !!launcherUpdate &&
+    launcherUpdateStatus !== "up-to-date" &&
+    launcherUpdateStatus !== "checking" &&
+    !(launcherUpdateDismissed && launcherUpdateStatus === "available");
 
   return (
     <div className="app-shell">
@@ -550,6 +681,82 @@ export default function App() {
             </button>
           </div>
         </section>
+
+        {showLauncherUpdateBanner && launcherUpdate && (
+          <div className={`update-banner update-state-${launcherUpdateStatus}`}>
+            <div className="update-icon">
+              {launcherUpdating ? <span className="spinner spinner-light" /> : <Icon.Download />}
+            </div>
+            <div className="update-copy">
+              {launcherUpdateStatus === "downloading" && (
+                <>
+                  <strong>Descargando launcher v{launcherUpdate.version}…</strong>
+                  <div className="progress-track update-progress-track">
+                    <div
+                      className="progress-fill progress-fill-info"
+                      style={{ width: `${launcherUpdatePercent}%` }}
+                    />
+                  </div>
+                  <span className="update-sub">
+                    {launcherUpdateProgress.total > 0
+                      ? `${formatBytes(launcherUpdateProgress.downloaded)} / ${formatBytes(launcherUpdateProgress.total)} · ${launcherUpdatePercent.toFixed(0)}%`
+                      : "Iniciando descarga…"}
+                  </span>
+                </>
+              )}
+              {launcherUpdateStatus === "installing" && (
+                <>
+                  <strong>Instalando launcher v{launcherUpdate.version}…</strong>
+                  <span className="update-sub">El launcher se reiniciará automáticamente.</span>
+                </>
+              )}
+              {launcherUpdateStatus === "error" && (
+                <>
+                  <strong>No se pudo actualizar el launcher a v{launcherUpdate.version}</strong>
+                  <span className="update-sub">{launcherUpdateError ?? "Error desconocido"}</span>
+                </>
+              )}
+              {launcherUpdateStatus === "available" && (
+                <>
+                  <strong>Nueva versión del launcher disponible: v{launcherUpdate.version}</strong>
+                  <span className="update-sub">{launcherUpdate.body?.trim() || "Incluye mejoras y correcciones."}</span>
+                </>
+              )}
+            </div>
+            {launcherUpdateStatus === "available" && (
+              <div className="update-actions">
+                <button
+                  className="btn btn-primary"
+                  onClick={() => installLauncherUpdate(launcherUpdate)}
+                  disabled={isBusy}
+                  type="button"
+                >
+                  <Icon.Download />
+                  Actualizar y reiniciar
+                </button>
+                <button
+                  className="btn btn-ghost"
+                  onClick={() => setLauncherUpdateDismissed(true)}
+                  type="button"
+                >
+                  Más tarde
+                </button>
+              </div>
+            )}
+            {launcherUpdateStatus === "error" && (
+              <div className="update-actions">
+                <button
+                  className="btn btn-primary"
+                  onClick={() => installLauncherUpdate(launcherUpdate)}
+                  disabled={launcherUpdating}
+                  type="button"
+                >
+                  Reintentar actualización
+                </button>
+              </div>
+            )}
+          </div>
+        )}
 
         {banner && (
           <div className={`banner banner-${banner.kind}`}>
@@ -834,6 +1041,77 @@ export default function App() {
               <button className="icon-btn" onClick={() => setSettingsOpen(false)} type="button" aria-label="Cerrar">
                 <Icon.X />
               </button>
+            </div>
+
+            <div className="form-group">
+              <label>Launcher</label>
+              <div className="updater-box">
+                <div className="updater-info">
+                  <div className="updater-title">
+                    <strong>Daybreak Launcher</strong>
+                    <span className="updater-version">v{launcherVersion || "?"}</span>
+                    {launcherUpdateStatus === "available" && (
+                      <span className="updater-new">nueva v{launcherUpdate?.version}</span>
+                    )}
+                  </div>
+                  <small className="updater-status">
+                    {launcherUpdateStatus === "checking" && "Buscando actualizaciones…"}
+                    {launcherUpdateStatus === "available" &&
+                      (launcherUpdate?.body?.trim() || "Hay una actualización disponible.")}
+                    {launcherUpdateStatus === "up-to-date" && "Estás en la última versión."}
+                    {launcherUpdateStatus === "downloading" &&
+                      `Descargando v${launcherUpdate?.version}… ${launcherUpdatePercent.toFixed(0)}%`}
+                    {launcherUpdateStatus === "installing" && "Instalando actualización…"}
+                    {launcherUpdateStatus === "error" && (launcherUpdateError ?? "No se pudo comprobar la actualización.")}
+                    {launcherUpdateStatus === "idle" && "Se comprueba automáticamente al iniciar."}
+                  </small>
+                  {launcherUpdateStatus === "downloading" && (
+                    <div className="progress-track update-progress-track">
+                      <div
+                        className="progress-fill progress-fill-info"
+                        style={{ width: `${launcherUpdatePercent}%` }}
+                      />
+                    </div>
+                  )}
+                </div>
+                <div className="updater-actions">
+                  {launcherUpdate && (launcherUpdateStatus === "available" || launcherUpdateStatus === "error") && (
+                    <button
+                      className="btn btn-primary"
+                      onClick={() => installLauncherUpdate(launcherUpdate)}
+                      disabled={launcherUpdating}
+                      type="button"
+                    >
+                      <Icon.Download />
+                      Actualizar y reiniciar
+                    </button>
+                  )}
+                  <button
+                    className="btn btn-ghost"
+                    onClick={() => checkLauncherUpdate({ silent: false })}
+                    disabled={
+                      launcherUpdateStatus === "checking" ||
+                      launcherUpdateStatus === "downloading" ||
+                      launcherUpdateStatus === "installing"
+                    }
+                    type="button"
+                  >
+                    <Icon.Refresh />
+                    {launcherUpdateStatus === "checking" ? "Buscando…" : "Buscar actualización"}
+                  </button>
+                </div>
+              </div>
+              <label className="toggle-row">
+                <input
+                  type="checkbox"
+                  checked={config.auto_update}
+                  onChange={(e) => handleToggleAutoUpdate(e.target.checked)}
+                />
+                <span>
+                  Instalar automáticamente actualizaciones del launcher al iniciar
+                  <small>Si está desactivado, solo se muestra la notificación con el botón para actualizar.</small>
+                </span>
+              </label>
             </div>
 
             <div className="form-group">
