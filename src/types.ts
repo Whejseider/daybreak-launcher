@@ -1,0 +1,127 @@
+export interface Config {
+  game_dir: string | null;
+  daybreak_dir: string | null;
+  me3_path: string | null;
+  manifest_url: string;
+}
+
+export interface GameCheck {
+  path: string;
+  exists: boolean;
+  valid: boolean;
+  issues: string[];
+}
+
+export interface DaybreakCheck {
+  path: string;
+  exists: boolean;
+  valid: boolean;
+  profile_name: string | null;
+  profile_path: string | null;
+  required_natives: string[];
+  missing_natives: string[];
+  issues: string[];
+}
+
+export interface Me3Check {
+  path: string | null;
+  valid: boolean;
+  issues: string[];
+}
+
+export interface InstallReport {
+  game: GameCheck;
+  daybreak: DaybreakCheck;
+  me3: Me3Check;
+}
+
+export interface Detection {
+  game_dir: string | null;
+  daybreak_dir: string | null;
+  me3_path: string | null;
+  report: InstallReport;
+}
+
+export interface FileNeed {
+  path: string;
+  size: number;
+  reason: "missing" | "size" | "hash";
+}
+
+export interface ModReport {
+  version: string;
+  name: string;
+  notes: string | null;
+  published_at: string | null;
+  files_total: number;
+  files_ok: number;
+  missing_count: number;
+  mismatched_count: number;
+  bytes_total: number;
+  bytes_to_update: number;
+  files_to_update: FileNeed[];
+  base_missing: string[];
+  base_ok: boolean;
+  up_to_date: boolean;
+}
+
+export interface VerifyProgress {
+  done: number;
+  total: number;
+  current: string;
+}
+
+export interface UpdateProgress {
+  phase: string;
+  bytes_done: number;
+  bytes_total: number;
+  files_done: number;
+  files_total: number;
+  current_file: string;
+}
+
+export interface UpdateSummary {
+  updated_files: number;
+  downloaded_bytes: number;
+  version: string;
+}
+
+export interface LaunchResult {
+  started: boolean;
+  message: string;
+  warning: string | null;
+}
+
+export interface AppError {
+  code?: string;
+  message?: string;
+  detail?: string;
+}
+
+export interface LogEntry {
+  time: string;
+  level: "info" | "warn" | "error" | "ok";
+  message: string;
+}
+
+export function formatBytes(bytes: number): string {
+  if (!Number.isFinite(bytes) || bytes <= 0) return "0 B";
+  const units = ["B", "KB", "MB", "GB", "TB"];
+  const i = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length - 1);
+  const value = bytes / Math.pow(1024, i);
+  return `${value.toFixed(value >= 10 || i === 0 ? 0 : 1)} ${units[i]}`;
+}
+
+export function errorToParts(err: unknown): { message: string; detail?: string; code?: string } {
+  if (typeof err === "string") return { message: err };
+  if (err && typeof err === "object") {
+    const e = err as AppError;
+    if (e.message) return { message: e.message, detail: e.detail, code: e.code };
+    try {
+      return { message: JSON.stringify(err) };
+    } catch {
+      return { message: "Error desconocido" };
+    }
+  }
+  return { message: "Error desconocido" };
+}

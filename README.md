@@ -1,0 +1,126 @@
+# Daybreak Launcher
+
+Launcher de escritorio para **DAYBREAK 2.1.9 Hotfix-1 + Skin Overhaul** (ELDEN RING NIGHTREIGN), hecho con **Tauri v2 + Rust + React/TypeScript**.
+
+## Qué hace
+
+- Detecta automáticamente (o permite elegir a mano):
+  - La carpeta del juego `ELDEN RING NIGHTREIGN` (bibliotecas de Steam en Windows; en Linux también rutas de desarrollo).
+  - La carpeta de DAYBREAK (perfil `.me3`, carpeta `mod/` y natives requeridos por el perfil).
+  - `me3.exe` (Mod Engine 3).
+- Verifica la instalación:
+  - Juego: `nightreign.exe`, `regulation.bin`, `data0.bhd`.
+  - DAYBREAK: perfil `.me3`, natives obligatorios, paquete `mod` y archivos/carpetas base.
+  - Mod: descarga un `manifest.json` remoto y compara **tamaño + SHA-256** de cada archivo.
+- Actualiza de forma incremental:
+  - Descarga **solo** los archivos faltantes o distintos (4 descargas en paralelo, reintentos, archivo temporal, verificación SHA-256 y reemplazo atómico).
+  - Muestra progreso en tiempo real.
+- Inicia el juego con `me3 launch` (sin depender del `.bat` con rutas fijas) y comprueba que `nightreign.exe` aparezca en ejecución.
+- Manejo de errores en español, registro en archivo (`launcher.log`) y carpeta de logs accesible desde la UI.
+- En Linux (para pruebas) también funciona la detección y el lanzamiento usando `me3` de Linux.
+
+## Dónde se alojan los parches
+
+**Recomendado: GitHub Releases + `manifest.json` en el repo.**
+
+- El código del launcher, el `manifest.json` y los instaladores viven en este repo público.
+- Cada archivo del parche se sube como asset de un release de GitHub (`<sha256>.bin`), **solo si cambió** respecto al manifiesto anterior.
+- El `manifest.json` apunta a la URL de cada asset; los archivos sin cambios conservan la URL del release anterior.
+- Resultado: actualizar una skin o un texto descarga solo ese archivo (unos MB), no los 3,7 GB completos.
+- Ventajas frente a Drive: descargas directas estables, sin páginas de confirmación por tamaño, sin cuotas raras, automatizable con `gh`, y `Range`/HEAD funcionan bien.
+- Si en el futuro se quiere usar Cloudflare R2 u otro hosting estático, solo hay que cambiar las URLs del manifiesto (el campo `url` es absoluto por archivo).
+
+> Nota: GitHub limita cada asset a 2 GB; acá cada archivo del parche pesa como máximo ~73 MB, así que no hay problema.
+
+## Publicar el parche del mod
+
+Requisitos: `gh` autenticado (`gh auth login`) y Python 3.
+
+```bash
+# 1) Probar sin subir nada (actualiza manifest.json local)
+python tools/publish.py \
+  --zip "/run/media/misterf/E404FD6204FD37DE/daybreak/DAYBREAK-SKINES-FIXED.zip" \
+  --version 2027.01.01 --dry-run
+
+# 2) Publicar de verdad: sube solo lo nuevo/cambiado y pushea manifest.json
+python tools/publish.py \
+  --zip "/run/media/misterf/E404FD6204FD37DE/daybreak/DAYBREAK-SKINES-FIXED.zip" \
+  --version 2027.01.01 \
+  --notes "Corrección de textos y skins"
+```
+
+El script:
+1. Calcula SHA-256 de todo el contenido del ZIP/carpeta (ignora `LEEME.txt`).
+2. Compara contra `manifest.json` del repo.
+3. Crea el release `mod-<version>` si hace falta y sube como `<sha256>.bin` solo los archivos nuevos o modificados.
+4. Actualiza `manifest.json` y hace `git commit` + `git push`.
+
+`manifest.json` queda servido automáticamente en:
+`https://raw.githubusercontent.com/Whejseider/daybreak-launcher/main/manifest.json`
+(es la URL por defecto del launcher; también se puede cambiar desde Configuración).
+
+## Compilar el launcher
+
+### Linux (desarrollo)
+
+Requisitos: Rust estable reciente (Tauri 2.13 pide Rust ≥ 1.92), Node 20+, `webkit2gtk-4.1`, `gtk3`.
+
+```bash
+npm install
+npm run tauri dev        # desarrollo con ventana
+npm run tauri build      # binario/paquetes de Linux
+```
+
+En esta máquina el toolchain por defecto es 1.87; usar el 1.100.1 instalado:
+
+```bash
+RUSTUP_TOOLCHAIN=1.100.1 npm run tauri dev
+```
+
+### Windows (release para amigos)
+
+Se compila automáticamente en GitHub Actions (`.github/workflows/build.yml`):
+
+- Manual: pestaña **Actions → Build launcher → Run workflow**.
+- Por tag: `git tag app-v0.1.0 && git push origin app-v0.1.0` genera el instalador NSIS y lo adjunta al release `app-v0.1.0`.
+
+El instalador queda en `src-tauri/target/release/bundle/nsis/`.
+
+## Estructura
+
+```
+src/                  UI React + TypeScript (Vite)
+src-tauri/src/
+  config.rs           Configuración persistente + validación de rutas
+  detect.rs           Detección de juego, Daybreak y me3
+  manifest.rs         Descarga y validación del manifiesto
+  verify.rs           Verificación de archivos (tamaño + SHA-256)
+  update.rs           Descarga incremental con progreso y reintentos
+  launch.rs           Lanzamiento de me3 + chequeo de proceso
+  logging.rs          Log a archivo
+tools/publish.py      Publicador incremental a GitHub Releases
+.github/workflows/    Build automático del instalador Windows
+```
+
+## Manifest (`manifest.json`)
+
+```json
+{
+  "schema": 1,
+  "version": "2027.01.01",
+  "name": "DAYBREAK 2.1.9 Hotfix-1 + Skin Overhaul",
+  "base_url": null,
+  "base_required": ["Daybreak Launcher - 2.1.9 Hotfix-1.me3", "..."],
+  "base_dirs": ["mod/asset", "mod/chr", "..."],
+  "files": [
+    {
+      "path": "mod/msg/spaar/item_dlc01.msgbnd.dcx",
+      "size": 393609,
+      "sha256": "c31e...",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/c31e....bin"
+    }
+  ]
+}
+```
+
+Seguridad: el launcher rechaza rutas absolutas, `..` o duplicadas en el manifiesto, y valida que cada archivo descargado coincida en tamaño y SHA-256 antes de reemplazarlo.
