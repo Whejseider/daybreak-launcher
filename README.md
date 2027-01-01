@@ -12,6 +12,10 @@ Launcher de escritorio para **DAYBREAK 2.1.9 Hotfix-1 + Skin Overhaul** (ELDEN R
   - Juego: `nightreign.exe`, `regulation.bin`, `data0.bhd`.
   - DAYBREAK: perfil `.me3`, natives obligatorios, paquete `mod` y archivos/carpetas base.
   - Mod: descarga un `manifest.json` remoto y compara **tamaño + SHA-256** de cada archivo.
+    - Al iniciar hace una **verificación rápida** con caché local (versión del manifiesto + tamaño + fecha de modificación): si nada cambió, no vuelve a leer los 3,5 GB.
+    - Si algún archivo cambió, falta o el manifiesto tiene otra versión, hace la verificación completa automáticamente.
+    - El botón **«Verificar mod (completo)»** fuerza siempre el recálculo de SHA-256 de todos los archivos.
+    - Después de actualizar, los archivos descargados ya quedan verificados por SHA-256 y se guarda la caché nueva.
 - Actualiza de forma incremental:
   - Descarga **solo** los archivos faltantes o distintos (4 descargas en paralelo, reintentos, archivo temporal, verificación SHA-256 y reemplazo atómico).
   - Muestra progreso en tiempo real.
