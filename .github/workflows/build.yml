@@ -43,6 +43,18 @@ jobs:
             Get-ChildItem $nsis -Recurse
             throw "No se encontró el instalador NSIS"
           }
+          # GitHub reemplaza espacios por puntos en los nombres de assets; renombramos
+          # el instalador y su firma para que la URL de latest.json coincida exactamente.
+          $cleanName = $exe.Name -replace ' ', '.'
+          if ($cleanName -ne $exe.Name) {
+            $oldExe = $exe.FullName
+            $oldSig = "$oldExe.sig"
+            Rename-Item -LiteralPath $oldExe -NewName $cleanName
+            if (Test-Path -LiteralPath $oldSig) {
+              Rename-Item -LiteralPath $oldSig -NewName "$cleanName.sig"
+            }
+            $exe = Get-ChildItem $nsis -Filter "*-setup.exe" | Select-Object -First 1
+          }
           $sigPath = "$($exe.FullName).sig"
           if (-not (Test-Path $sigPath)) {
             Get-ChildItem $nsis -Recurse
