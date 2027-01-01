@@ -18,6 +18,10 @@ import {
   errorToParts,
   formatBytes,
 } from "./types";
+import { whatsNewFor, WhatsNewEntry } from "./whatsNew";
+
+const WHATS_NEW_SEEN_KEY = "daybreak.whatsNew.seen";
+const WHATS_NEW_PENDING_KEY = "daybreak.whatsNew.pending";
 
 type BusyKind = "init" | "detect" | "save" | "verify" | "update" | "launch" | null;
 type LauncherUpdateStatus = "idle" | "checking" | "available" | "up-to-date" | "downloading" | "installing" | "error";
@@ -74,6 +78,12 @@ const Icon = {
   Download: () => (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
       <path d="M12 3v12m0 0 4.5-4.5M12 15l-4.5-4.5M4 20h16" />
+    </svg>
+  ),
+  Sparkle: () => (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <path d="m12 3 1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3Z" />
+      <path d="m19 16 .8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16Z" />
     </svg>
   ),
   Shield: () => (
@@ -171,6 +181,8 @@ export default function App() {
   const [launcherUpdateProgress, setLauncherUpdateProgress] = useState({ downloaded: 0, total: 0 });
   const [launcherUpdateError, setLauncherUpdateError] = useState<string | null>(null);
   const [launcherUpdateDismissed, setLauncherUpdateDismissed] = useState(false);
+  const [whatsNewOpen, setWhatsNewOpen] = useState(false);
+  const [whatsNewEntry, setWhatsNewEntry] = useState<WhatsNewEntry | null>(null);
   const consoleLogRef = useRef<HTMLDivElement | null>(null);
   const mainColRef = useRef<HTMLDivElement | null>(null);
   const initStarted = useRef(false);
@@ -265,6 +277,56 @@ export default function App() {
     [addLog, showError]
   );
 
+  const checkWhatsNew = useCallback(
+    (version: string) => {
+      const clean = version.trim();
+      if (!clean) return;
+      const entry = whatsNewFor(clean);
+      let seen: string | null = null;
+      let pending: { version?: string; notes?: string } | null = null;
+      try {
+        seen = localStorage.getItem(WHATS_NEW_SEEN_KEY);
+        const raw = localStorage.getItem(WHATS_NEW_PENDING_KEY);
+        if (raw) pending = JSON.parse(raw);
+      } catch {
+        pending = null;
+      }
+      const pendingMatches = !!pending && pending.version === clean;
+      if (pendingMatches) {
+        try {
+          localStorage.removeItem(WHATS_NEW_PENDING_KEY);
+        } catch {
+          // ignorar
+        }
+      }
+      let toShow: WhatsNewEntry | null = null;
+      if (entry && (pendingMatches || seen !== clean)) {
+        toShow = entry;
+      } else if (pendingMatches && !entry && pending?.notes?.trim()) {
+        const items = pending.notes
+          .split(/\r?\n/)
+          .map((line) => line.replace(/^\s*[-*•]\s*/, "").trim())
+          .filter(Boolean);
+        if (items.length > 0) {
+          toShow = { version: clean, title: `Novedades de la v${clean}`, items };
+        }
+      }
+      try {
+        if (toShow || seen !== clean) {
+          localStorage.setItem(WHATS_NEW_SEEN_KEY, clean);
+        }
+      } catch {
+        // ignorar
+      }
+      if (toShow) {
+        setWhatsNewEntry(toShow);
+        setWhatsNewOpen(true);
+        addLog("info", `Mostrando novedades de la v${clean}`);
+      }
+    },
+    [addLog]
+  );
+
   const installLauncherUpdate = useCallback(
     async (update: Update) => {
       setLauncherUpdateStatus("downloading");
@@ -273,6 +335,15 @@ export default function App() {
       setLauncherUpdateProgress({ downloaded: 0, total: 0 });
       addLog("info", `Descargando actualización del launcher v${update.version}...`);
       try {
+        // Recordamos que venimos de una actualización para mostrar las novedades al reiniciar.
+        try {
+          localStorage.setItem(
+            WHATS_NEW_PENDING_KEY,
+            JSON.stringify({ version: update.version, notes: update.body?.trim() || "" })
+          );
+        } catch {
+          // ignorar
+        }
         let downloaded = 0;
         let total = 0;
         await update.downloadAndInstall(
@@ -396,9 +467,13 @@ export default function App() {
         setLogPath(lp);
         setConfig(cfg);
         setBusy(null);
-        getVersion()
-          .then((v) => setLauncherVersion(v))
-          .catch(() => {});
+        try {
+          const v = await getVersion();
+          setLauncherVersion(v);
+          checkWhatsNew(v);
+        } catch {
+          // sin versión no podemos comparar novedades
+        }
         // Buscar actualizacion del launcher en segundo plano (o instalarla si esta activado).
         void checkLauncherUpdate({ silent: true, autoInstall: cfg.auto_update });
         let current = cfg;
@@ -439,7 +514,7 @@ export default function App() {
         setBusy(null);
       }
     })();
-  }, [addLog, checkLauncherUpdate, checkModFor, showError]);
+  }, [addLog, checkLauncherUpdate, checkModFor, checkWhatsNew, showError]);
 
   const handleToggleAutoUpdate = async (enabled: boolean) => {
     if (!config) return;
@@ -1042,6 +1117,39 @@ export default function App() {
         </div>
       </main>
 
+      {whatsNewOpen && whatsNewEntry && (
+        <div className="modal-backdrop" onClick={() => setWhatsNewOpen(false)}>
+          <div className="modal whats-new-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="modal-head">
+              <div>
+                <span className="eyebrow">NOVEDADES · v{whatsNewEntry.version}</span>
+                <h2>{whatsNewEntry.title}</h2>
+              </div>
+              <button className="icon-btn" onClick={() => setWhatsNewOpen(false)} type="button" aria-label="Cerrar">
+                <Icon.X />
+              </button>
+            </div>
+            <p className="whats-new-lead">El launcher se actualizó. Esto es lo nuevo:</p>
+            <ul className="whats-new-list">
+              {whatsNewEntry.items.map((item, i) => (
+                <li key={i}>
+                  <span className="whats-new-bullet"><Icon.Check /></span>
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+            <div className="modal-footer whats-new-footer">
+              <span className="whats-new-note">¡Gracias por usar Daybreak Launcher!</span>
+              <div className="modal-footer-actions">
+                <button className="btn btn-primary" onClick={() => setWhatsNewOpen(false)} type="button">
+                  ¡A jugar!
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
       {settingsOpen && config && (
         <div className="modal-backdrop" onClick={() => setSettingsOpen(false)}>
           <div className="modal" onClick={(e) => e.stopPropagation()}>
@@ -1096,6 +1204,19 @@ export default function App() {
                     >
                       <Icon.Download />
                       Actualizar y reiniciar
+                    </button>
+                  )}
+                  {whatsNewFor(launcherVersion) && (
+                    <button
+                      className="btn btn-ghost"
+                      onClick={() => {
+                        setWhatsNewEntry(whatsNewFor(launcherVersion));
+                        setWhatsNewOpen(true);
+                      }}
+                      type="button"
+                    >
+                      <Icon.Sparkle />
+                      Novedades
                     </button>
                   )}
                   <button

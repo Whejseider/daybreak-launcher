@@ -63,9 +63,21 @@ jobs:
           $sig = (Get-Content $sigPath -Raw).Trim()
           $url = "https://github.com/${{ github.repository }}/releases/download/$tag/$($exe.Name)"
           $pub = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ")
+          # Notas del release tomadas de CHANGELOG.md para mostrarlas en el aviso de actualización.
+          $notes = "Actualización de Daybreak Launcher v$version. Mejoras y correcciones."
+          $changelogPath = Join-Path $PWD "CHANGELOG.md"
+          if (Test-Path $changelogPath) {
+            $changelog = Get-Content $changelogPath -Raw
+            $pattern = "(?ms)^##\s+\[?$([regex]::Escape($version))\]?[^\r\n]*\r?\n(.*?)(?=^##\s+|\z)"
+            $match = [regex]::Match($changelog, $pattern)
+            if ($match.Success) {
+              $section = $match.Groups[1].Value.Trim()
+              if ($section) { $notes = $section }
+            }
+          }
           $payload = [ordered]@{
             version = $version
-            notes = "Actualización de Daybreak Launcher. Mejoras y correcciones."
+            notes = $notes
             pub_date = $pub
             platforms = @{
               "windows-x86_64" = @{

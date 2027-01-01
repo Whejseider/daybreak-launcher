@@ -19,7 +19,10 @@ Launcher de escritorio para **DAYBREAK 2.1.9 Hotfix-1 + Skin Overhaul** (ELDEN R
 - Actualiza de forma incremental:
   - Descarga **solo** los archivos faltantes o distintos (4 descargas en paralelo, reintentos, archivo temporal, verificación SHA-256 y reemplazo atómico).
   - Muestra progreso en tiempo real.
-- Inicia el juego con `me3 launch` (sin depender del `.bat` con rutas fijas) y comprueba que `nightreign.exe` aparezca en ejecución.
+- Inicia el juego con `me3 launch` (sin depender del `.bat` con rutas fijas), comprueba que `nightreign.exe` aparezca **y se mantenga abierto** antes de confirmar «Juego iniciado».
+  - Si el juego se cierra a los pocos segundos, avisa del error e indica el último log de me3 y, si lo hay, el crash dump de Seamless Coop (`nrsc.dll`).
+  - Guarda la salida de me3 en `me3-launch.log` (en la carpeta de logs del launcher) y avisa si el juego ya está en ejecución.
+- Al actualizarse el launcher muestra un cartel con las novedades de la versión (también accesible desde Configuración → «Novedades»).
 - Manejo de errores en español, registro en archivo (`launcher.log`) y carpeta de logs accesible desde la UI.
 - En Linux (para pruebas) también funciona la detección y el lanzamiento usando `me3` de Linux.
 
@@ -95,8 +98,10 @@ El script:
 3. Crear y pushear el tag:
 
 ```bash
-git tag app-v0.2.1 && git push origin app-v0.2.1
+git tag app-v0.2.2 && git push origin app-v0.2.2
 ```
+
+Las notas de `latest.json` se toman de la sección correspondiente en `CHANGELOG.md`. Además, el frontend muestra el cartel de novedades según `src/whatsNew.ts`.
 
 El workflow compila el instalador NSIS firmado, genera `latest.json` y adjunta el `.exe`, el `.sig` y `latest.json` al release. Los releases del mod se crean con `--latest=false`, así que el endpoint `releases/latest/download/latest.json` siempre apunta al último release del launcher.
 

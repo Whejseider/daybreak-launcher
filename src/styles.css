@@ -1305,6 +1305,61 @@ svg {
   margin-left: auto;
 }
 
+.whats-new-modal {
+  width: min(560px, 100%);
+}
+
+.whats-new-lead {
+  margin: -6px 0 14px;
+  color: var(--text-soft);
+  font-size: 13px;
+}
+
+.whats-new-list {
+  list-style: none;
+  margin: 0 0 18px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.whats-new-list li {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-soft);
+}
+
+.whats-new-bullet {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  color: var(--green);
+  background: rgba(95, 211, 141, 0.12);
+  border: 1px solid rgba(95, 211, 141, 0.25);
+  margin-top: 1px;
+}
+
+.whats-new-bullet svg {
+  width: 12px;
+  height: 12px;
+}
+
+.whats-new-footer {
+  justify-content: space-between;
+}
+
+.whats-new-note {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
 @media (max-width: 920px) {
   .content {
     overflow-y: auto;
