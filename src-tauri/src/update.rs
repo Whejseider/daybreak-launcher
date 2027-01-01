@@ -2,7 +2,7 @@ use crate::config::join_under;
 use crate::error::{AppError, AppResult};
 use crate::logging;
 use crate::manifest::Manifest;
-use crate::verify::verify_against_manifest;
+use crate::verify::{build_cache, save_cache, verify_against_manifest};
 use futures_util::stream::{self, StreamExt};
 use serde::Serialize;
 use sha2::{Digest, Sha256};
@@ -195,6 +195,7 @@ pub async fn apply_update(
     app: AppHandle,
     root: PathBuf,
     manifest: Manifest,
+    cache_path: PathBuf,
 ) -> AppResult<UpdateSummary> {
     if !root.is_dir() {
         return Err(AppError::new(
@@ -308,6 +309,17 @@ pub async fn apply_update(
             first.detail.clone().unwrap_or_default()
         };
         return Err(AppError::new(first.code, first.message).with_detail(detail));
+    }
+
+    // Todos los archivos quedaron verificados (los existentes en el plan y los descargados
+    // con SHA-256). Guardamos la caché para que la comprobación posterior sea rápida.
+    match build_cache(&root, &manifest) {
+        Ok(cache) => {
+            if let Err(e) = save_cache(&cache_path, &cache) {
+                logging::warn(&format!("No se pudo guardar la caché tras actualizar: {e}"));
+            }
+        }
+        Err(e) => logging::warn(&format!("No se pudo construir la caché tras actualizar: {e}")),
     }
 
     Ok(UpdateSummary {

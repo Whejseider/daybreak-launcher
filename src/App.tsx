@@ -220,7 +220,7 @@ export default function App() {
   }, []);
 
   const checkModFor = useCallback(
-    async (cfg: Config) => {
+    async (cfg: Config, force = false) => {
       if (!cfg.daybreak_dir) {
         setModReport(null);
         setModError("Selecciona la carpeta de DAYBREAK");
@@ -235,10 +235,15 @@ export default function App() {
       setModError(null);
       setVerifyProgress({ done: 0, total: 0, current: "" });
       try {
-        const result = await invoke<ModReport>("check_mod");
+        const result = await invoke<ModReport>("check_mod", { force });
         setModReport(result);
         if (result.up_to_date && result.base_ok) {
-          addLog("ok", `Mod verificado: ${result.files_total} archivos OK (versión ${result.version})`);
+          addLog(
+            "ok",
+            result.from_cache
+              ? `Verificación rápida: ${result.files_total} archivos sin cambios (versión ${result.version}). Usa «Verificar mod» para recalcular SHA-256.`
+              : `Verificación completa: ${result.files_total} archivos OK (versión ${result.version})`
+          );
         } else {
           addLog(
             "warn",
@@ -522,7 +527,8 @@ export default function App() {
     if (!config) return;
     setBanner(null);
     await refreshInstall().catch((err) => showError("No se pudo comprobar la instalación", err));
-    await checkModFor(config);
+    // El botón siempre hace verificación completa (recalcula SHA-256 de todos los archivos).
+    await checkModFor(config, true);
   };
 
   const handleUpdate = async () => {
@@ -968,9 +974,15 @@ export default function App() {
                 )}
 
                 <div className="card-actions">
-                  <button className="btn btn-ghost" onClick={handleVerify} disabled={isBusy || !config?.daybreak_dir} type="button">
+                  <button
+                    className="btn btn-ghost"
+                    onClick={handleVerify}
+                    disabled={isBusy || !config?.daybreak_dir}
+                    type="button"
+                    title="Recalcula el SHA-256 de todos los archivos del mod (verificación completa)"
+                  >
                     <Icon.Refresh />
-                    Verificar mod
+                    Verificar mod (completo)
                   </button>
                   {modPending && modReport.files_to_update.length > 0 && (
                     <button className="btn btn-primary" onClick={handleUpdate} disabled={isBusy} type="button">

@@ -64,6 +64,7 @@ export interface ModReport {
   base_missing: string[];
   base_ok: boolean;
   up_to_date: boolean;
+  from_cache: boolean;
 }
 
 export interface VerifyProgress {

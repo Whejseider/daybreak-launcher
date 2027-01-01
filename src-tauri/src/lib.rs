@@ -77,7 +77,11 @@ fn check_install(state: State<'_, ConfigState>) -> InstallReport {
 }
 
 #[tauri::command]
-async fn check_mod(app: AppHandle, state: State<'_, ConfigState>) -> AppResult<ModReport> {
+async fn check_mod(
+    app: AppHandle,
+    state: State<'_, ConfigState>,
+    force: Option<bool>,
+) -> AppResult<ModReport> {
     let cfg = state.get();
     let root = cfg
         .daybreak_dir
@@ -86,9 +90,31 @@ async fn check_mod(app: AppHandle, state: State<'_, ConfigState>) -> AppResult<M
         .filter(|s| !s.is_empty())
         .map(PathBuf::from)
         .ok_or_else(|| AppError::new("not_configured", "Selecciona primero la carpeta de DAYBREAK"))?;
+    let cache_path = state.path.with_file_name("mod-verify-cache.json");
     logging::info(&format!("Verificando mod en {} contra {}", root.display(), cfg.manifest_url));
     let manifest = fetch_manifest(&cfg.manifest_url).await?;
     logging::info(&format!("Manifiesto remoto: versión {}", manifest.version));
+
+    if !force.unwrap_or(false) {
+        if let Some(cache) = verify::load_cache(&cache_path) {
+            if let Some(report) = verify::quick_verify(&root, &manifest, &cache) {
+                logging::info(&format!(
+                    "Verificación rápida (caché): {} archivos sin cambios, base_ok={}",
+                    report.files_total, report.base_ok
+                ));
+                let _ = app.emit(
+                    "verify-progress",
+                    VerifyEvent {
+                        done: report.files_total,
+                        total: report.files_total,
+                        current: String::new(),
+                    },
+                );
+                return Ok(report);
+            }
+        }
+    }
+
     let app_handle = app.clone();
     let report = verify_against_manifest(&root, &manifest, move |p: VerifyProgress| {
         if p.done == 0 || p.done % 4 == 0 || p.done == p.total {
@@ -103,9 +129,20 @@ async fn check_mod(app: AppHandle, state: State<'_, ConfigState>) -> AppResult<M
         }
     })?;
     logging::info(&format!(
-        "Verificación: {}/{} ok, {} faltantes, {} distintos, base_ok={}",
+        "Verificación{}: {}/{} ok, {} faltantes, {} distintos, base_ok={}",
+        if force.unwrap_or(false) { " completa (forzada)" } else { " completa" },
         report.files_ok, report.files_total, report.missing_count, report.mismatched_count, report.base_ok
     ));
+    if report.up_to_date && report.base_ok {
+        match verify::build_cache(&root, &manifest) {
+            Ok(cache) => {
+                if let Err(e) = verify::save_cache(&cache_path, &cache) {
+                    logging::warn(&format!("No se pudo guardar la caché de verificación: {e}"));
+                }
+            }
+            Err(e) => logging::warn(&format!("No se pudo construir la caché de verificación: {e}")),
+        }
+    }
     Ok(report)
 }
 
@@ -120,7 +157,8 @@ async fn apply_updates(app: AppHandle, state: State<'_, ConfigState>) -> AppResu
         .map(PathBuf::from)
         .ok_or_else(|| AppError::new("not_configured", "Selecciona primero la carpeta de DAYBREAK"))?;
     let manifest = fetch_manifest(&cfg.manifest_url).await?;
-    let summary = update::apply_update(app, root, manifest).await?;
+    let cache_path = state.path.with_file_name("mod-verify-cache.json");
+    let summary = update::apply_update(app, root, manifest, cache_path).await?;
     logging::info(&format!(
         "Actualización completa: {} archivos, {} bytes, versión {}",
         summary.updated_files, summary.downloaded_bytes, summary.version

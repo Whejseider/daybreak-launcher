@@ -1,11 +1,13 @@
 use crate::config::join_under;
 use crate::error::{AppError, AppResult};
 use crate::manifest::{Manifest, ManifestFile};
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
+use std::collections::HashMap;
 use std::fs::File;
 use std::io::Read;
 use std::path::Path;
+use std::time::UNIX_EPOCH;
 
 #[derive(Debug, Clone, Serialize)]
 pub struct FileNeed {
@@ -31,6 +33,127 @@ pub struct ModReport {
     pub base_missing: Vec<String>,
     pub base_ok: bool,
     pub up_to_date: bool,
+    /// True si el resultado vino de la verificación rápida con caché (sin recalcular SHA-256).
+    pub from_cache: bool,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct CachedFile {
+    pub path: String,
+    pub size: u64,
+    pub mtime_ms: u64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct VerifyCache {
+    pub manifest_version: String,
+    pub root: String,
+    pub verified_at: u64,
+    pub files: Vec<CachedFile>,
+}
+
+fn mtime_ms(meta: &std::fs::Metadata) -> u64 {
+    meta.modified()
+        .ok()
+        .and_then(|t| t.duration_since(UNIX_EPOCH).ok())
+        .map(|d| d.as_millis() as u64)
+        .unwrap_or(0)
+}
+
+pub fn load_cache(path: &Path) -> Option<VerifyCache> {
+    std::fs::read_to_string(path)
+        .ok()
+        .and_then(|text| serde_json::from_str::<VerifyCache>(&text).ok())
+}
+
+pub fn save_cache(path: &Path, cache: &VerifyCache) -> AppResult<()> {
+    if let Some(parent) = path.parent() {
+        let _ = std::fs::create_dir_all(parent);
+    }
+    let json = serde_json::to_string(cache)
+        .map_err(|e| AppError::new("cache_error", "No se pudo serializar la caché de verificación").with_detail(e.to_string()))?;
+    let tmp = path.with_extension("json.tmp");
+    std::fs::write(&tmp, json)
+        .map_err(|e| AppError::io("No se pudo escribir la caché de verificación", e))?;
+    if let Err(e) = std::fs::rename(&tmp, path) {
+        let _ = std::fs::remove_file(path);
+        std::fs::rename(&tmp, path).map_err(|e2| {
+            AppError::io("No se pudo guardar la caché de verificación", format!("{e}; {e2}"))
+        })?;
+    }
+    Ok(())
+}
+
+pub fn build_cache(root: &Path, manifest: &Manifest) -> AppResult<VerifyCache> {
+    let mut files = Vec::with_capacity(manifest.files.len());
+    for f in &manifest.files {
+        let target = join_under(root, &f.path)?;
+        let meta = std::fs::metadata(&target)
+            .map_err(|e| AppError::io(format!("No se pudo leer {}", f.path), e))?;
+        files.push(CachedFile {
+            path: f.path.clone(),
+            size: meta.len(),
+            mtime_ms: mtime_ms(&meta),
+        });
+    }
+    let verified_at = std::time::SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|d| d.as_secs())
+        .unwrap_or(0);
+    Ok(VerifyCache {
+        manifest_version: manifest.version.clone(),
+        root: root.to_string_lossy().to_string(),
+        verified_at,
+        files,
+    })
+}
+
+/// Verificación rápida: si el manifiesto y los metadatos (tamaño + mtime) de todos los
+/// archivos coinciden con la última verificación completa, devuelve el reporte sin
+/// recalcular SHA-256. Ante cualquier diferencia devuelve None para forzar verificación completa.
+pub fn quick_verify(root: &Path, manifest: &Manifest, cache: &VerifyCache) -> Option<ModReport> {
+    if cache.manifest_version != manifest.version
+        || cache.root != root.to_string_lossy().to_string()
+        || cache.files.len() != manifest.files.len()
+    {
+        return None;
+    }
+    let by_path: HashMap<&str, &CachedFile> = cache
+        .files
+        .iter()
+        .map(|f| (f.path.as_str(), f))
+        .collect();
+    for f in &manifest.files {
+        let cached = by_path.get(f.path.as_str())?;
+        if cached.size != f.size {
+            return None;
+        }
+        let target = join_under(root, &f.path).ok()?;
+        let meta = std::fs::metadata(&target).ok()?;
+        if !meta.is_file() || meta.len() != f.size || mtime_ms(&meta) != cached.mtime_ms {
+            return None;
+        }
+    }
+    let base_missing = check_base(root, manifest);
+    let bytes_total: u64 = manifest.files.iter().map(|f| f.size).sum();
+    let files_total = manifest.files.len();
+    Some(ModReport {
+        version: manifest.version.clone(),
+        name: manifest.display_name(),
+        notes: manifest.notes.clone(),
+        published_at: manifest.published_at.clone(),
+        files_total,
+        files_ok: files_total,
+        missing_count: 0,
+        mismatched_count: 0,
+        bytes_total,
+        bytes_to_update: 0,
+        files_to_update: Vec::new(),
+        base_ok: base_missing.is_empty(),
+        base_missing,
+        up_to_date: true,
+        from_cache: true,
+    })
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -191,5 +314,6 @@ where
         base_ok: base_missing.is_empty(),
         base_missing,
         up_to_date: missing_count == 0 && mismatched_count == 0,
+        from_cache: false,
     })
 }

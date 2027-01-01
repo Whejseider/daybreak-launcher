@@ -29,7 +29,7 @@
   },
   "plugins": {
     "updater": {
-      "pubkey": "REEMPLAZAR_CON_TAURI_SIGNER_GENERATE",
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDkwMDRGNkExQjAzMjAwOTIKUldTU0FES3dvZllFa0tIRFp4ZXlrYUdaZUFiWDU2R1hRY05JeTJWTmpzcWNkejk4WnI1WTRhZ2QK",
       "endpoints": [
         "https://github.com/Whejseider/daybreak-launcher/releases/latest/download/latest.json"
       ]
