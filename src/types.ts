@@ -4,6 +4,53 @@ export interface Config {
   me3_path: string | null;
   manifest_url: string;
   auto_update: boolean;
+  disabled_natives: string[];
+  minimize_on_launch: boolean;
+}
+
+export interface ProfileMod {
+  path: string;
+  name: string;
+  description: string;
+  optional: boolean;
+  toggleable: boolean;
+  enabled: boolean;
+  available: boolean;
+  category: "seamless" | "optional" | "core" | string;
+}
+
+export interface ProfileMods {
+  profile_path: string;
+  profile_name: string;
+  mods: ProfileMod[];
+  toggleable_count: number;
+  enabled_count: number;
+  safe_mode: boolean;
+}
+
+export interface RuntimeStatus {
+  game_running: boolean;
+  game_pid: number | null;
+  steam_running: boolean;
+}
+
+export interface Diagnostics {
+  launcher_version: string;
+  launcher_log: string | null;
+  me3_output_log: string;
+  latest_me3_log: string | null;
+  latest_crash_dump: string | null;
+  crash_dumps_dir: string | null;
+  daybreak_logs_dir: string | null;
+  game_running: boolean;
+  steam_running: boolean;
+  profile_path: string | null;
+  profile_name: string | null;
+  me3_path: string | null;
+  daybreak_dir: string | null;
+  game_dir: string | null;
+  disabled_natives: string[];
+  safe_mode: boolean;
 }
 
 export interface GameCheck {

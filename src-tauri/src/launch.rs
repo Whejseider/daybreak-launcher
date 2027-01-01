@@ -2,6 +2,8 @@ use crate::config::Config;
 use crate::detect::{analyze_install, InstallReport};
 use crate::error::{AppError, AppResult};
 use crate::logging;
+use crate::profile;
+use crate::steam;
 use serde::Serialize;
 use std::fs::OpenOptions;
 use std::path::{Path, PathBuf};
@@ -57,7 +59,7 @@ fn parse_tasklist_csv(text: &str) -> Vec<u32> {
 }
 
 /// Devuelve los PIDs de nightreign.exe en ejecución (vacío si no hay ninguno).
-fn game_pids() -> Vec<u32> {
+pub(crate) fn game_pids() -> Vec<u32> {
     #[cfg(windows)]
     {
         use std::os::windows::process::CommandExt;
@@ -93,24 +95,22 @@ fn system_time_ms(t: SystemTime) -> u128 {
 }
 
 fn mtime_ms(meta: &std::fs::Metadata) -> u128 {
-    meta.modified()
-        .map(system_time_ms)
-        .unwrap_or(0)
+    meta.modified().map(system_time_ms).unwrap_or(0)
 }
 
 fn cutoff_ms(since: SystemTime) -> u128 {
     system_time_ms(since.checked_sub(Duration::from_secs(3)).unwrap_or(since))
 }
 
-fn launch_output_path() -> PathBuf {
+pub(crate) fn launch_output_path() -> PathBuf {
     logging::log_path()
         .and_then(|p| p.parent().map(|d| d.to_path_buf()))
         .unwrap_or_else(std::env::temp_dir)
         .join("me3-launch.log")
 }
 
-/// Busca el crash dump más reciente de Seamless Coop creado a partir del lanzamiento.
-fn newest_crash_dump(game_dir: &Path, since: SystemTime) -> Option<PathBuf> {
+/// Busca el crash dump más reciente de Seamless Coop creado a partir de `since`.
+pub(crate) fn newest_crash_dump(game_dir: &Path, since: SystemTime) -> Option<PathBuf> {
     let dir = game_dir
         .join("SeamlessCoop")
         .join("crashdumps")
@@ -139,9 +139,20 @@ fn newest_crash_dump(game_dir: &Path, since: SystemTime) -> Option<PathBuf> {
     best.map(|(_, p)| p)
 }
 
-/// Busca el log más reciente de me3 para este perfil creado a partir del lanzamiento.
-fn latest_me3_log(profile_path: &Path, since: SystemTime) -> Option<PathBuf> {
-    let stem = profile_path.file_stem()?.to_string_lossy().to_string();
+/// Busca el log más reciente de me3 para cualquiera de los perfiles dados,
+/// creado a partir de `since`.
+pub(crate) fn latest_me3_log(profile_paths: &[PathBuf], since: SystemTime) -> Option<PathBuf> {
+    let mut stems: Vec<String> = Vec::new();
+    for p in profile_paths {
+        if let Some(stem) = p.file_stem().map(|s| s.to_string_lossy().to_string()) {
+            if !stem.is_empty() && !stems.contains(&stem) {
+                stems.push(stem);
+            }
+        }
+    }
+    if stems.is_empty() {
+        return None;
+    }
     let mut bases: Vec<PathBuf> = Vec::new();
     let mut add = |p: PathBuf| {
         if !bases.iter().any(|x| x == &p) {
@@ -161,46 +172,57 @@ fn latest_me3_log(profile_path: &Path, since: SystemTime) -> Option<PathBuf> {
             .join("garyttierney")
             .join("me3"));
     }
+
     let cutoff = cutoff_ms(since);
     let mut best: Option<(u128, PathBuf)> = None;
     for base in bases {
-        let dir = base.join("data").join("logs").join(&stem);
-        let rd = match std::fs::read_dir(&dir) {
-            Ok(rd) => rd,
-            Err(_) => continue,
-        };
-        for entry in rd.flatten() {
-            let path = entry.path();
-            let is_log = path
-                .extension()
-                .map(|x| x.eq_ignore_ascii_case("log"))
-                .unwrap_or(false);
-            if !is_log {
-                continue;
-            }
-            let meta = match entry.metadata() {
-                Ok(m) if m.is_file() => m,
-                _ => continue,
+        for stem in &stems {
+            let dir = base.join("data").join("logs").join(stem);
+            let rd = match std::fs::read_dir(&dir) {
+                Ok(rd) => rd,
+                Err(_) => continue,
             };
-            let mtime = mtime_ms(&meta);
-            if mtime >= cutoff && best.as_ref().map(|(t, _)| mtime > *t).unwrap_or(true) {
-                best = Some((mtime, path));
+            for entry in rd.flatten() {
+                let path = entry.path();
+                let is_log = path
+                    .extension()
+                    .map(|x| x.eq_ignore_ascii_case("log"))
+                    .unwrap_or(false);
+                if !is_log {
+                    continue;
+                }
+                let meta = match entry.metadata() {
+                    Ok(m) if m.is_file() => m,
+                    _ => continue,
+                };
+                let mtime = mtime_ms(&meta);
+                if mtime >= cutoff && best.as_ref().map(|(t, _)| mtime > *t).unwrap_or(true) {
+                    best = Some((mtime, path));
+                }
             }
         }
     }
     best.map(|(_, p)| p)
 }
 
+struct GeneratedProfileGuard(PathBuf);
+
+impl Drop for GeneratedProfileGuard {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_file(&self.0);
+    }
+}
+
 fn build_failure_detail(
     game_dir: &Path,
-    profile_path: &Path,
+    profile_paths: &[PathBuf],
     output_path: &Path,
     since: SystemTime,
     lead: &str,
 ) -> String {
     let mut lines: Vec<String> = vec![lead.to_string()];
     lines.push(
-        "Si el juego se cerró a los pocos segundos suele ser un error fatal de un mod (por ejemplo, el cartel «Seamless Coop - Fatal Error» de nrsc.dll).".to_string(),
+        "Si el juego se cerró a los pocos segundos suele ser un error fatal de un mod (por ejemplo, el cartel «Seamless Coop - Fatal Error» de nrsc.dll). Podés probar el Modo seguro para apagar los mods opcionales.".to_string(),
     );
     if let Some(dump) = newest_crash_dump(game_dir, since) {
         lines.push(format!(
@@ -208,11 +230,36 @@ fn build_failure_detail(
             dump.display()
         ));
     }
-    if let Some(log) = latest_me3_log(profile_path, since) {
+    if let Some(log) = latest_me3_log(profile_paths, since) {
         lines.push(format!("Último log de me3: {}", log.display()));
     }
     lines.push(format!("Salida de me3: {}", output_path.display()));
     lines.join("\n")
+}
+
+async fn ensure_steam_running() -> AppResult<()> {
+    if steam::is_running() {
+        return Ok(());
+    }
+    logging::info("Steam no está abierto; intentando iniciarlo antes de lanzar el juego");
+    if let Err(e) = steam::start_steam() {
+        logging::warn(&format!("No se pudo iniciar Steam: {e}"));
+        return Err(AppError::new("steam_not_running", "Steam no está abierto").with_detail(
+            "No se pudo iniciar Steam automáticamente. Abrilo manualmente y volvé a intentar.",
+        ));
+    }
+    let started_at = Instant::now();
+    while started_at.elapsed() < Duration::from_secs(25) {
+        tokio::time::sleep(Duration::from_millis(500)).await;
+        if steam::is_running() {
+            logging::info("Steam iniciado; esperando a que termine de abrir...");
+            tokio::time::sleep(Duration::from_secs(3)).await;
+            return Ok(());
+        }
+    }
+    Err(AppError::new("steam_not_running", "Steam no está abierto").with_detail(
+        "El launcher intentó iniciar Steam pero no apareció. Abrilo manualmente y volvé a intentar.",
+    ))
 }
 
 pub async fn launch_game(config: &Config) -> AppResult<LaunchResult> {
@@ -260,10 +307,32 @@ pub async fn launch_game(config: &Config) -> AppResult<LaunchResult> {
         .with_detail("Cierra el juego antes de volver a iniciarlo desde el launcher."));
     }
 
+    ensure_steam_running().await?;
+
+    // Si el usuario apagó mods opcionales, generamos un perfil temporal sin esas nativas.
+    let generated = profile::write_filtered_profile(
+        &daybreak_dir,
+        &profile_path,
+        &config.disabled_natives,
+    )?;
+    let _generated_guard = generated.clone().map(GeneratedProfileGuard);
+    let effective_profile = generated.unwrap_or_else(|| profile_path.clone());
+    let mut profile_paths = vec![profile_path.clone()];
+    if !profile_paths.contains(&effective_profile) {
+        profile_paths.push(effective_profile.clone());
+    }
+    if !config.disabled_natives.is_empty() {
+        logging::info(&format!(
+            "Mods desactivados: {} (perfil usado: {})",
+            config.disabled_natives.join(", "),
+            effective_profile.display()
+        ));
+    }
+
     logging::info(&format!(
         "Iniciando juego: me3={} profile={} game={} cwd={}",
         me3.display(),
-        profile_path.display(),
+        effective_profile.display(),
         game_exe.display(),
         daybreak_dir.display()
     ));
@@ -272,7 +341,7 @@ pub async fn launch_game(config: &Config) -> AppResult<LaunchResult> {
     let header = format!(
         "[launcher] {} launch -p \"{}\" -g nightreign -e \"{}\" --skip-steam-init true\n",
         me3.display(),
-        profile_path.display(),
+        effective_profile.display(),
         game_exe.display()
     );
     let _ = std::fs::write(&output_path, header);
@@ -282,7 +351,7 @@ pub async fn launch_game(config: &Config) -> AppResult<LaunchResult> {
     let mut cmd = Command::new(&me3);
     cmd.arg("launch")
         .arg("-p")
-        .arg(&profile_path)
+        .arg(&effective_profile)
         .arg("-g")
         .arg("nightreign")
         .arg("-e")
@@ -338,12 +407,15 @@ pub async fn launch_game(config: &Config) -> AppResult<LaunchResult> {
             ));
             let detail = build_failure_detail(
                 &game_dir,
-                &profile_path,
+                &profile_paths,
                 &output_path,
                 launch_marker,
                 &format!(
                     "me3 terminó antes de que apareciera nightreign.exe (código de salida: {}).",
-                    status.code().map(|c| c.to_string()).unwrap_or_else(|| "desconocido".to_string())
+                    status
+                        .code()
+                        .map(|c| c.to_string())
+                        .unwrap_or_else(|| "desconocido".to_string())
                 ),
             );
             return Err(AppError::new(
@@ -358,7 +430,7 @@ pub async fn launch_game(config: &Config) -> AppResult<LaunchResult> {
         logging::error("nightreign.exe no apareció después de lanzar me3");
         let detail = build_failure_detail(
             &game_dir,
-            &profile_path,
+            &profile_paths,
             &output_path,
             launch_marker,
             "nightreign.exe no apareció en ejecución después de 30 segundos.",
@@ -390,7 +462,7 @@ pub async fn launch_game(config: &Config) -> AppResult<LaunchResult> {
             ));
             let detail = build_failure_detail(
                 &game_dir,
-                &profile_path,
+                &profile_paths,
                 &output_path,
                 launch_marker,
                 &format!(
@@ -406,15 +478,52 @@ pub async fn launch_game(config: &Config) -> AppResult<LaunchResult> {
         }
     }
 
-    logging::info(&format!(
-        "Juego iniciado y estable (PID {})",
-        game_pid
-    ));
+    logging::info(&format!("Juego iniciado y estable (PID {})", game_pid));
     Ok(LaunchResult {
         started: true,
         message: "Juego iniciado".to_string(),
         warning: None,
     })
+}
+
+pub fn close_game() -> AppResult<()> {
+    if game_pids().is_empty() {
+        return Ok(());
+    }
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        let out = Command::new("taskkill")
+            .args(["/IM", "nightreign.exe", "/F", "/T"])
+            .creation_flags(0x08000000)
+            .output()
+            .map_err(|e| AppError::io("No se pudo cerrar el juego", e))?;
+        if !out.status.success() {
+            let detail = format!(
+                "{}{}",
+                String::from_utf8_lossy(&out.stdout),
+                String::from_utf8_lossy(&out.stderr)
+            );
+            return Err(
+                AppError::new("close_failed", "No se pudo cerrar el juego")
+                    .with_detail(detail.trim().to_string()),
+            );
+        }
+    }
+    #[cfg(not(windows))]
+    {
+        let status = Command::new("pkill")
+            .args(["-9", "-x", "nightreign.exe"])
+            .status()
+            .map_err(|e| AppError::io("No se pudo cerrar el juego", e))?;
+        if !status.success() {
+            return Err(AppError::new(
+                "close_failed",
+                "No se pudo cerrar el juego",
+            ));
+        }
+    }
+    Ok(())
 }
 
 pub fn open_in_file_manager(path: &str) -> AppResult<()> {
@@ -438,6 +547,34 @@ pub fn open_in_file_manager(path: &str) -> AppResult<()> {
             .arg(&p)
             .spawn()
             .map_err(|e| AppError::io("No se pudo abrir el gestor de archivos", e))?;
+    }
+    Ok(())
+}
+
+/// Abre un archivo con la aplicación predeterminada del sistema.
+pub fn open_file(path: &str) -> AppResult<()> {
+    let p = PathBuf::from(path);
+    if !p.exists() {
+        return Err(AppError::new(
+            "not_found",
+            format!("La ruta no existe: {path}"),
+        ));
+    }
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        Command::new("cmd")
+            .args(["/C", "start", "", path])
+            .creation_flags(0x08000000)
+            .spawn()
+            .map_err(|e| AppError::io("No se pudo abrir el archivo", e))?;
+    }
+    #[cfg(not(windows))]
+    {
+        Command::new("xdg-open")
+            .arg(&p)
+            .spawn()
+            .map_err(|e| AppError::io("No se pudo abrir el archivo", e))?;
     }
     Ok(())
 }

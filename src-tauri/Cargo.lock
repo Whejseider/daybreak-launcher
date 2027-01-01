@@ -538,7 +538,7 @@ dependencies = [
 
 [[package]]
 name = "daybreak-launcher"
-version = "0.2.2"
+version = "0.2.3"
 dependencies = [
  "chrono",
  "futures-util",
@@ -554,6 +554,7 @@ dependencies = [
  "tauri-plugin-updater",
  "thiserror 2.0.30",
  "tokio",
+ "toml",
  "url",
  "winreg 0.52.0",
 ]

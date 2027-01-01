@@ -4,6 +4,8 @@ mod error;
 mod launch;
 mod logging;
 mod manifest;
+mod profile;
+mod steam;
 mod update;
 mod verify;
 
@@ -12,8 +14,10 @@ use detect::{Detection, InstallReport};
 use error::{AppError, AppResult};
 use launch::LaunchResult;
 use manifest::fetch_manifest;
+use profile::ProfileMods;
 use serde::Serialize;
 use std::path::PathBuf;
+use std::time::SystemTime;
 use tauri::{AppHandle, Emitter, Manager, State};
 use update::UpdateSummary;
 use verify::{verify_against_manifest, ModReport, VerifyProgress};
@@ -25,6 +29,40 @@ struct VerifyEvent {
     current: String,
 }
 
+#[derive(Debug, Clone, Serialize)]
+struct RuntimeStatus {
+    game_running: bool,
+    game_pid: Option<u32>,
+    steam_running: bool,
+}
+
+#[derive(Debug, Clone, Serialize)]
+struct Diagnostics {
+    launcher_version: String,
+    launcher_log: Option<String>,
+    me3_output_log: String,
+    latest_me3_log: Option<String>,
+    latest_crash_dump: Option<String>,
+    crash_dumps_dir: Option<String>,
+    daybreak_logs_dir: Option<String>,
+    game_running: bool,
+    steam_running: bool,
+    profile_path: Option<String>,
+    profile_name: Option<String>,
+    me3_path: Option<String>,
+    daybreak_dir: Option<String>,
+    game_dir: Option<String>,
+    disabled_natives: Vec<String>,
+    safe_mode: bool,
+}
+
+fn path_of(v: &Option<String>) -> Option<PathBuf> {
+    v.as_ref()
+        .map(|s| s.trim())
+        .filter(|s| !s.is_empty())
+        .map(PathBuf::from)
+}
+
 #[tauri::command]
 fn get_config(state: State<'_, ConfigState>) -> Config {
     state.get()
@@ -34,8 +72,13 @@ fn get_config(state: State<'_, ConfigState>) -> Config {
 fn save_config(state: State<'_, ConfigState>, config: Config) -> AppResult<Config> {
     let saved = state.set(config)?;
     logging::info(&format!(
-        "Configuración guardada: game={:?} daybreak={:?} me3={:?} manifest={}",
-        saved.game_dir, saved.daybreak_dir, saved.me3_path, saved.manifest_url
+        "Configuración guardada: game={:?} daybreak={:?} me3={:?} manifest={} minimize={} disabled={:?}",
+        saved.game_dir,
+        saved.daybreak_dir,
+        saved.me3_path,
+        saved.manifest_url,
+        saved.minimize_on_launch,
+        saved.disabled_natives
     ));
     Ok(saved)
 }
@@ -64,16 +107,11 @@ fn detect_paths(state: State<'_, ConfigState>, ignore_saved: Option<bool>) -> De
 #[tauri::command]
 fn check_install(state: State<'_, ConfigState>) -> InstallReport {
     let cfg = state.get();
-    let path_of = |v: &Option<String>| -> Option<PathBuf> {
-        v.as_ref()
-            .map(|s| s.trim())
-            .filter(|s| !s.is_empty())
-            .map(PathBuf::from)
-    };
-    let game = path_of(&cfg.game_dir);
-    let daybreak = path_of(&cfg.daybreak_dir);
-    let me3 = path_of(&cfg.me3_path);
-    detect::analyze_install(game.as_deref(), daybreak.as_deref(), me3.as_deref())
+    detect::analyze_install(
+        path_of(&cfg.game_dir).as_deref(),
+        path_of(&cfg.daybreak_dir).as_deref(),
+        path_of(&cfg.me3_path).as_deref(),
+    )
 }
 
 #[tauri::command]
@@ -83,15 +121,14 @@ async fn check_mod(
     force: Option<bool>,
 ) -> AppResult<ModReport> {
     let cfg = state.get();
-    let root = cfg
-        .daybreak_dir
-        .as_ref()
-        .map(|s| s.trim())
-        .filter(|s| !s.is_empty())
-        .map(PathBuf::from)
+    let root = path_of(&cfg.daybreak_dir)
         .ok_or_else(|| AppError::new("not_configured", "Selecciona primero la carpeta de DAYBREAK"))?;
     let cache_path = state.path.with_file_name("mod-verify-cache.json");
-    logging::info(&format!("Verificando mod en {} contra {}", root.display(), cfg.manifest_url));
+    logging::info(&format!(
+        "Verificando mod en {} contra {}",
+        root.display(),
+        cfg.manifest_url
+    ));
     let manifest = fetch_manifest(&cfg.manifest_url).await?;
     logging::info(&format!("Manifiesto remoto: versión {}", manifest.version));
 
@@ -130,31 +167,41 @@ async fn check_mod(
     })?;
     logging::info(&format!(
         "Verificación{}: {}/{} ok, {} faltantes, {} distintos, base_ok={}",
-        if force.unwrap_or(false) { " completa (forzada)" } else { " completa" },
-        report.files_ok, report.files_total, report.missing_count, report.mismatched_count, report.base_ok
+        if force.unwrap_or(false) {
+            " completa (forzada)"
+        } else {
+            " completa"
+        },
+        report.files_ok,
+        report.files_total,
+        report.missing_count,
+        report.mismatched_count,
+        report.base_ok
     ));
     if report.up_to_date && report.base_ok {
         match verify::build_cache(&root, &manifest) {
             Ok(cache) => {
                 if let Err(e) = verify::save_cache(&cache_path, &cache) {
-                    logging::warn(&format!("No se pudo guardar la caché de verificación: {e}"));
+                    logging::warn(&format!(
+                        "No se pudo guardar la caché de verificación: {e}"
+                    ));
                 }
             }
-            Err(e) => logging::warn(&format!("No se pudo construir la caché de verificación: {e}")),
+            Err(e) => logging::warn(&format!(
+                "No se pudo construir la caché de verificación: {e}"
+            )),
         }
     }
     Ok(report)
 }
 
 #[tauri::command]
-async fn apply_updates(app: AppHandle, state: State<'_, ConfigState>) -> AppResult<UpdateSummary> {
+async fn apply_updates(
+    app: AppHandle,
+    state: State<'_, ConfigState>,
+) -> AppResult<UpdateSummary> {
     let cfg = state.get();
-    let root = cfg
-        .daybreak_dir
-        .as_ref()
-        .map(|s| s.trim())
-        .filter(|s| !s.is_empty())
-        .map(PathBuf::from)
+    let root = path_of(&cfg.daybreak_dir)
         .ok_or_else(|| AppError::new("not_configured", "Selecciona primero la carpeta de DAYBREAK"))?;
     let manifest = fetch_manifest(&cfg.manifest_url).await?;
     let cache_path = state.path.with_file_name("mod-verify-cache.json");
@@ -177,6 +224,139 @@ async fn launch_game(state: State<'_, ConfigState>) -> AppResult<LaunchResult> {
 }
 
 #[tauri::command]
+fn get_runtime_status() -> RuntimeStatus {
+    let pids = launch::game_pids();
+    RuntimeStatus {
+        game_running: !pids.is_empty(),
+        game_pid: pids.first().copied(),
+        steam_running: steam::is_running(),
+    }
+}
+
+#[tauri::command]
+fn close_game() -> AppResult<()> {
+    logging::info("Cierre del juego solicitado desde el launcher");
+    launch::close_game()
+}
+
+#[tauri::command]
+fn start_steam() -> AppResult<()> {
+    logging::info("Inicio de Steam solicitado desde el launcher");
+    steam::start_steam()
+}
+
+#[tauri::command]
+fn get_profile_mods(state: State<'_, ConfigState>) -> AppResult<ProfileMods> {
+    let cfg = state.get();
+    let root = path_of(&cfg.daybreak_dir)
+        .ok_or_else(|| AppError::new("not_configured", "Selecciona primero la carpeta de DAYBREAK"))?;
+    let profile_path = detect::find_profile(&root)
+        .ok_or_else(|| AppError::new("profile_not_found", "No se encontró ningún perfil .me3 de Daybreak"))?;
+    profile::list_profile_mods(&root, &profile_path, &cfg.disabled_natives)
+}
+
+#[tauri::command]
+fn set_mod_enabled(state: State<'_, ConfigState>, path: String, enabled: bool) -> AppResult<Config> {
+    let mut cfg = state.get();
+    let path = path.trim().to_string();
+    if path.is_empty() {
+        return Err(AppError::new(
+            "invalid_path",
+            "El mod indicado no es válido",
+        ));
+    }
+    cfg.disabled_natives.retain(|x| x != &path);
+    if !enabled {
+        cfg.disabled_natives.push(path.clone());
+    }
+    let saved = state.set(cfg)?;
+    logging::info(&format!(
+        "Mod del perfil {}: {}",
+        if enabled { "activado" } else { "desactivado" },
+        path
+    ));
+    Ok(saved)
+}
+
+#[tauri::command]
+fn set_safe_mode(state: State<'_, ConfigState>, enabled: bool) -> AppResult<Config> {
+    let mut cfg = state.get();
+    let root = path_of(&cfg.daybreak_dir)
+        .ok_or_else(|| AppError::new("not_configured", "Selecciona primero la carpeta de DAYBREAK"))?;
+    let profile_path = detect::find_profile(&root)
+        .ok_or_else(|| AppError::new("profile_not_found", "No se encontró ningún perfil .me3 de Daybreak"))?;
+    let mods = profile::list_profile_mods(&root, &profile_path, &[])?;
+    if enabled {
+        cfg.disabled_natives = mods
+            .mods
+            .iter()
+            .filter(|m| m.toggleable)
+            .map(|m| m.path.clone())
+            .collect();
+    } else {
+        cfg.disabled_natives.clear();
+    }
+    let saved = state.set(cfg)?;
+    logging::info(&format!(
+        "Modo seguro {}",
+        if enabled { "activado" } else { "desactivado" }
+    ));
+    Ok(saved)
+}
+
+#[tauri::command]
+fn get_diagnostics(state: State<'_, ConfigState>) -> Diagnostics {
+    let cfg = state.get();
+    let game_dir = path_of(&cfg.game_dir);
+    let daybreak_dir = path_of(&cfg.daybreak_dir);
+    let profile_path = daybreak_dir.as_deref().and_then(detect::find_profile);
+    let mut profile_paths: Vec<PathBuf> = Vec::new();
+    if let Some(p) = &profile_path {
+        profile_paths.push(p.clone());
+    }
+    if let Some(root) = &daybreak_dir {
+        let generated = profile::generated_profile_path(root);
+        if generated.is_file() {
+            profile_paths.push(generated);
+        }
+    }
+    let latest_me3_log = launch::latest_me3_log(&profile_paths, SystemTime::UNIX_EPOCH);
+    let latest_crash_dump =
+        game_dir.as_deref().and_then(|g| launch::newest_crash_dump(g, SystemTime::UNIX_EPOCH));
+    let safe_mode = match (&daybreak_dir, &profile_path) {
+        (Some(root), Some(prof)) => profile::list_profile_mods(root, prof, &cfg.disabled_natives)
+            .map(|m| m.safe_mode)
+            .unwrap_or(false),
+        _ => false,
+    };
+    let profile_name = profile_path
+        .as_ref()
+        .and_then(|p| p.file_name().map(|n| n.to_string_lossy().to_string()));
+    Diagnostics {
+        launcher_version: env!("CARGO_PKG_VERSION").to_string(),
+        launcher_log: logging::log_path().map(|p| p.to_string_lossy().to_string()),
+        me3_output_log: launch::launch_output_path().to_string_lossy().to_string(),
+        latest_me3_log: latest_me3_log.map(|p| p.to_string_lossy().to_string()),
+        latest_crash_dump: latest_crash_dump.map(|p| p.to_string_lossy().to_string()),
+        crash_dumps_dir: game_dir
+            .as_ref()
+            .map(|g| g.join("SeamlessCoop").join("crashdumps").to_string_lossy().to_string()),
+        daybreak_logs_dir: daybreak_dir
+            .as_ref()
+            .map(|d| d.join("logs").to_string_lossy().to_string()),
+        game_running: !launch::game_pids().is_empty(),
+        steam_running: steam::is_running(),
+        profile_path: profile_path.map(|p| p.to_string_lossy().to_string()),
+        profile_name,
+        me3_path: cfg.me3_path.clone(),
+        daybreak_dir: cfg.daybreak_dir.clone(),
+        game_dir: cfg.game_dir.clone(),
+        disabled_natives: cfg.disabled_natives.clone(),
+        safe_mode,
+    }
+}
+
+#[tauri::command]
 fn open_logs() -> AppResult<()> {
     if let Some(log_file) = logging::log_path() {
         if let Some(dir) = log_file.parent() {
@@ -189,6 +369,11 @@ fn open_logs() -> AppResult<()> {
 #[tauri::command]
 fn open_path(path: String) -> AppResult<()> {
     launch::open_in_file_manager(&path)
+}
+
+#[tauri::command]
+fn open_file(path: String) -> AppResult<()> {
+    launch::open_file(&path)
 }
 
 #[tauri::command]
@@ -221,8 +406,16 @@ pub fn run() {
             check_mod,
             apply_updates,
             launch_game,
+            get_runtime_status,
+            close_game,
+            start_steam,
+            get_profile_mods,
+            set_mod_enabled,
+            set_safe_mode,
+            get_diagnostics,
             open_logs,
             open_path,
+            open_file,
             get_log_path
         ])
         .run(tauri::generate_context!())

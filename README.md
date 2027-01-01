@@ -22,6 +22,11 @@ Launcher de escritorio para **DAYBREAK 2.1.9 Hotfix-1 + Skin Overhaul** (ELDEN R
 - Inicia el juego con `me3 launch` (sin depender del `.bat` con rutas fijas), comprueba que `nightreign.exe` aparezca **y se mantenga abierto** antes de confirmar «Juego iniciado».
   - Si el juego se cierra a los pocos segundos, avisa del error e indica el último log de me3 y, si lo hay, el crash dump de Seamless Coop (`nrsc.dll`).
   - Guarda la salida de me3 en `me3-launch.log` (en la carpeta de logs del launcher) y avisa si el juego ya está en ejecución.
+  - Estado del juego en vivo y botón **Cerrar juego** con confirmación; el launcher se minimiza automáticamente al jugar (se puede desactivar).
+  - Comprueba si Steam está abierto, ofrece abrirlo o lo inicia automáticamente antes de lanzar.
+- **Mods opcionales del perfil `.me3`**: interruptores para Seamless Coop, Unlock The FPS, FPS/FOV y Ultrawide Fix sin editar archivos (se genera un perfil temporal con las nativas desactivadas). Incluye **Modo seguro** para apagar Seamless Coop y los opcionales de un clic.
+- **Actualizar y jugar**: si el mod tiene cambios pendientes, descarga solo lo necesario y lanza el juego en un solo paso.
+- **Diagnóstico**: ventana con estado de juego/Steam/launcher, logs, crash dumps de Seamless Coop y botones para abrir/copiar archivos; los errores de lanzamiento incluyen acciones rápidas.
 - Al actualizarse el launcher muestra un cartel con las novedades de la versión (también accesible desde Configuración → «Novedades»).
 - Manejo de errores en español, registro en archivo (`launcher.log`) y carpeta de logs accesible desde la UI.
 - En Linux (para pruebas) también funciona la detección y el lanzamiento usando `me3` de Linux.
@@ -98,7 +103,7 @@ El script:
 3. Crear y pushear el tag:
 
 ```bash
-git tag app-v0.2.2 && git push origin app-v0.2.2
+git tag app-v0.2.3 && git push origin app-v0.2.3
 ```
 
 Las notas de `latest.json` se toman de la sección correspondiente en `CHANGELOG.md`. Además, el frontend muestra el cartel de novedades según `src/whatsNew.ts`.

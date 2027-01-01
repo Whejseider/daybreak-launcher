@@ -2,16 +2,21 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { getVersion } from "@tauri-apps/api/app";
+import { getCurrentWindow } from "@tauri-apps/api/window";
 import { open } from "@tauri-apps/plugin-dialog";
 import { check, Update } from "@tauri-apps/plugin-updater";
 import { relaunch } from "@tauri-apps/plugin-process";
 import {
   Config,
   Detection,
+  Diagnostics,
   InstallReport,
   LaunchResult,
   LogEntry,
   ModReport,
+  ProfileMod,
+  ProfileMods,
+  RuntimeStatus,
   UpdateProgress,
   UpdateSummary,
   VerifyProgress,
@@ -23,6 +28,15 @@ import { whatsNewFor, WhatsNewEntry } from "./whatsNew";
 const WHATS_NEW_SEEN_KEY = "daybreak.whatsNew.seen";
 const WHATS_NEW_PENDING_KEY = "daybreak.whatsNew.pending";
 
+const LAUNCH_ERROR_CODES = new Set([
+  "launch_not_ready",
+  "launch_failed",
+  "game_exited_early",
+  "game_already_running",
+  "steam_not_running",
+  "close_failed",
+]);
+
 type BusyKind = "init" | "detect" | "save" | "verify" | "update" | "launch" | null;
 type LauncherUpdateStatus = "idle" | "checking" | "available" | "up-to-date" | "downloading" | "installing" | "error";
 
@@ -30,6 +44,7 @@ interface Banner {
   kind: "error" | "success" | "warn";
   message: string;
   detail?: string;
+  code?: string;
 }
 
 function nowTime(): string {
@@ -39,6 +54,55 @@ function nowTime(): string {
 function baseName(path: string): string {
   const parts = path.split(/[\\/]/);
   return parts[parts.length - 1] || path;
+}
+
+function formatPublishedDate(value: string | null | undefined): string {
+  if (!value) return "";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  return date.toLocaleDateString("es-AR", { day: "2-digit", month: "2-digit", year: "numeric" });
+}
+
+async function copyToClipboard(text: string): Promise<boolean> {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    // Fallback para WebViews sin permiso de clipboard.
+  }
+  try {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    const ok = document.execCommand("copy");
+    document.body.removeChild(ta);
+    return ok;
+  } catch {
+    return false;
+  }
+}
+
+function diagnosticsToText(d: Diagnostics | null): string {
+  if (!d) return "Sin diagnóstico disponible.";
+  return [
+    `Daybreak Launcher v${d.launcher_version}`,
+    `Juego en ejecución: ${d.game_running ? "sí" : "no"}`,
+    `Steam abierto: ${d.steam_running ? "sí" : "no"}`,
+    `Juego: ${d.game_dir ?? "—"}`,
+    `DAYBREAK: ${d.daybreak_dir ?? "—"}`,
+    `me3: ${d.me3_path ?? "—"}`,
+    `Perfil: ${d.profile_path ?? "—"}`,
+    `Modo seguro: ${d.safe_mode ? "sí" : "no"}`,
+    `Mods desactivados: ${d.disabled_natives.length > 0 ? d.disabled_natives.join(", ") : "ninguno"}`,
+    `Log del launcher: ${d.launcher_log ?? "—"}`,
+    `Salida de me3: ${d.me3_output_log}`,
+    `Último log de me3: ${d.latest_me3_log ?? "—"}`,
+    `Último crash dump: ${d.latest_crash_dump ?? "—"}`,
+  ].join("\n");
 }
 
 /* ---------- Iconos SVG ---------- */
@@ -73,6 +137,11 @@ const Icon = {
   Play: () => (
     <svg viewBox="0 0 24 24" fill="currentColor">
       <path d="M8 5.5v13a1 1 0 0 0 1.52.85l10.2-6.5a1 1 0 0 0 0-1.7l-10.2-6.5A1 1 0 0 0 8 5.5Z" />
+    </svg>
+  ),
+  Stop: () => (
+    <svg viewBox="0 0 24 24" fill="currentColor">
+      <rect x="6" y="6" width="12" height="12" rx="2.2" />
     </svg>
   ),
   Download: () => (
@@ -110,18 +179,38 @@ const Icon = {
       <path d="m4 7.5 8 4.5 8-4.5M12 12v9" />
     </svg>
   ),
-  Globe: () => (
+  Activity: () => (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M3 12h4l2.5-7 4.5 14 2.5-7H21" />
+    </svg>
+  ),
+  Sliders: () => (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M4 7h9M17 7h3M4 17h3M11 17h9" />
+      <circle cx="15" cy="7" r="2" />
+      <circle cx="9" cy="17" r="2" />
+    </svg>
+  ),
+  Copy: () => (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <rect x="8" y="8" width="12" height="12" rx="2" />
+      <path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" />
+    </svg>
+  ),
+  Steam: () => (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
       <circle cx="12" cy="12" r="9" />
-      <path d="M3 12h18M12 3c2.5 2.5 3.8 5.5 3.8 9s-1.3 6.5-3.8 9c-2.5-2.5-3.8-5.5-3.8-9S9.5 5.5 12 3Z" />
+      <circle cx="15.3" cy="8.7" r="2.1" />
+      <circle cx="8.2" cy="15.4" r="1.5" />
+      <path d="m9.5 14.5 4.2-4.2" />
     </svg>
   ),
 };
 
-function StatusBadge({ ok, label }: { ok: boolean; label?: string }) {
+function StatusBadge({ ok, label, warn }: { ok: boolean; label?: string; warn?: boolean }) {
   return (
-    <span className={`badge ${ok ? "badge-ok" : "badge-bad"}`}>
-      <span className="badge-icon">{ok ? <Icon.Check /> : <Icon.X />}</span>
+    <span className={`badge ${ok ? "badge-ok" : warn ? "badge-warn" : "badge-bad"}`}>
+      <span className="badge-icon">{ok ? <Icon.Check /> : <Icon.Alert />}</span>
       {label ?? (ok ? "OK" : "Revisar")}
     </span>
   );
@@ -133,12 +222,18 @@ function PathRow({
   onBrowse,
   onOpen,
   disabled,
+  copyKey,
+  onCopy,
+  copiedKey,
 }: {
   value: string | null | undefined;
   placeholder: string;
   onBrowse?: () => void;
   onOpen?: () => void;
   disabled?: boolean;
+  copyKey?: string;
+  onCopy?: (text: string, key: string) => void;
+  copiedKey?: string | null;
 }) {
   const hasValue = !!value && value.trim().length > 0;
   return (
@@ -147,6 +242,11 @@ function PathRow({
         {hasValue ? value : placeholder}
       </code>
       <div className="path-actions">
+        {hasValue && onCopy && copyKey && (
+          <button className="link-btn" onClick={() => onCopy(value!, copyKey)} disabled={disabled} type="button">
+            {copiedKey === copyKey ? "¡Copiado!" : "Copiar"}
+          </button>
+        )}
         {hasValue && onOpen && (
           <button className="link-btn" onClick={onOpen} disabled={disabled} type="button">
             Abrir
@@ -162,11 +262,44 @@ function PathRow({
   );
 }
 
+function ToggleSwitch({
+  checked,
+  onChange,
+  disabled,
+  label,
+}: {
+  checked: boolean;
+  onChange: (next: boolean) => void;
+  disabled?: boolean;
+  label: string;
+}) {
+  return (
+    <label className={`switch ${disabled ? "is-disabled" : ""}`} aria-label={label}>
+      <input
+        type="checkbox"
+        checked={checked}
+        onChange={(e) => onChange(e.target.checked)}
+        disabled={disabled}
+      />
+      <span className="switch-track">
+        <span className="switch-thumb" />
+      </span>
+    </label>
+  );
+}
+
 export default function App() {
   const [config, setConfig] = useState<Config | null>(null);
   const [report, setReport] = useState<InstallReport | null>(null);
   const [modReport, setModReport] = useState<ModReport | null>(null);
   const [modError, setModError] = useState<string | null>(null);
+  const [profileMods, setProfileMods] = useState<ProfileMods | null>(null);
+  const [modsError, setModsError] = useState<string | null>(null);
+  const [modsBusy, setModsBusy] = useState<string | null>(null);
+  const [runtime, setRuntime] = useState<RuntimeStatus>({ game_running: false, game_pid: null, steam_running: false });
+  const [steamBusy, setSteamBusy] = useState(false);
+  const [diagnostics, setDiagnostics] = useState<Diagnostics | null>(null);
+  const [diagnosticsOpen, setDiagnosticsOpen] = useState(false);
   const [logs, setLogs] = useState<LogEntry[]>([]);
   const [busy, setBusy] = useState<BusyKind>("init");
   const [verifyProgress, setVerifyProgress] = useState<VerifyProgress | null>(null);
@@ -183,14 +316,40 @@ export default function App() {
   const [launcherUpdateDismissed, setLauncherUpdateDismissed] = useState(false);
   const [whatsNewOpen, setWhatsNewOpen] = useState(false);
   const [whatsNewEntry, setWhatsNewEntry] = useState<WhatsNewEntry | null>(null);
+  const [copiedKey, setCopiedKey] = useState<string | null>(null);
+  const [confirmClose, setConfirmClose] = useState(false);
+  const [closingGame, setClosingGame] = useState(false);
   const consoleLogRef = useRef<HTMLDivElement | null>(null);
   const mainColRef = useRef<HTMLDivElement | null>(null);
   const initStarted = useRef(false);
   const launcherCheckRef = useRef(false);
+  const copiedTimer = useRef<number | null>(null);
+  const confirmTimer = useRef<number | null>(null);
+  const prevGameRunning = useRef(false);
 
   const addLog = useCallback((level: LogEntry["level"], message: string) => {
-    setLogs((prev) => [...prev.slice(-199), { time: nowTime(), level, message }]);
+    setLogs((prev) => [...prev.slice(-299), { time: nowTime(), level, message }]);
   }, []);
+
+  const flashCopied = useCallback((key: string) => {
+    setCopiedKey(key);
+    if (copiedTimer.current) window.clearTimeout(copiedTimer.current);
+    copiedTimer.current = window.setTimeout(() => setCopiedKey(null), 1800);
+  }, []);
+
+  const showError = useCallback(
+    (title: string, err: unknown, log = true) => {
+      const parts = errorToParts(err);
+      setBanner({
+        kind: "error",
+        message: title,
+        detail: parts.detail ? `${parts.message} — ${parts.detail}` : parts.message,
+        code: parts.code,
+      });
+      if (log) addLog("error", `${title}: ${parts.message}${parts.detail ? ` (${parts.detail})` : ""}`);
+    },
+    [addLog]
+  );
 
   useEffect(() => {
     if (consoleLogRef.current) {
@@ -216,31 +375,90 @@ export default function App() {
     };
   }, []);
 
-  const showError = useCallback(
-    (title: string, err: unknown, log = true) => {
-      const parts = errorToParts(err);
-      setBanner({ kind: "error", message: title, detail: parts.detail ? `${parts.message} — ${parts.detail}` : parts.message });
-      if (log) addLog("error", `${title}: ${parts.message}${parts.detail ? ` (${parts.detail})` : ""}`);
-    },
-    [addLog]
-  );
-
   const refreshInstall = useCallback(async () => {
     const rep = await invoke<InstallReport>("check_install");
     setReport(rep);
     return rep;
   }, []);
 
+  const refreshProfileMods = useCallback(async () => {
+    try {
+      const pm = await invoke<ProfileMods>("get_profile_mods");
+      setProfileMods(pm);
+      setModsError(null);
+      return pm;
+    } catch (err) {
+      const parts = errorToParts(err);
+      setProfileMods(null);
+      setModsError(parts.message);
+      return null;
+    }
+  }, []);
+
+  const refreshRuntime = useCallback(async () => {
+    try {
+      const st = await invoke<RuntimeStatus>("get_runtime_status");
+      setRuntime(st);
+      return st;
+    } catch {
+      return null;
+    }
+  }, []);
+
+  const refreshDiagnostics = useCallback(async () => {
+    try {
+      const diag = await invoke<Diagnostics>("get_diagnostics");
+      setDiagnostics(diag);
+      return diag;
+    } catch {
+      return null;
+    }
+  }, []);
+
+  useEffect(() => {
+    let alive = true;
+    const tick = async () => {
+      try {
+        const st = await invoke<RuntimeStatus>("get_runtime_status");
+        if (alive) setRuntime(st);
+      } catch {
+        // ignorar
+      }
+    };
+    tick();
+    const id = window.setInterval(tick, 3000);
+    return () => {
+      alive = false;
+      window.clearInterval(id);
+    };
+  }, []);
+
+  useEffect(() => {
+    const was = prevGameRunning.current;
+    if (was && !runtime.game_running) {
+      addLog("info", "El juego se cerró.");
+      void refreshDiagnostics();
+    }
+    prevGameRunning.current = runtime.game_running;
+  }, [runtime.game_running, addLog, refreshDiagnostics]);
+
+  useEffect(() => {
+    return () => {
+      if (copiedTimer.current) window.clearTimeout(copiedTimer.current);
+      if (confirmTimer.current) window.clearTimeout(confirmTimer.current);
+    };
+  }, []);
+
   const checkModFor = useCallback(
     async (cfg: Config, force = false) => {
       if (!cfg.daybreak_dir) {
         setModReport(null);
-        setModError("Selecciona la carpeta de DAYBREAK");
+        setModError("Seleccioná la carpeta de DAYBREAK");
         return;
       }
       if (!cfg.manifest_url.trim()) {
         setModReport(null);
-        setModError("Configura la URL del manifiesto en Configuración");
+        setModError("Configurá la URL del manifiesto en Configuración");
         return;
       }
       setBusy("verify");
@@ -253,7 +471,7 @@ export default function App() {
           addLog(
             "ok",
             result.from_cache
-              ? `Verificación rápida: ${result.files_total} archivos sin cambios (versión ${result.version}). Usa «Verificar mod» para recalcular SHA-256.`
+              ? `Verificación rápida: ${result.files_total} archivos sin cambios (versión ${result.version}). Usá «Verificar mod» para recalcular SHA-256.`
               : `Verificación completa: ${result.files_total} archivos OK (versión ${result.version})`
           );
         } else {
@@ -438,6 +656,7 @@ export default function App() {
         setBanner(null);
         if (logMessage) addLog("info", logMessage);
         await refreshInstall();
+        await refreshProfileMods();
         setModReport((prev) => (prev ? null : prev));
         setModError(null);
         setBusy(null);
@@ -451,7 +670,7 @@ export default function App() {
         return null;
       }
     },
-    [addLog, checkModFor, refreshInstall, showError]
+    [addLog, checkModFor, refreshInstall, refreshProfileMods, showError]
   );
 
   // Inicialización
@@ -503,10 +722,13 @@ export default function App() {
         }
         const rep = await invoke<InstallReport>("check_install");
         setReport(rep);
+        void refreshProfileMods();
+        void refreshRuntime();
+        void refreshDiagnostics();
         if (current.daybreak_dir && current.manifest_url) {
           await checkModFor(current);
         } else if (!current.daybreak_dir) {
-          setModError("Selecciona la carpeta de DAYBREAK");
+          setModError("Seleccioná la carpeta de DAYBREAK");
         }
       } catch (err) {
         showError("Error al iniciar el launcher", err);
@@ -514,7 +736,16 @@ export default function App() {
         setBusy(null);
       }
     })();
-  }, [addLog, checkLauncherUpdate, checkModFor, checkWhatsNew, showError]);
+  }, [
+    addLog,
+    checkLauncherUpdate,
+    checkModFor,
+    checkWhatsNew,
+    refreshDiagnostics,
+    refreshProfileMods,
+    refreshRuntime,
+    showError,
+  ]);
 
   const handleToggleAutoUpdate = async (enabled: boolean) => {
     if (!config) return;
@@ -526,6 +757,19 @@ export default function App() {
       addLog("info", `Actualización automática del launcher ${enabled ? "activada" : "desactivada"}`);
     } catch (err) {
       showError("No se pudo guardar la preferencia de actualización", err);
+    }
+  };
+
+  const handleToggleMinimize = async (enabled: boolean) => {
+    if (!config) return;
+    try {
+      const saved = await invoke<Config>("save_config", {
+        config: { ...config, minimize_on_launch: enabled },
+      });
+      setConfig(saved);
+      addLog("info", `Minimizar el launcher al jugar: ${enabled ? "activado" : "desactivado"}`);
+    } catch (err) {
+      showError("No se pudo guardar la preferencia", err);
     }
   };
 
@@ -544,6 +788,7 @@ export default function App() {
       const saved = await invoke<Config>("save_config", { config: next });
       setConfig(saved);
       setReport(det.report);
+      await refreshProfileMods();
       addLog("ok", "Detección automática completada");
       setBusy(null);
       if (saved.daybreak_dir && saved.manifest_url) {
@@ -563,7 +808,7 @@ export default function App() {
       const selected = await open({
         directory: true,
         multiple: false,
-        title: field === "game_dir" ? "Selecciona ELDEN RING NIGHTREIGN" : "Selecciona la carpeta de DAYBREAK",
+        title: field === "game_dir" ? "Seleccioná ELDEN RING NIGHTREIGN" : "Seleccioná la carpeta de DAYBREAK",
         defaultPath: config[field] ?? undefined,
       });
       if (typeof selected === "string" && selected) {
@@ -580,7 +825,7 @@ export default function App() {
       const selected = await open({
         directory: false,
         multiple: false,
-        title: "Selecciona me3.exe",
+        title: "Seleccioná me3.exe",
         defaultPath: config.me3_path ?? undefined,
         filters: [{ name: "Mod Engine 3", extensions: ["exe"] }],
       });
@@ -606,8 +851,8 @@ export default function App() {
     await checkModFor(config, true);
   };
 
-  const handleUpdate = async () => {
-    if (!config) return;
+  const runApplyUpdate = async (): Promise<boolean> => {
+    if (!config) return false;
     setBanner(null);
     setBusy("update");
     setUpdateProgress({
@@ -621,24 +866,38 @@ export default function App() {
     addLog("info", "Iniciando actualización del mod...");
     try {
       const summary = await invoke<UpdateSummary>("apply_updates");
-      addLog("ok", `Actualización completada: ${summary.updated_files} archivos (${formatBytes(summary.downloaded_bytes)})`);
+      addLog(
+        "ok",
+        `Actualización completada: ${summary.updated_files} archivos (${formatBytes(summary.downloaded_bytes)})`
+      );
       setBanner({
         kind: "success",
         message: "Mod actualizado correctamente",
         detail: `Versión ${summary.version}: ${summary.updated_files} archivos actualizados (${formatBytes(summary.downloaded_bytes)}).`,
       });
-      setBusy(null);
       setUpdateProgress(null);
       await checkModFor(config);
+      return true;
     } catch (err) {
+      const parts = errorToParts(err);
       setUpdateProgress(null);
+      setBanner({
+        kind: "error",
+        message: "La actualización no se completó",
+        detail: parts.detail ?? parts.message,
+        code: parts.code,
+      });
+      addLog("error", `Actualización: ${parts.message}`);
       setBusy(null);
-      setBanner({ kind: "error", message: "La actualización no se completó", detail: errorToParts(err).detail ?? errorToParts(err).message });
-      addLog("error", `Actualización: ${errorToParts(err).message}`);
+      return false;
     }
   };
 
-  const handleLaunch = async () => {
+  const handleUpdate = async () => {
+    await runApplyUpdate();
+  };
+
+  const launchGameNow = async () => {
     if (!config) return;
     setBanner(null);
     setBusy("launch");
@@ -646,13 +905,161 @@ export default function App() {
     try {
       const res = await invoke<LaunchResult>("launch_game");
       addLog("ok", res.message);
-      setBanner({ kind: "success", message: res.message, detail: res.warning ?? "Daybreak Launcher puede cerrarse o quedarse en segundo plano." });
+      await refreshRuntime();
+      setBanner({
+        kind: "success",
+        message: res.message,
+        detail:
+          res.warning ??
+          (config.minimize_on_launch
+            ? "El launcher se minimizó para que juegues tranquilo. Volvé desde la barra de tareas cuando quieras."
+            : "Daybreak Launcher puede quedarse en segundo plano."),
+      });
+      void refreshDiagnostics();
+      if (config.minimize_on_launch) {
+        window.setTimeout(() => {
+          getCurrentWindow().minimize().catch(() => {});
+        }, 350);
+      }
     } catch (err) {
       const parts = errorToParts(err);
-      setBanner({ kind: "error", message: parts.message, detail: parts.detail });
-      addLog("error", `No se pudo iniciar el juego: ${parts.message}${parts.detail ? ` — ${parts.detail}` : ""}`);
+      await refreshDiagnostics();
+      await refreshRuntime();
+      setBanner({
+        kind: "error",
+        message: parts.message,
+        detail: parts.detail,
+        code: parts.code,
+      });
+      addLog(
+        "error",
+        `No se pudo iniciar el juego: ${parts.message}${parts.detail ? ` — ${parts.detail}` : ""}`
+      );
     } finally {
       setBusy(null);
+    }
+  };
+
+  const handleLaunch = async () => {
+    if (!config || busy !== null || runtime.game_running) return;
+    if (modPending) {
+      const ok = await runApplyUpdate();
+      if (!ok) return;
+    }
+    await launchGameNow();
+  };
+
+  const handleCloseGame = async () => {
+    if (closingGame) return;
+    if (!confirmClose) {
+      setConfirmClose(true);
+      if (confirmTimer.current) window.clearTimeout(confirmTimer.current);
+      confirmTimer.current = window.setTimeout(() => setConfirmClose(false), 4000);
+      return;
+    }
+    if (confirmTimer.current) window.clearTimeout(confirmTimer.current);
+    setConfirmClose(false);
+    setClosingGame(true);
+    try {
+      await invoke("close_game");
+      addLog("info", "Juego cerrado.");
+      window.setTimeout(() => {
+        void refreshRuntime();
+        void refreshDiagnostics();
+      }, 700);
+    } catch (err) {
+      showError("No se pudo cerrar el juego", err);
+    } finally {
+      setClosingGame(false);
+    }
+  };
+
+  const handleStartSteam = async () => {
+    if (steamBusy) return;
+    setSteamBusy(true);
+    try {
+      await invoke("start_steam");
+      addLog("info", "Iniciando Steam…");
+      for (let i = 0; i < 25; i++) {
+        await new Promise((resolve) => window.setTimeout(resolve, 1000));
+        const st = await refreshRuntime();
+        if (st?.steam_running) {
+          addLog("ok", "Steam está abierto.");
+          break;
+        }
+      }
+    } catch (err) {
+      showError("No se pudo iniciar Steam", err);
+    } finally {
+      setSteamBusy(false);
+    }
+  };
+
+  const handleToggleMod = async (mod: ProfileMod, enabled: boolean) => {
+    if (!config || modsBusy) return;
+    setModsBusy(mod.path);
+    try {
+      const saved = await invoke<Config>("set_mod_enabled", { path: mod.path, enabled });
+      setConfig(saved);
+      addLog("info", `${mod.name}: ${enabled ? "activado" : "desactivado"}`);
+      await refreshProfileMods();
+      void refreshDiagnostics();
+    } catch (err) {
+      showError(`No se pudo ${enabled ? "activar" : "desactivar"} ${mod.name}`, err);
+    } finally {
+      setModsBusy(null);
+    }
+  };
+
+  const handleSafeMode = async (enabled: boolean) => {
+    if (!config || modsBusy) return;
+    setModsBusy("safe");
+    try {
+      const saved = await invoke<Config>("set_safe_mode", { enabled });
+      setConfig(saved);
+      addLog(
+        enabled ? "warn" : "info",
+        enabled
+          ? "Modo seguro activado: Seamless Coop y mods opcionales desactivados."
+          : "Modo seguro desactivado: mods opcionales restaurados."
+      );
+      await refreshProfileMods();
+      void refreshDiagnostics();
+    } catch (err) {
+      showError("No se pudo cambiar el modo seguro", err);
+    } finally {
+      setModsBusy(null);
+    }
+  };
+
+  const handleOpenDiagnostics = async () => {
+    await refreshDiagnostics();
+    await refreshRuntime();
+    setDiagnosticsOpen(true);
+  };
+
+  const handleCopyText = async (text: string, key: string) => {
+    const ok = await copyToClipboard(text);
+    if (ok) flashCopied(key);
+    else addLog("warn", "No se pudo copiar al portapapeles.");
+  };
+
+  const handleCopyDiagnostics = async () => {
+    const diag = await refreshDiagnostics();
+    const ok = await copyToClipboard(diagnosticsToText(diag));
+    if (ok) {
+      flashCopied("diag");
+      addLog("ok", "Diagnóstico copiado al portapapeles.");
+    } else {
+      addLog("warn", "No se pudo copiar el diagnóstico.");
+    }
+  };
+
+  const handleOpenFile = async (path: string) => {
+    try {
+      await invoke("open_file", { path });
+    } catch (err) {
+      showError("No se pudo abrir el archivo", err);
     }
   };
 
@@ -676,20 +1083,26 @@ export default function App() {
   const modPending = !!modReport && (!modReport.up_to_date || !modReport.base_ok);
   const modVerified = !!modReport && modReport.up_to_date && modReport.base_ok;
   const isBusy = busy !== null;
-  const canLaunch = !!config && installOk && !isBusy && !modPending;
+  const gameRunning = runtime.game_running;
+  const safeMode = !!profileMods?.safe_mode;
+  const toggleableMods = useMemo(
+    () => (profileMods ? profileMods.mods.filter((m) => m.toggleable) : []),
+    [profileMods]
+  );
 
   const hero = useMemo(() => {
-    if (busy === "init") return { tone: "neutral", title: "Iniciando launcher…", subtitle: "Cargando configuración y detectando instalación." };
-    if (busy === "detect") return { tone: "neutral", title: "Buscando instalación…", subtitle: "Localizando el juego, DAYBREAK y me3." };
-    if (busy === "verify") return { tone: "neutral", title: "Verificando archivos…", subtitle: verifyProgress?.current ? `Comprobando ${baseName(verifyProgress.current)}` : "Calculando SHA-256 de los archivos del mod." };
-    if (busy === "update") return { tone: "info", title: "Actualizando mod…", subtitle: updateProgress?.current_file ? `Descargando ${baseName(updateProgress.current_file)}` : "Descargando archivos nuevos." };
-    if (busy === "launch") return { tone: "info", title: "Lanzando el juego…", subtitle: "Esperando a que aparezca nightreign.exe." };
-    if (!report) return { tone: "neutral", title: "Comprobando instalación…", subtitle: "Un momento." };
-    if (!installOk) return { tone: "bad", title: "Faltan requisitos para jugar", subtitle: "Revisa las rutas del juego, DAYBREAK y me3 más abajo." };
-    if (modPending) return { tone: "warn", title: "Hay una actualización del mod disponible", subtitle: "Pulsa «Actualizar mod» para descargar solo lo necesario." };
+    if (busy === "init") return { tone: "neutral", title: "Iniciando launcher…", subtitle: "Cargando configuración y detectando la instalación." };
+    if (busy === "detect") return { tone: "neutral", title: "Buscando la instalación…", subtitle: "Localizando el juego, DAYBREAK y me3." };
+    if (busy === "verify") return { tone: "info", title: "Verificando archivos…", subtitle: verifyProgress?.current ? `Comprobando ${baseName(verifyProgress.current)}` : "Calculando SHA-256 de los archivos del mod." };
+    if (busy === "update") return { tone: "info", title: "Actualizando el mod…", subtitle: updateProgress?.current_file ? `Descargando ${baseName(updateProgress.current_file)}` : "Descargando solo lo que cambió." };
+    if (busy === "launch") return { tone: "info", title: "Lanzando el juego…", subtitle: "Esperando a que nightreign.exe aparezca y se mantenga abierto." };
+    if (!report) return { tone: "neutral", title: "Comprobando la instalación…", subtitle: "Un momento." };
+    if (!installOk) return { tone: "bad", title: "Falta completar la instalación", subtitle: "Revisá las rutas del juego, DAYBREAK y me3 más abajo." };
+    if (gameRunning) return { tone: "ok", title: "Juego en ejecución", subtitle: "Que la noche sea larga, Nocturno." };
+    if (modPending) return { tone: "warn", title: "Hay una actualización del mod", subtitle: "Usá «Actualizar y jugar» y el launcher descarga solo lo necesario." };
     if (modVerified) return { tone: "ok", title: "Todo listo para jugar", subtitle: `Juego, DAYBREAK y mod ${modReport?.version} verificados correctamente.` };
-    return { tone: "ok", title: "Instalación lista", subtitle: modError ? "No se pudo verificar el mod contra el servidor; puedes reintentar." : "Puedes iniciar el juego." };
-  }, [busy, installOk, modError, modPending, modReport?.version, modVerified, report, updateProgress, verifyProgress]);
+    return { tone: "ok", title: "Instalación lista", subtitle: modError ? "No se pudo verificar el mod contra el servidor; podés reintentar." : "Podés iniciar el juego." };
+  }, [busy, gameRunning, installOk, modError, modPending, modReport?.version, modVerified, report, updateProgress, verifyProgress]);
 
   const updatePercent = updateProgress && updateProgress.bytes_total > 0 ? Math.min(100, (updateProgress.bytes_done / updateProgress.bytes_total) * 100) : 0;
   const verifyPercent = verifyProgress && verifyProgress.total > 0 ? Math.min(100, (verifyProgress.done / verifyProgress.total) * 100) : 0;
@@ -703,11 +1116,25 @@ export default function App() {
     launcherUpdateStatus !== "up-to-date" &&
     launcherUpdateStatus !== "checking" &&
     !(launcherUpdateDismissed && launcherUpdateStatus === "available");
+  const showDiagActions = banner?.kind === "error" && !!banner.code && LAUNCH_ERROR_CODES.has(banner.code);
+  const playBusy = busy === "launch" || busy === "update";
+  const playLabel =
+    busy === "launch"
+      ? "Iniciando…"
+      : busy === "update"
+        ? "Actualizando…"
+        : modPending
+          ? `Actualizar y jugar${modReport ? ` · ${formatBytes(modReport.bytes_to_update)}` : ""}`
+          : "Jugar";
+  const launchBlocked = !installOk;
+  const modNotes = modReport?.notes?.trim() ?? "";
+  const modDate = formatPublishedDate(modReport?.published_at);
+  const whatsNewForSettings = launcherVersion ? whatsNewFor(launcherVersion) : null;
 
   return (
     <div className="app-shell">
-      <div className="bg-glow bg-glow-a" />
-      <div className="bg-glow bg-glow-b" />
+      <div className="ambient ambient-a" aria-hidden="true" />
+      <div className="ambient ambient-b" aria-hidden="true" />
 
       <header className="topbar">
         <div className="brand">
@@ -715,8 +1142,8 @@ export default function App() {
             <svg viewBox="0 0 48 48" fill="none">
               <defs>
                 <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0" stopColor="#ffd58a" />
-                  <stop offset="0.55" stopColor="#f59e2f" />
+                  <stop offset="0" stopColor="#ffe2a8" />
+                  <stop offset="0.55" stopColor="#f6a23f" />
                   <stop offset="1" stopColor="#b64a16" />
                 </linearGradient>
               </defs>
@@ -731,9 +1158,27 @@ export default function App() {
           </div>
         </div>
         <div className="topbar-right">
-          <span className={`version-pill ${modReport ? "has" : ""}`}>
-            {modReport ? `Mod ${modReport.version}` : "Mod sin verificar"}
+          <button
+            className={`status-chip ${runtime.steam_running ? "is-ok" : "is-warn"} ${!runtime.steam_running && !steamBusy ? "is-clickable" : ""}`}
+            onClick={runtime.steam_running ? undefined : handleStartSteam}
+            disabled={runtime.steam_running || steamBusy}
+            title={runtime.steam_running ? "Steam está abierto" : "Steam está cerrado. Hacé clic para abrirlo."}
+            type="button"
+          >
+            <span className="status-dot" />
+            <Icon.Steam />
+            {runtime.steam_running ? "Steam abierto" : steamBusy ? "Abriendo Steam…" : "Steam cerrado"}
+          </button>
+          <span className={`status-chip ${gameRunning ? "is-live" : "is-idle"}`} title={runtime.game_pid ? `PID ${runtime.game_pid}` : "El juego no está corriendo"}>
+            <span className="status-dot" />
+            {gameRunning ? "Juego en ejecución" : "Juego cerrado"}
           </span>
+          {modReport && (
+            <span className={`version-pill ${modVerified ? "has" : ""}`}>Mod {modReport.version}</span>
+          )}
+          <button className="icon-btn" title="Diagnóstico" type="button" onClick={handleOpenDiagnostics}>
+            <Icon.Activity />
+          </button>
           <button
             className="icon-btn"
             title="Configuración"
@@ -750,8 +1195,10 @@ export default function App() {
 
       <main className="content">
         <section className={`hero tone-${hero.tone}`}>
+          <div className="hero-badge" aria-hidden="true">
+            {hero.tone === "ok" ? <Icon.Check /> : hero.tone === "bad" || hero.tone === "warn" ? <Icon.Alert /> : hero.tone === "info" ? <Icon.Download /> : <Icon.Refresh />}
+          </div>
           <div className="hero-copy">
-            <span className="eyebrow">ESTADO GENERAL</span>
             <h1>{hero.title}</h1>
             <p>{hero.subtitle}</p>
           </div>
@@ -773,10 +1220,7 @@ export default function App() {
                 <>
                   <strong>Descargando launcher v{launcherUpdate.version}…</strong>
                   <div className="progress-track update-progress-track">
-                    <div
-                      className="progress-fill progress-fill-info"
-                      style={{ width: `${launcherUpdatePercent}%` }}
-                    />
+                    <div className="progress-fill progress-fill-info" style={{ width: `${launcherUpdatePercent}%` }} />
                   </div>
                   <span className="update-sub">
                     {launcherUpdateProgress.total > 0
@@ -806,32 +1250,18 @@ export default function App() {
             </div>
             {launcherUpdateStatus === "available" && (
               <div className="update-actions">
-                <button
-                  className="btn btn-primary"
-                  onClick={() => installLauncherUpdate(launcherUpdate)}
-                  disabled={isBusy}
-                  type="button"
-                >
+                <button className="btn btn-primary" onClick={() => installLauncherUpdate(launcherUpdate)} disabled={isBusy} type="button">
                   <Icon.Download />
                   Actualizar y reiniciar
                 </button>
-                <button
-                  className="btn btn-ghost"
-                  onClick={() => setLauncherUpdateDismissed(true)}
-                  type="button"
-                >
+                <button className="btn btn-ghost" onClick={() => setLauncherUpdateDismissed(true)} type="button">
                   Más tarde
                 </button>
               </div>
             )}
             {launcherUpdateStatus === "error" && (
               <div className="update-actions">
-                <button
-                  className="btn btn-primary"
-                  onClick={() => installLauncherUpdate(launcherUpdate)}
-                  disabled={launcherUpdating}
-                  type="button"
-                >
+                <button className="btn btn-primary" onClick={() => installLauncherUpdate(launcherUpdate)} disabled={launcherUpdating} type="button">
                   Reintentar actualización
                 </button>
               </div>
@@ -841,10 +1271,36 @@ export default function App() {
 
         {banner && (
           <div className={`banner banner-${banner.kind}`}>
-            <div className="banner-icon">{banner.kind === "error" ? <Icon.Alert /> : banner.kind === "success" ? <Icon.Check /> : <Icon.Alert />}</div>
+            <div className="banner-icon">
+              {banner.kind === "error" ? <Icon.Alert /> : banner.kind === "success" ? <Icon.Check /> : <Icon.Alert />}
+            </div>
             <div className="banner-copy">
               <strong>{banner.message}</strong>
               {banner.detail && <span>{banner.detail}</span>}
+              {showDiagActions && (
+                <div className="banner-actions">
+                  <button className="btn btn-ghost btn-sm" onClick={handleOpenDiagnostics} type="button">
+                    <Icon.Activity />
+                    Abrir diagnóstico
+                  </button>
+                  {diagnostics?.latest_me3_log && (
+                    <button className="btn btn-ghost btn-sm" onClick={() => handleOpenFile(diagnostics.latest_me3_log!)} type="button">
+                      <Icon.Copy />
+                      Abrir log de me3
+                    </button>
+                  )}
+                  {!safeMode && toggleableMods.length > 0 && (
+                    <button className="btn btn-ghost btn-sm" onClick={() => handleSafeMode(true)} disabled={modsBusy !== null} type="button">
+                      <Icon.Shield />
+                      Probar modo seguro
+                    </button>
+                  )}
+                  <button className="btn btn-ghost btn-sm" onClick={handleCopyDiagnostics} type="button">
+                    <Icon.Copy />
+                    {copiedKey === "diag" ? "¡Copiado!" : "Copiar diagnóstico"}
+                  </button>
+                </div>
+              )}
             </div>
             <button className="banner-close" onClick={() => setBanner(null)} type="button" aria-label="Cerrar">
               <Icon.X />
@@ -855,229 +1311,388 @@ export default function App() {
         <div className="layout">
           <div className="main-col" ref={mainColRef}>
             {/* Juego */}
-            <section className="card step-card">
-              <div className="step-number">01</div>
-              <div className="step-body">
-                <div className="step-head">
-                  <div className="step-title">
-                    <span className="step-icon"><Icon.Game /></span>
-                    <div>
-                      <h2>ELDEN RING NIGHTREIGN</h2>
-                      <small>Juego base de Steam</small>
-                    </div>
+            <section className="card section-card">
+              <div className="section-head">
+                <div className="section-title">
+                  <span className="section-icon"><Icon.Game /></span>
+                  <div className="section-title-text">
+                    <h2>ELDEN RING NIGHTREIGN</h2>
+                    <p>Juego base de Steam</p>
                   </div>
-                  <StatusBadge ok={!!report?.game.valid} label={report?.game.valid ? "Instalado" : report ? "Revisar" : "…"} />
                 </div>
-                <PathRow
-                  value={report?.game.path || config?.game_dir}
-                  placeholder="No se encontró la carpeta del juego"
-                  onBrowse={() => handleBrowseDir("game_dir")}
-                  onOpen={() => report?.game.path && handleOpenPath(report.game.path)}
-                  disabled={isBusy}
-                />
-                {report?.game.issues.map((issue, i) => (
-                  <div className="issue" key={i}><span className="issue-dot" />{issue}</div>
-                ))}
+                <StatusBadge ok={!!report?.game.valid} label={report?.game.valid ? "Instalado" : report ? "Revisar" : "…"} warn={!report} />
               </div>
+              <PathRow
+                value={report?.game.path || config?.game_dir}
+                placeholder="No se encontró la carpeta del juego"
+                onBrowse={() => handleBrowseDir("game_dir")}
+                onOpen={() => report?.game.path && handleOpenPath(report.game.path)}
+                disabled={isBusy}
+                copyKey="game-path"
+                onCopy={handleCopyText}
+                copiedKey={copiedKey}
+              />
+              {report?.game.issues.map((issue, i) => (
+                <div className="issue" key={i}><span className="issue-dot" />{issue}</div>
+              ))}
             </section>
 
             {/* Daybreak + me3 */}
-            <section className="card step-card">
-              <div className="step-number">02</div>
-              <div className="step-body">
-                <div className="step-head">
-                  <div className="step-title">
-                    <span className="step-icon"><Icon.Package /></span>
-                    <div>
-                      <h2>DAYBREAK + Mod Engine 3</h2>
-                      <small>{report?.daybreak.profile_name ? `Perfil: ${report.daybreak.profile_name}` : "Instalación del mod loader"}</small>
-                    </div>
+            <section className="card section-card">
+              <div className="section-head">
+                <div className="section-title">
+                  <span className="section-icon"><Icon.Package /></span>
+                  <div className="section-title-text">
+                    <h2>DAYBREAK + Mod Engine 3</h2>
+                    <p>{report?.daybreak.profile_name ? `Perfil: ${report.daybreak.profile_name}` : "Instalación del mod loader"}</p>
                   </div>
-                  <StatusBadge
-                    ok={!!report?.daybreak.valid && !!report?.me3.valid}
-                    label={report ? (report.daybreak.valid && report.me3.valid ? "OK" : "Revisar") : "…"}
-                  />
                 </div>
-                <div className="path-block">
-                  <span className="path-label">Carpeta DAYBREAK</span>
-                  <PathRow
-                    value={report?.daybreak.path || config?.daybreak_dir}
-                    placeholder="No se encontró la carpeta de DAYBREAK"
-                    onBrowse={() => handleBrowseDir("daybreak_dir")}
-                    onOpen={() => report?.daybreak.path && handleOpenPath(report.daybreak.path)}
-                    disabled={isBusy}
-                  />
-                </div>
-                <div className="path-block">
-                  <span className="path-label">me3.exe</span>
-                  <PathRow
-                    value={report?.me3.path || config?.me3_path}
-                    placeholder="No se encontró me3.exe"
-                    onBrowse={handleBrowseMe3}
-                    onOpen={() => report?.me3.path && handleOpenPath(report.me3.path)}
-                    disabled={isBusy}
-                  />
-                </div>
-                {report?.daybreak.issues.map((issue, i) => (
-                  <div className="issue" key={`d-${i}`}><span className="issue-dot" />{issue}</div>
-                ))}
-                {report?.me3.issues.map((issue, i) => (
-                  <div className="issue" key={`m-${i}`}><span className="issue-dot" />{issue}</div>
-                ))}
-                {config?.manifest_url && (
-                  <div className="base-note">
-                    <span className="dot-sep" />
-                    <span>Requiere DAYBREAK 2.1.9 Hotfix-1 instalado. El launcher solo gestiona el parche del mod.</span>
-                  </div>
-                )}
+                <StatusBadge
+                  ok={!!report?.daybreak.valid && !!report?.me3.valid}
+                  label={report ? (report.daybreak.valid && report.me3.valid ? "OK" : "Revisar") : "…"}
+                  warn={!report}
+                />
               </div>
+              <div className="path-block">
+                <span className="path-label">Carpeta DAYBREAK</span>
+                <PathRow
+                  value={report?.daybreak.path || config?.daybreak_dir}
+                  placeholder="No se encontró la carpeta de DAYBREAK"
+                  onBrowse={() => handleBrowseDir("daybreak_dir")}
+                  onOpen={() => report?.daybreak.path && handleOpenPath(report.daybreak.path)}
+                  disabled={isBusy}
+                  copyKey="daybreak-path"
+                  onCopy={handleCopyText}
+                  copiedKey={copiedKey}
+                />
+              </div>
+              <div className="path-block">
+                <span className="path-label">me3.exe</span>
+                <PathRow
+                  value={report?.me3.path || config?.me3_path}
+                  placeholder="No se encontró me3.exe"
+                  onBrowse={handleBrowseMe3}
+                  onOpen={() => report?.me3.path && handleOpenPath(report.me3.path)}
+                  disabled={isBusy}
+                  copyKey="me3-path"
+                  onCopy={handleCopyText}
+                  copiedKey={copiedKey}
+                />
+              </div>
+              {report?.daybreak.issues.map((issue, i) => (
+                <div className="issue" key={`d-${i}`}><span className="issue-dot" />{issue}</div>
+              ))}
+              {report?.me3.issues.map((issue, i) => (
+                <div className="issue" key={`m-${i}`}><span className="issue-dot" />{issue}</div>
+              ))}
+              {config?.manifest_url && (
+                <div className="base-note">
+                  <span className="dot-sep" />
+                  <span>Requiere DAYBREAK 2.1.9 Hotfix-1 instalado. El launcher solo gestiona el parche del mod.</span>
+                </div>
+              )}
             </section>
 
             {/* Mod */}
-            <section className="card step-card mod-card">
-              <div className="step-number">03</div>
-              <div className="step-body">
-                <div className="step-head">
-                  <div className="step-title">
-                    <span className="step-icon"><Icon.Shield /></span>
-                    <div>
-                      <h2>Mod · Skin Overhaul</h2>
-                      <small>{modReport ? `${modReport.name} · versión ${modReport.version}` : "Parche de skins y textos"}</small>
-                    </div>
+            <section className="card section-card mod-card">
+              <div className="section-head">
+                <div className="section-title">
+                  <span className="section-icon"><Icon.Shield /></span>
+                  <div className="section-title-text">
+                    <h2>Mod · Skin Overhaul</h2>
+                    <p>
+                      {modReport
+                        ? `${modReport.name} · versión ${modReport.version}${modDate ? ` · ${modDate}` : ""}`
+                        : "Parche de skins y textos"}
+                    </p>
                   </div>
-                  {modReport ? (
-                    <StatusBadge ok={modVerified} label={modVerified ? "Al día" : modPending ? "Actualización" : "Revisar"} />
-                  ) : (
-                    <span className="badge badge-neutral">{busy === "verify" ? "Verificando…" : "Sin verificar"}</span>
-                  )}
                 </div>
-
-                {modReport && (
-                  <>
-                    <div className="stats-grid">
-                      <div className="stat">
-                        <span className="stat-label">Archivos correctos</span>
-                        <strong>{modReport.files_ok}<em>/{modReport.files_total}</em></strong>
-                      </div>
-                      <div className="stat">
-                        <span className="stat-label">Faltantes</span>
-                        <strong className={modReport.missing_count > 0 ? "warn-text" : ""}>{modReport.missing_count}</strong>
-                      </div>
-                      <div className="stat">
-                        <span className="stat-label">Distintos / dañados</span>
-                        <strong className={modReport.mismatched_count > 0 ? "warn-text" : ""}>{modReport.mismatched_count}</strong>
-                      </div>
-                      <div className="stat">
-                        <span className="stat-label">Tamaño total</span>
-                        <strong>{formatBytes(modReport.bytes_total)}</strong>
-                      </div>
-                    </div>
-
-                    {!modReport.base_ok && (
-                      <div className="base-warning">
-                        <strong>Faltan archivos base de DAYBREAK ({modReport.base_missing.length}):</strong>
-                        <ul>
-                          {modReport.base_missing.slice(0, 5).map((m, i) => <li key={i}>{m}</li>)}
-                          {modReport.base_missing.length > 5 && <li>… y {modReport.base_missing.length - 5} más</li>}
-                        </ul>
-                        <span>Instala DAYBREAK 2.1.9 Hotfix-1 completo en esa carpeta y vuelve a verificar.</span>
-                      </div>
-                    )}
-
-                    {modPending && modReport.files_to_update.length > 0 && (
-                      <div className="pending-box">
-                        <div className="pending-head">
-                          <span>Se descargarán <strong>{formatBytes(modReport.bytes_to_update)}</strong> en {modReport.files_to_update.length} archivo{modReport.files_to_update.length === 1 ? "" : "s"}.</span>
-                        </div>
-                        <div className="pending-list">
-                          {modReport.files_to_update.slice(0, 4).map((f) => (
-                            <div className="pending-item" key={f.path}>
-                              <code>{f.path}</code>
-                              <span className="reason-tag">
-                                {f.reason === "missing" ? "Falta" : f.reason === "size" ? "Tamaño" : "SHA-256"}
-                              </span>
-                              <span className="pending-size">{formatBytes(f.size)}</span>
-                            </div>
-                          ))}
-                          {modReport.files_to_update.length > 4 && (
-                            <div className="pending-more">… y {modReport.files_to_update.length - 4} archivos más</div>
-                          )}
-                        </div>
-                      </div>
-                    )}
-
-                    {modVerified && (
-                      <div className="ok-note">
-                        <span className="ok-dot" /> Todos los archivos del mod coinciden con el manifiesto.
-                      </div>
-                    )}
-                  </>
+                {modReport ? (
+                  <StatusBadge ok={modVerified} label={modVerified ? "Al día" : modPending ? "Actualización" : "Revisar"} warn={modPending} />
+                ) : (
+                  <span className="badge badge-neutral">{busy === "verify" ? "Verificando…" : "Sin verificar"}</span>
                 )}
-
-                {modError && !modReport && (
-                  <div className="mod-error">
-                    <Icon.Alert />
-                    <span>{modError}</span>
-                  </div>
-                )}
-
-                {busy === "verify" && (
-                  <div className="progress-block">
-                    <div className="progress-head">
-                      <span>{verifyProgress?.current ? `Comprobando ${baseName(verifyProgress.current)}` : "Verificando archivos…"}</span>
-                      <span>{verifyProgress?.total ? `${verifyProgress.done}/${verifyProgress.total}` : "…"}</span>
-                    </div>
-                    <div className="progress-track">
-                      <div className="progress-fill" style={{ width: `${verifyPercent}%` }} />
-                    </div>
-                  </div>
-                )}
-
-                {busy === "update" && updateProgress && (
-                  <div className="progress-block">
-                    <div className="progress-head">
-                      <span>{updateProgress.current_file ? `Descargando ${baseName(updateProgress.current_file)}` : "Preparando descarga…"}</span>
-                      <span>{formatBytes(updateProgress.bytes_done)} / {formatBytes(updateProgress.bytes_total)}</span>
-                    </div>
-                    <div className="progress-track progress-track-lg">
-                      <div className="progress-fill progress-fill-info" style={{ width: `${updatePercent}%` }} />
-                    </div>
-                    <div className="progress-sub">
-                      {updateProgress.files_done}/{updateProgress.files_total} archivos · {updatePercent.toFixed(0)}%
-                    </div>
-                  </div>
-                )}
-
-                <div className="card-actions">
-                  <button
-                    className="btn btn-ghost"
-                    onClick={handleVerify}
-                    disabled={isBusy || !config?.daybreak_dir}
-                    type="button"
-                    title="Recalcula el SHA-256 de todos los archivos del mod (verificación completa)"
-                  >
-                    <Icon.Refresh />
-                    Verificar mod (completo)
-                  </button>
-                  {modPending && modReport.files_to_update.length > 0 && (
-                    <button className="btn btn-primary" onClick={handleUpdate} disabled={isBusy} type="button">
-                      <Icon.Download />
-                      Actualizar mod ({formatBytes(modReport.bytes_to_update)})
-                    </button>
-                  )}
-                </div>
               </div>
+
+              {modNotes && (
+                <p className="mod-notes"><strong>Novedades del mod:</strong> {modNotes}</p>
+              )}
+
+              {modReport && (
+                <>
+                  <div className="metrics-row">
+                    <div className="metric">
+                      <span className="metric-label">Archivos OK</span>
+                      <strong>{modReport.files_ok}<em>/{modReport.files_total}</em></strong>
+                    </div>
+                    <div className="metric">
+                      <span className="metric-label">Faltantes</span>
+                      <strong className={modReport.missing_count > 0 ? "warn-text" : ""}>{modReport.missing_count}</strong>
+                    </div>
+                    <div className="metric">
+                      <span className="metric-label">Distintos</span>
+                      <strong className={modReport.mismatched_count > 0 ? "warn-text" : ""}>{modReport.mismatched_count}</strong>
+                    </div>
+                    <div className="metric">
+                      <span className="metric-label">Tamaño total</span>
+                      <strong>{formatBytes(modReport.bytes_total)}</strong>
+                    </div>
+                  </div>
+
+                  {!modReport.base_ok && (
+                    <div className="base-warning">
+                      <strong>Faltan archivos base de DAYBREAK ({modReport.base_missing.length}):</strong>
+                      <ul>
+                        {modReport.base_missing.slice(0, 5).map((m, i) => <li key={i}>{m}</li>)}
+                        {modReport.base_missing.length > 5 && <li>… y {modReport.base_missing.length - 5} más</li>}
+                      </ul>
+                      <span>Instalá DAYBREAK 2.1.9 Hotfix-1 completo en esa carpeta y volvé a verificar.</span>
+                    </div>
+                  )}
+
+                  {modPending && modReport.files_to_update.length > 0 && (
+                    <div className="pending-box">
+                      <div className="pending-head">
+                        <span>Se descargarán <strong>{formatBytes(modReport.bytes_to_update)}</strong> en {modReport.files_to_update.length} archivo{modReport.files_to_update.length === 1 ? "" : "s"}.</span>
+                      </div>
+                      <div className="pending-list">
+                        {modReport.files_to_update.slice(0, 4).map((f) => (
+                          <div className="pending-item" key={f.path}>
+                            <code>{f.path}</code>
+                            <span className="reason-tag">
+                              {f.reason === "missing" ? "Falta" : f.reason === "size" ? "Tamaño" : "SHA-256"}
+                            </span>
+                            <span className="pending-size">{formatBytes(f.size)}</span>
+                          </div>
+                        ))}
+                        {modReport.files_to_update.length > 4 && (
+                          <div className="pending-more">… y {modReport.files_to_update.length - 4} archivos más</div>
+                        )}
+                      </div>
+                    </div>
+                  )}
+
+                  {modVerified && (
+                    <div className="ok-note">
+                      <span className="ok-dot" /> Todos los archivos del mod coinciden con el manifiesto.
+                    </div>
+                  )}
+                </>
+              )}
+
+              {modError && !modReport && (
+                <div className="mod-error">
+                  <Icon.Alert />
+                  <span>{modError}</span>
+                </div>
+              )}
+
+              {busy === "verify" && (
+                <div className="progress-block">
+                  <div className="progress-head">
+                    <span>{verifyProgress?.current ? `Comprobando ${baseName(verifyProgress.current)}` : "Verificando archivos…"}</span>
+                    <span>{verifyProgress?.total ? `${verifyProgress.done}/${verifyProgress.total}` : "…"}</span>
+                  </div>
+                  <div className="progress-track">
+                    <div className="progress-fill" style={{ width: `${verifyPercent}%` }} />
+                  </div>
+                </div>
+              )}
+
+              {busy === "update" && updateProgress && (
+                <div className="progress-block">
+                  <div className="progress-head">
+                    <span>{updateProgress.current_file ? `Descargando ${baseName(updateProgress.current_file)}` : "Preparando descarga…"}</span>
+                    <span>{formatBytes(updateProgress.bytes_done)} / {formatBytes(updateProgress.bytes_total)}</span>
+                  </div>
+                  <div className="progress-track progress-track-lg">
+                    <div className="progress-fill progress-fill-info" style={{ width: `${updatePercent}%` }} />
+                  </div>
+                  <div className="progress-sub">
+                    {updateProgress.files_done}/{updateProgress.files_total} archivos · {updatePercent.toFixed(0)}%
+                  </div>
+                </div>
+              )}
+
+              <div className="card-actions">
+                <button
+                  className="btn btn-ghost"
+                  onClick={handleVerify}
+                  disabled={isBusy || !config?.daybreak_dir}
+                  type="button"
+                  title="Recalcula el SHA-256 de todos los archivos del mod (verificación completa)"
+                >
+                  <Icon.Refresh />
+                  Verificar mod (completo)
+                </button>
+                {modPending && modReport.files_to_update.length > 0 && (
+                  <button className="btn btn-primary" onClick={handleUpdate} disabled={isBusy} type="button">
+                    <Icon.Download />
+                    Actualizar mod ({formatBytes(modReport.bytes_to_update)})
+                  </button>
+                )}
+              </div>
+            </section>
+
+            {/* Mods opcionales del perfil .me3 */}
+            <section className="card section-card mods-card">
+              <div className="section-head">
+                <div className="section-title">
+                  <span className="section-icon"><Icon.Sliders /></span>
+                  <div className="section-title-text">
+                    <h2>Mods opcionales</h2>
+                    <p>Prendé o apagá complementos del perfil .me3 sin tocar archivos.</p>
+                  </div>
+                </div>
+                {profileMods && profileMods.toggleable_count > 0 && (
+                  <span className={`badge ${safeMode ? "badge-warn" : "badge-neutral"}`}>
+                    {safeMode ? "Modo seguro" : `${profileMods.enabled_count}/${profileMods.toggleable_count} activos`}
+                  </span>
+                )}
+              </div>
+
+              {modsError && !profileMods && (
+                <div className="inline-note">{modsError}</div>
+              )}
+              {!profileMods && !modsError && (
+                <div className="inline-note">Cargando mods del perfil…</div>
+              )}
+
+              {profileMods && (
+                <>
+                  {profileMods.toggleable_count > 0 && (
+                    <div className={`safe-mode-box ${safeMode ? "is-active" : ""}`}>
+                      <div className="safe-mode-copy">
+                        <strong>Modo seguro</strong>
+                        <span>Desactiva Seamless Coop y los demás mods opcionales para probar si el juego inicia. El núcleo de DAYBREAK sigue activo.</span>
+                      </div>
+                      <button
+                        className={`btn btn-sm ${safeMode ? "btn-primary" : "btn-ghost"}`}
+                        onClick={() => handleSafeMode(!safeMode)}
+                        disabled={modsBusy !== null}
+                        type="button"
+                      >
+                        <Icon.Shield />
+                        {modsBusy === "safe" ? "Aplicando…" : safeMode ? "Desactivar" : "Activar"}
+                      </button>
+                    </div>
+                  )}
+
+                  {toggleableMods.length > 0 ? (
+                    <div className="mod-toggle-list">
+                      {toggleableMods.map((m) => (
+                        <div className={`mod-toggle-row ${m.category === "seamless" ? "is-seamless" : ""} ${!m.available ? "is-missing" : ""}`} key={m.path}>
+                          <ToggleSwitch
+                            checked={m.enabled}
+                            onChange={(next) => handleToggleMod(m, next)}
+                            disabled={!m.available || modsBusy !== null}
+                            label={`${m.name}: ${m.enabled ? "activado" : "desactivado"}`}
+                          />
+                          <div className="mod-toggle-info">
+                            <div className="mod-toggle-name">
+                              <span>{m.name}</span>
+                              {m.category === "seamless" && <span className="tag tag-gold">Importante</span>}
+                              {!m.available && <span className="tag tag-muted">No encontrado</span>}
+                            </div>
+                            <p>{m.description}</p>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="inline-note">Este perfil no tiene mods opcionales para activar o desactivar.</div>
+                  )}
+
+                  <div className="base-note">
+                    <span className="dot-sep" />
+                    <span>Los componentes base de DAYBREAK siempre quedan activos.</span>
+                  </div>
+                </>
+              )}
             </section>
           </div>
 
-          {/* Columna derecha: consola */}
+          {/* Columna derecha: lanzar + consola */}
           <aside className="side-col">
+            <section className={`launch-card ${gameRunning ? "is-running" : launchBlocked ? "is-blocked" : modPending ? "is-update" : "is-ready"}`}>
+              <div className="launch-top">
+                <div className={`launch-orb ${gameRunning ? "is-running" : launchBlocked ? "is-blocked" : modPending ? "is-update" : "is-ready"}`}>
+                  {gameRunning ? <Icon.Game /> : launchBlocked ? <Icon.Alert /> : modPending ? <Icon.Download /> : <Icon.Play />}
+                </div>
+                <div className="launch-copy">
+                  <h2>
+                    {gameRunning
+                      ? "Juego abierto"
+                      : launchBlocked
+                        ? "Completá la instalación"
+                        : modPending
+                          ? "Actualización del mod"
+                          : "Todo listo, Nocturno"}
+                  </h2>
+                  <p>
+                    {gameRunning
+                      ? "ELDEN RING NIGHTREIGN está corriendo."
+                      : launchBlocked
+                        ? "Revisá las rutas de juego, DAYBREAK y me3."
+                        : modPending
+                          ? `Se descargarán ${formatBytes(modReport?.bytes_to_update ?? 0)} antes de jugar.`
+                          : modVerified
+                            ? `Mod ${modReport?.version} verificado.`
+                            : "Instalación verificada."}
+                  </p>
+                </div>
+              </div>
+
+              {gameRunning ? (
+                <button
+                  className={`btn btn-play btn-stop ${confirmClose ? "is-confirming" : ""}`}
+                  onClick={handleCloseGame}
+                  disabled={closingGame}
+                  type="button"
+                >
+                  {closingGame ? <span className="spinner" /> : <Icon.Stop />}
+                  {closingGame ? "Cerrando…" : confirmClose ? "¿Seguro? Clic para cerrar" : "Cerrar juego"}
+                </button>
+              ) : (
+                <button
+                  className="btn btn-play"
+                  onClick={handleLaunch}
+                  disabled={playBusy || launchBlocked || gameRunning}
+                  type="button"
+                >
+                  {playBusy ? <span className="spinner" /> : modPending ? <Icon.Download /> : <Icon.Play />}
+                  {playLabel}
+                </button>
+              )}
+
+              <div className="launch-meta">
+                <div className="launch-meta-row">
+                  <span className="launch-meta-label">Steam</span>
+                  {runtime.steam_running ? (
+                    <span className="launch-meta-value is-ok">Abierto</span>
+                  ) : (
+                    <span className="launch-meta-value is-warn">
+                      Cerrado
+                      <button className="link-btn" onClick={handleStartSteam} disabled={steamBusy} type="button">
+                        {steamBusy ? "Abriendo…" : "Abrir Steam"}
+                      </button>
+                    </span>
+                  )}
+                </div>
+                <div className="launch-meta-row">
+                  <span className="launch-meta-label">Al jugar</span>
+                  <span className="launch-meta-value">{config?.minimize_on_launch ? "El launcher se minimiza" : "El launcher queda abierto"}</span>
+                </div>
+                <div className="launch-meta-row">
+                  <span className="launch-meta-label">Mods</span>
+                  <span className="launch-meta-value">{safeMode ? "Modo seguro activado" : "Perfil normal"}</span>
+                </div>
+              </div>
+            </section>
+
             <section className="console-card">
               <div className="console-head">
-                <div>
-                  <span className="eyebrow">ACTIVIDAD</span>
-                  <h3>Registro</h3>
-                </div>
+                <h3>Actividad</h3>
                 {logPath && (
                   <button className="link-btn" onClick={handleOpenLogs} type="button" title={logPath}>
                     Abrir logs
@@ -1094,36 +1709,18 @@ export default function App() {
                 ))}
               </div>
             </section>
-
-            <section className="launch-card">
-              <div className="launch-info">
-                <span className="eyebrow">LISTO PARA JUGAR</span>
-                <p>
-                  {!installOk
-                    ? "Completa los pasos 01 y 02."
-                    : modPending
-                      ? "Actualiza el mod antes de iniciar."
-                      : modVerified
-                        ? "Todo verificado. Buen viaje, Nocturno."
-                        : "Instalación verificada. Puedes iniciar."}
-                </p>
-              </div>
-              <button className="btn btn-play" onClick={handleLaunch} disabled={!canLaunch} type="button">
-                {busy === "launch" ? <span className="spinner" /> : <Icon.Play />}
-                {busy === "launch" ? "Iniciando…" : "Jugar"}
-              </button>
-            </section>
           </aside>
         </div>
       </main>
 
+      {/* Modal de novedades */}
       {whatsNewOpen && whatsNewEntry && (
         <div className="modal-backdrop" onClick={() => setWhatsNewOpen(false)}>
           <div className="modal whats-new-modal" onClick={(e) => e.stopPropagation()}>
             <div className="modal-head">
               <div>
-                <span className="eyebrow">NOVEDADES · v{whatsNewEntry.version}</span>
                 <h2>{whatsNewEntry.title}</h2>
+                <p className="modal-sub">Daybreak Launcher v{whatsNewEntry.version}</p>
               </div>
               <button className="icon-btn" onClick={() => setWhatsNewOpen(false)} type="button" aria-label="Cerrar">
                 <Icon.X />
@@ -1150,13 +1747,121 @@ export default function App() {
         </div>
       )}
 
-      {settingsOpen && config && (
-        <div className="modal-backdrop" onClick={() => setSettingsOpen(false)}>
-          <div className="modal" onClick={(e) => e.stopPropagation()}>
+      {/* Modal de diagnóstico */}
+      {diagnosticsOpen && (
+        <div className="modal-backdrop" onClick={() => setDiagnosticsOpen(false)}>
+          <div className="modal modal-wide" onClick={(e) => e.stopPropagation()}>
             <div className="modal-head">
               <div>
-                <span className="eyebrow">CONFIGURACIÓN</span>
+                <h2>Diagnóstico</h2>
+                <p className="modal-sub">Estado actual y archivos útiles para resolver problemas.</p>
+              </div>
+              <button className="icon-btn" onClick={() => setDiagnosticsOpen(false)} type="button" aria-label="Cerrar">
+                <Icon.X />
+              </button>
+            </div>
+
+            <div className="diag-grid">
+              <div className="diag-card">
+                <span className="diag-label">Launcher</span>
+                <strong>v{launcherVersion || diagnostics?.launcher_version || "?"}</strong>
+                <small>{diagnostics?.safe_mode ? "Modo seguro activado" : "Modo normal"}</small>
+              </div>
+              <div className={`diag-card ${runtime.game_running ? "is-live" : ""}`}>
+                <span className="diag-label">Juego</span>
+                <strong>{runtime.game_running ? "En ejecución" : "Cerrado"}</strong>
+                <small>{runtime.game_pid ? `PID ${runtime.game_pid}` : "nightreign.exe"}</small>
+              </div>
+              <div className={`diag-card ${runtime.steam_running ? "is-ok" : "is-warn"}`}>
+                <span className="diag-label">Steam</span>
+                <strong>{runtime.steam_running ? "Abierto" : "Cerrado"}</strong>
+                <small>{runtime.steam_running ? "Listo para online" : "El launcher lo abre al jugar"}</small>
+              </div>
+            </div>
+
+            <div className="diag-section">
+              <h3>Archivos útiles</h3>
+              {!diagnostics && <div className="inline-note">Cargando diagnóstico…</div>}
+              {diagnostics && (
+                <div className="diag-files">
+                  {[
+                    { label: "Log del launcher", path: diagnostics.launcher_log, kind: "file" as const, key: "launcher-log" },
+                    { label: "Salida de me3", path: diagnostics.me3_output_log, kind: "file" as const, key: "me3-out" },
+                    { label: "Último log de me3", path: diagnostics.latest_me3_log, kind: "file" as const, key: "me3-latest" },
+                    { label: "Último crash dump (Seamless Coop)", path: diagnostics.latest_crash_dump, kind: "file" as const, key: "crash" },
+                    { label: "Carpeta de crash dumps", path: diagnostics.crash_dumps_dir, kind: "folder" as const, key: "crash-dir" },
+                    { label: "Logs de DAYBREAK", path: diagnostics.daybreak_logs_dir, kind: "folder" as const, key: "daybreak-logs" },
+                  ].map((row) => (
+                    <div className={`diag-file ${row.path ? "" : "is-empty"}`} key={row.key}>
+                      <div className="diag-file-copy">
+                        <span>{row.label}</span>
+                        <code title={row.path ?? ""}>{row.path ?? (row.key === "crash" ? "No se detectaron crash dumps." : "Todavía no hay archivo.")}</code>
+                      </div>
+                      {row.path && (
+                        <div className="diag-file-actions">
+                          <button className="link-btn" onClick={() => handleCopyText(row.path!, row.key)} type="button">
+                            {copiedKey === row.key ? "¡Copiado!" : "Copiar"}
+                          </button>
+                          <button
+                            className="link-btn"
+                            onClick={() => (row.kind === "folder" ? handleOpenPath(row.path!) : handleOpenFile(row.path!))}
+                            type="button"
+                          >
+                            Abrir
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
+              {diagnostics && (
+                <div className="diag-paths">
+                  <div><span>Perfil</span><code>{diagnostics.profile_path ?? "—"}</code></div>
+                  <div><span>me3</span><code>{diagnostics.me3_path ?? "—"}</code></div>
+                  <div>
+                    <span>Mods desactivados</span>
+                    <code>{diagnostics.disabled_natives.length > 0 ? diagnostics.disabled_natives.join(", ") : "ninguno"}</code>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <div className="modal-footer">
+              <button
+                className="btn btn-ghost"
+                onClick={async () => {
+                  await refreshDiagnostics();
+                  await refreshRuntime();
+                  addLog("info", "Diagnóstico actualizado.");
+                }}
+                type="button"
+              >
+                <Icon.Refresh />
+                Actualizar
+              </button>
+              <div className="modal-footer-actions">
+                <button className="btn btn-ghost" onClick={handleCopyDiagnostics} type="button">
+                  <Icon.Copy />
+                  {copiedKey === "diag" ? "¡Copiado!" : "Copiar diagnóstico"}
+                </button>
+                <button className="btn btn-primary" onClick={() => setDiagnosticsOpen(false)} type="button">
+                  Cerrar
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Modal de configuración */}
+      {settingsOpen && config && (
+        <div className="modal-backdrop" onClick={() => setSettingsOpen(false)}>
+          <div className="modal modal-wide" onClick={(e) => e.stopPropagation()}>
+            <div className="modal-head">
+              <div>
                 <h2>Opciones del launcher</h2>
+                <p className="modal-sub">Actualizaciones, arranque y rutas de la instalación.</p>
               </div>
               <button className="icon-btn" onClick={() => setSettingsOpen(false)} type="button" aria-label="Cerrar">
                 <Icon.X />
@@ -1187,10 +1892,7 @@ export default function App() {
                   </small>
                   {launcherUpdateStatus === "downloading" && (
                     <div className="progress-track update-progress-track">
-                      <div
-                        className="progress-fill progress-fill-info"
-                        style={{ width: `${launcherUpdatePercent}%` }}
-                      />
+                      <div className="progress-fill progress-fill-info" style={{ width: `${launcherUpdatePercent}%` }} />
                     </div>
                   )}
                 </div>
@@ -1206,11 +1908,11 @@ export default function App() {
                       Actualizar y reiniciar
                     </button>
                   )}
-                  {whatsNewFor(launcherVersion) && (
+                  {whatsNewForSettings && (
                     <button
                       className="btn btn-ghost"
                       onClick={() => {
-                        setWhatsNewEntry(whatsNewFor(launcherVersion));
+                        setWhatsNewEntry(whatsNewForSettings);
                         setWhatsNewOpen(true);
                       }}
                       type="button"
@@ -1243,6 +1945,17 @@ export default function App() {
                 <span>
                   Instalar automáticamente actualizaciones del launcher al iniciar
                   <small>Si está desactivado, solo se muestra la notificación con el botón para actualizar.</small>
+                </span>
+              </label>
+              <label className="toggle-row">
+                <input
+                  type="checkbox"
+                  checked={config.minimize_on_launch}
+                  onChange={(e) => handleToggleMinimize(e.target.checked)}
+                />
+                <span>
+                  Minimizar el launcher al iniciar el juego
+                  <small>El juego arranca despejado; podés volver al launcher desde la barra de tareas.</small>
                 </span>
               </label>
             </div>
@@ -1279,6 +1992,10 @@ export default function App() {
             <div className="modal-footer">
               {logPath && <code className="log-path">{logPath}</code>}
               <div className="modal-footer-actions">
+                <button className="btn btn-ghost" onClick={() => { setSettingsOpen(false); void handleOpenDiagnostics(); }} type="button">
+                  <Icon.Activity />
+                  Diagnóstico
+                </button>
                 <button className="btn btn-ghost" onClick={handleOpenLogs} type="button">
                   Abrir carpeta de logs
                 </button>

@@ -10,6 +10,10 @@ fn default_auto_update() -> bool {
     true
 }
 
+fn default_minimize_on_launch() -> bool {
+    true
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Config {
@@ -19,6 +23,12 @@ pub struct Config {
     pub manifest_url: String,
     #[serde(default = "default_auto_update")]
     pub auto_update: bool,
+    /// Nativas del perfil .me3 que el usuario desactivó desde el launcher.
+    #[serde(default)]
+    pub disabled_natives: Vec<String>,
+    /// Minimizar la ventana del launcher al iniciar el juego.
+    #[serde(default = "default_minimize_on_launch")]
+    pub minimize_on_launch: bool,
 }
 
 impl Default for Config {
@@ -29,6 +39,8 @@ impl Default for Config {
             me3_path: None,
             manifest_url: DEFAULT_MANIFEST_URL.to_string(),
             auto_update: true,
+            disabled_natives: Vec::new(),
+            minimize_on_launch: true,
         }
     }
 }
@@ -39,6 +51,13 @@ impl Config {
         self.daybreak_dir = clean_opt(self.daybreak_dir);
         self.me3_path = clean_opt(self.me3_path);
         self.manifest_url = self.manifest_url.trim().to_string();
+        let mut seen = std::collections::HashSet::new();
+        self.disabled_natives = self
+            .disabled_natives
+            .into_iter()
+            .map(|s| s.trim().to_string())
+            .filter(|s| !s.is_empty() && seen.insert(s.clone()))
+            .collect();
         self
     }
 

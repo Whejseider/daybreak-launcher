@@ -473,7 +473,7 @@ fn parse_profile(text: &str) -> (Vec<NativeEntry>, Vec<String>) {
     (natives, packages)
 }
 
-fn find_profile(root: &Path) -> Option<PathBuf> {
+pub fn find_profile(root: &Path) -> Option<PathBuf> {
     let preferred = root.join("Daybreak Launcher - 2.1.9 Hotfix-1.me3");
     if preferred.is_file() {
         return Some(preferred);
@@ -484,6 +484,10 @@ fn find_profile(root: &Path) -> Option<PathBuf> {
         .map(|e| e.path())
         .filter(|p| {
             p.is_file()
+                && !p
+                    .file_name()
+                    .map(|n| n.to_string_lossy().starts_with('.'))
+                    .unwrap_or(false)
                 && p.extension()
                     .map(|x| x.eq_ignore_ascii_case("me3"))
                     .unwrap_or(false)

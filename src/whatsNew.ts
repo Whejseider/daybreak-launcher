@@ -10,6 +10,20 @@ export interface WhatsNewEntry {
  */
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
+    version: "0.2.3",
+    title: "Novedades de la v0.2.3",
+    items: [
+      "Nueva interfaz más clara: estado general arriba, tarjetas de instalación ordenadas, acción principal «Jugar» siempre a la vista y una consola de actividad más limpia.",
+      "Mods opcionales: interruptores para prender o apagar Seamless Coop, Unlock The FPS y otros complementos del perfil .me3 sin editar archivos.",
+      "Modo seguro: apaga Seamless Coop y los mods opcionales de un clic para probar si el juego inicia. También aparece como atajo cuando falla un lanzamiento.",
+      "«Actualizar y jugar»: si el mod tiene cambios pendientes, el botón principal descarga solo lo necesario y lanza el juego en un solo paso.",
+      "Estado del juego en vivo: el launcher muestra si ELDEN RING NIGHTREIGN está abierto, permite cerrarlo con confirmación y se minimiza automáticamente al jugar (se puede desactivar en Configuración).",
+      "Steam: el launcher comprueba si Steam está abierto, ofrece abrirlo con un clic y lo inicia automáticamente si hace falta al lanzar el juego.",
+      "Diagnóstico: nueva ventana con estado del juego/Steam/launcher, accesos para abrir o copiar logs, crash dumps de Seamless Coop y un botón «Copiar diagnóstico». Los errores de lanzamiento ahora traen acciones rápidas.",
+      "La tarjeta del mod muestra las novedades y la fecha de publicación del manifiesto.",
+    ],
+  },
+  {
     version: "0.2.2",
     title: "Novedades de la v0.2.2",
     items: [
