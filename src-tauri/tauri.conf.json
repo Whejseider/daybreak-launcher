@@ -15,9 +15,9 @@
         "label": "main",
         "title": "Daybreak Launcher",
         "width": 1080,
-        "height": 760,
+        "height": 820,
         "minWidth": 940,
-        "minHeight": 660,
+        "minHeight": 700,
         "resizable": true,
         "fullscreen": false,
         "center": true
