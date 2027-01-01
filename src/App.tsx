@@ -161,7 +161,8 @@ export default function App() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [manifestDraft, setManifestDraft] = useState("");
   const [logPath, setLogPath] = useState<string | null>(null);
-  const logEndRef = useRef<HTMLDivElement | null>(null);
+  const consoleLogRef = useRef<HTMLDivElement | null>(null);
+  const mainColRef = useRef<HTMLDivElement | null>(null);
   const initStarted = useRef(false);
 
   const addLog = useCallback((level: LogEntry["level"], message: string) => {
@@ -169,8 +170,16 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    logEndRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+    if (consoleLogRef.current) {
+      consoleLogRef.current.scrollTop = consoleLogRef.current.scrollHeight;
+    }
   }, [logs]);
+
+  useEffect(() => {
+    if (busy === null) {
+      mainColRef.current?.scrollTo({ top: 0 });
+    }
+  }, [busy]);
 
   useEffect(() => {
     const unlisteners = [
@@ -556,7 +565,7 @@ export default function App() {
         )}
 
         <div className="layout">
-          <div className="main-col">
+          <div className="main-col" ref={mainColRef}>
             {/* Juego */}
             <section className="card step-card">
               <div className="step-number">01</div>
@@ -781,7 +790,7 @@ export default function App() {
                   </button>
                 )}
               </div>
-              <div className="console-log">
+              <div className="console-log" ref={consoleLogRef}>
                 {logs.length === 0 && <div className="log-empty">Sin actividad todavía.</div>}
                 {logs.map((entry, i) => (
                   <div className={`log-line log-${entry.level}`} key={i}>
@@ -789,7 +798,6 @@ export default function App() {
                     <span className="log-msg">{entry.message}</span>
                   </div>
                 ))}
-                <div ref={logEndRef} />
               </div>
             </section>
 

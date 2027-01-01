@@ -129,6 +129,17 @@ def release_exists(repo: str, tag: str) -> bool:
     return res.returncode == 0
 
 
+def existing_asset_names(repo: str, tag: str):
+    res = subprocess.run(
+        ["gh", "release", "view", tag, "--repo", repo, "--json", "assets", "--jq", ".assets[].name"],
+        capture_output=True,
+        text=True,
+    )
+    if res.returncode != 0:
+        return set()
+    return {line.strip() for line in res.stdout.splitlines() if line.strip()}
+
+
 def upload_asset_batches(repo: str, tag: str, files, batch_size=25):
     files = [str(f) for f in files]
     for i in range(0, len(files), batch_size):
@@ -201,19 +212,28 @@ def main():
         flush=True,
     )
 
-    new_entries = []
+    def asset_url(digest: str) -> str:
+        return f"https://github.com/{args.repo}/releases/download/{tag}/{digest}.bin"
+
+    for f in files:
+        if f["url"] is None:
+            f["url"] = asset_url(f["sha256"])
+
+    # Un mismo contenido (mismo SHA-256) se sube una sola vez como asset.
+    unique_assets = {}
     for rel, size, digest, locator in changed:
-        asset_name = f"{digest}.bin"
-        url = f"https://github.com/{args.repo}/releases/download/{tag}/{asset_name}"
-        new_entries.append((rel, size, digest, locator, asset_name, url))
+        if digest not in unique_assets:
+            unique_assets[digest] = (rel, size, locator)
+
+    print(
+        f"Assets únicos a subir: {len(unique_assets)} "
+        f"({sum(v[1] for v in unique_assets.values()) / (1024**2):.1f} MiB)",
+        flush=True,
+    )
 
     if args.dry_run:
-        for f in files:
-            if f["url"] is None:
-                digest = f["sha256"]
-                f["url"] = f"https://github.com/{args.repo}/releases/download/{tag}/{digest}.bin"
         print("DRY-RUN: no se suben assets ni se hace push.")
-    elif new_entries:
+    elif unique_assets:
         if not release_exists(args.repo, tag):
             notes = args.notes or f"Parche del mod: versión {args.version}"
             run(
@@ -231,37 +251,38 @@ def main():
                     "--latest=false",
                 ]
             )
-        workdir = Path(tempfile.mkdtemp(prefix="daybreak-publish-"))
-        try:
-            asset_paths = []
-            zip_cache = {}
+        already = existing_asset_names(args.repo, tag)
+        pending = {d: v for d, v in unique_assets.items() if f"{d}.bin" not in already}
+        if already:
+            print(f"Ya existían en el release: {len(unique_assets) - len(pending)} assets (se omiten).", flush=True)
+        if pending:
+            workdir = Path(tempfile.mkdtemp(prefix="daybreak-publish-"))
             try:
-                for idx, (rel, size, digest, locator, asset_name, url) in enumerate(new_entries, 1):
-                    dst = workdir / asset_name
-                    kind, where = locator
-                    print(f"[{idx}/{len(new_entries)}] Preparando {rel} ({size / (1024**2):.1f} MiB)...", flush=True)
-                    if kind == "file":
-                        os.link(where, dst) if _same_fs(where, workdir) else shutil.copyfile(where, dst)
-                    else:
-                        if where not in zip_cache:
-                            zip_cache[where] = zipfile.ZipFile(args.zip, "r")
-                        with zip_cache[where].open(where, "r") as src_fh, dst.open("wb") as out_fh:
-                            shutil.copyfileobj(src_fh, out_fh, length=1024 * 1024)
-                    asset_paths.append(dst)
+                asset_paths = []
+                zip_cache = {}
+                try:
+                    for idx, (digest, (rel, size, locator)) in enumerate(pending.items(), 1):
+                        dst = workdir / f"{digest}.bin"
+                        kind, where = locator
+                        print(f"[{idx}/{len(pending)}] Preparando {rel} ({size / (1024**2):.1f} MiB)...", flush=True)
+                        if kind == "file":
+                            if _same_fs(where, workdir):
+                                os.link(where, dst)
+                            else:
+                                shutil.copyfile(where, dst)
+                        else:
+                            if where not in zip_cache:
+                                zip_cache[where] = zipfile.ZipFile(args.zip, "r")
+                            with zip_cache[where].open(where, "r") as src_fh, dst.open("wb") as out_fh:
+                                shutil.copyfileobj(src_fh, out_fh, length=1024 * 1024)
+                        asset_paths.append(dst)
+                finally:
+                    for z in zip_cache.values():
+                        z.close()
+
+                upload_asset_batches(args.repo, tag, asset_paths)
             finally:
-                for z in zip_cache.values():
-                    z.close()
-
-            # Subimos en tandas; primero las más grandes no importa el orden.
-            upload_asset_batches(args.repo, tag, asset_paths)
-        finally:
-            shutil.rmtree(workdir, ignore_errors=True)
-
-        for rel, size, digest, locator, asset_name, url in new_entries:
-            for f in files:
-                if f["path"] == rel:
-                    f["url"] = url
-                    break
+                shutil.rmtree(workdir, ignore_errors=True)
 
     manifest = {
         "schema": 1,
