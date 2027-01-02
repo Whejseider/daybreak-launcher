@@ -5,7 +5,9 @@ mod full_bundle;
 mod launch;
 mod logging;
 mod manifest;
+mod modengine;
 mod profile;
+mod saves;
 mod steam;
 mod update;
 mod verify;
@@ -37,6 +39,18 @@ struct RuntimeStatus {
     game_running: bool,
     game_pid: Option<u32>,
     steam_running: bool,
+}
+
+#[derive(Debug, Clone, Serialize)]
+struct PingResult {
+    version: String,
+}
+
+#[derive(Debug, Clone, Serialize)]
+struct ModEngineInstallResult {
+    config: Config,
+    path: String,
+    version: String,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -437,6 +451,59 @@ async fn verify_pack(
     Ok(report)
 }
 
+/// Ping liviano de versión antes de jugar: solo baja el manifiesto del parche y compara versiones.
+#[tauri::command]
+async fn ping_pack_version(state: State<'_, ConfigState>) -> AppResult<PingResult> {
+    let cfg = state.get();
+    let manifest = manifest::fetch_manifest(&cfg.manifest_url).await?;
+    Ok(PingResult {
+        version: manifest.version,
+    })
+}
+
+#[tauri::command]
+async fn install_modengine(
+    app: AppHandle,
+    state: State<'_, ConfigState>,
+) -> AppResult<ModEngineInstallResult> {
+    let cfg = state.get();
+    let install_dir = app
+        .path()
+        .app_config_dir()
+        .map_err(AppError::from)?
+        .join("modengine");
+    logging::info(&format!(
+        "Instalando ModEngine3 v{} en {}",
+        modengine::MODENGINE_VERSION,
+        install_dir.display()
+    ));
+    let exe = modengine::install_modengine(&app, &install_dir).await?;
+    let mut next = cfg.clone();
+    next.me3_path = Some(exe.to_string_lossy().to_string());
+    let saved = state.set(next)?;
+    logging::info(&format!("ModEngine3 listo en {}", exe.display()));
+    Ok(ModEngineInstallResult {
+        config: saved,
+        path: exe.to_string_lossy().to_string(),
+        version: modengine::MODENGINE_VERSION.to_string(),
+    })
+}
+
+#[tauri::command]
+async fn restore_latest_save(
+    state: State<'_, ConfigState>,
+) -> AppResult<saves::RestoreSaveSummary> {
+    let cfg = state.get();
+    let root = path_of(&cfg.daybreak_dir)
+        .ok_or_else(|| AppError::new("not_configured", "Selecciona primero la carpeta de DAYBREAK"))?;
+    tauri::async_runtime::spawn_blocking(move || saves::restore_latest_save(&root))
+        .await
+        .map_err(|e| {
+            AppError::new("internal_error", "Se interrumpió la restauración del save")
+                .with_detail(e.to_string())
+        })?
+}
+
 #[tauri::command]
 async fn launch_game(state: State<'_, ConfigState>) -> AppResult<LaunchResult> {
     let cfg = state.get();
@@ -658,6 +725,7 @@ pub fn run() {
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_process::init())
+        .plugin(tauri_plugin_notification::init())
         .setup(|app| {
             let config_dir = app.path().app_config_dir()?;
             let log_dir = app.path().app_log_dir()?;
@@ -680,6 +748,9 @@ pub fn run() {
             check_full_install,
             repair_full_install,
             verify_pack,
+            ping_pack_version,
+            install_modengine,
+            restore_latest_save,
             launch_game,
             get_runtime_status,
             close_game,

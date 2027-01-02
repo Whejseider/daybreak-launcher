@@ -7,6 +7,11 @@ import { open } from "@tauri-apps/plugin-dialog";
 import { check, Update } from "@tauri-apps/plugin-updater";
 import { relaunch } from "@tauri-apps/plugin-process";
 import {
+  isPermissionGranted,
+  requestPermission,
+  sendNotification,
+} from "@tauri-apps/plugin-notification";
+import {
   Config,
   Detection,
   Diagnostics,
@@ -17,10 +22,14 @@ import {
   PackReport,
   LaunchResult,
   LogEntry,
+  ModEngineInstallProgress,
+  ModEngineInstallResult,
   ModReport,
+  PingResult,
   ProfileMod,
   ProfileMods,
   RestoreProfileResult,
+  RestoreSaveSummary,
   RuntimeStatus,
   UpdateProgress,
   UpdateSummary,
@@ -70,7 +79,18 @@ const LAUNCH_ERROR_CODES = new Set([
   "close_failed",
 ]);
 
-type BusyKind = "init" | "detect" | "save" | "verify" | "update" | "launch" | "full-check" | "full-repair" | null;
+type BusyKind =
+  | "init"
+  | "detect"
+  | "save"
+  | "verify"
+  | "update"
+  | "launch"
+  | "full-check"
+  | "full-repair"
+  | "me3-install"
+  | "save-restore"
+  | null;
 type LauncherUpdateStatus = "idle" | "checking" | "available" | "up-to-date" | "downloading" | "installing" | "error";
 
 interface Banner {
@@ -456,6 +476,9 @@ export default function App() {
   const [fullError, setFullError] = useState<string | null>(null);
   const [fullProgress, setFullProgress] = useState<FullRepairProgress | null>(null);
   const [confirmFullRepair, setConfirmFullRepair] = useState(false);
+  const [confirmMe3Install, setConfirmMe3Install] = useState(false);
+  const [confirmRestoreSave, setConfirmRestoreSave] = useState(false);
+  const [me3Progress, setMe3Progress] = useState<ModEngineInstallProgress | null>(null);
   const [profileMods, setProfileMods] = useState<ProfileMods | null>(null);
   const [modsError, setModsError] = useState<string | null>(null);
   const [modsBusy, setModsBusy] = useState<string | null>(null);
@@ -495,11 +518,28 @@ export default function App() {
   const confirmTimer = useRef<number | null>(null);
   const restoreConfirmTimer = useRef<number | null>(null);
   const fullConfirmTimer = useRef<number | null>(null);
+  const me3ConfirmTimer = useRef<number | null>(null);
+  const saveConfirmTimer = useRef<number | null>(null);
   const prevGameRunning = useRef(false);
   const updateMeter = useRef({ lastBytes: 0, lastTime: 0, speed: 0 });
 
   const addLog = useCallback((level: LogEntry["level"], message: string) => {
     setLogs((prev) => [...prev.slice(-299), { time: nowTime(), level, message }]);
+  }, []);
+
+  const notifyReady = useCallback(async () => {
+    try {
+      let granted = await isPermissionGranted();
+      if (!granted) {
+        const permission = await requestPermission();
+        granted = permission === "granted";
+      }
+      if (granted) {
+        sendNotification({ title: "DAYBREAK", body: "DAYBREAK está listo para jugar" });
+      }
+    } catch {
+      // Sin notificaciones disponibles: no molestar.
+    }
   }, []);
 
   const flashCopied = useCallback((key: string) => {
@@ -566,6 +606,7 @@ export default function App() {
       }),
       listen<VerifyProgress>("verify-progress", (event) => setVerifyProgress(event.payload)),
       listen<FullRepairProgress>("full-repair-progress", (event) => setFullProgress(event.payload)),
+      listen<ModEngineInstallProgress>("modengine-install-progress", (event) => setMe3Progress(event.payload)),
     ];
     return () => {
       unlisteners.forEach((p) => {
@@ -647,6 +688,8 @@ export default function App() {
       if (confirmTimer.current) window.clearTimeout(confirmTimer.current);
       if (restoreConfirmTimer.current) window.clearTimeout(restoreConfirmTimer.current);
       if (fullConfirmTimer.current) window.clearTimeout(fullConfirmTimer.current);
+      if (me3ConfirmTimer.current) window.clearTimeout(me3ConfirmTimer.current);
+      if (saveConfirmTimer.current) window.clearTimeout(saveConfirmTimer.current);
     };
   }, []);
 
@@ -1211,6 +1254,83 @@ export default function App() {
     }
   };
 
+  const handleInstallModEngine = async (): Promise<boolean> => {
+    if (busy !== null) return false;
+    setBanner(null);
+    setQuickOpen(false);
+    setConfirmMe3Install(false);
+    setBusy("me3-install");
+    setMe3Progress({ phase: "downloading", bytes_done: 0, bytes_total: 0, current_file: "" });
+    addLog("info", "Descargando e instalando ModEngine3…");
+    try {
+      const res = await invoke<ModEngineInstallResult>("install_modengine");
+      setConfig(res.config);
+      setMe3Progress(null);
+      addLog("ok", `ModEngine3 v${res.version} instalado en ${res.path}`);
+      setBanner({
+        kind: "success",
+        message: "ModEngine3 instalado",
+        detail: `Versión ${res.version} lista en ${res.path}.`,
+      });
+      await refreshInstall();
+      await refreshProfileMods();
+      void refreshDiagnostics();
+      if (res.config.daybreak_dir) {
+        await checkModFor(res.config, false);
+        await checkFullFor(res.config, { silent: true });
+      }
+      return true;
+    } catch (err) {
+      setMe3Progress(null);
+      showError("No se pudo instalar ModEngine3", err);
+      setBusy(null);
+      return false;
+    }
+  };
+
+  const handleReinstallModEngine = async () => {
+    if (busy !== null) return;
+    if (!confirmMe3Install) {
+      setConfirmMe3Install(true);
+      addLog("warn", "Se va a reinstalar ModEngine3. Tocá de nuevo para confirmar.");
+      if (me3ConfirmTimer.current) window.clearTimeout(me3ConfirmTimer.current);
+      me3ConfirmTimer.current = window.setTimeout(() => setConfirmMe3Install(false), 6000);
+      return;
+    }
+    if (me3ConfirmTimer.current) window.clearTimeout(me3ConfirmTimer.current);
+    await handleInstallModEngine();
+  };
+
+  const handleRestoreSave = async () => {
+    if (busy !== null || runtime.game_running) return;
+    if (!confirmRestoreSave) {
+      setConfirmRestoreSave(true);
+      addLog("warn", "Se va a restaurar el último save respaldado. Tocá de nuevo para confirmar.");
+      if (saveConfirmTimer.current) window.clearTimeout(saveConfirmTimer.current);
+      saveConfirmTimer.current = window.setTimeout(() => setConfirmRestoreSave(false), 6000);
+      return;
+    }
+    if (saveConfirmTimer.current) window.clearTimeout(saveConfirmTimer.current);
+    setConfirmRestoreSave(false);
+    setBanner(null);
+    setBusy("save-restore");
+    try {
+      const res = await invoke<RestoreSaveSummary>("restore_latest_save");
+      addLog("ok", `Save restaurado: ${res.restored_files} archivos desde ${res.backup_dir}`);
+      setBanner({
+        kind: "success",
+        message: "Save restaurado",
+        detail: res.pre_restore_dir
+          ? `Se restauraron ${res.restored_files} archivos. Tu partida anterior quedó respaldada en ${res.pre_restore_dir}.`
+          : `Se restauraron ${res.restored_files} archivos del último respaldo.`,
+      });
+    } catch (err) {
+      showError("No se pudo restaurar el save", err);
+    } finally {
+      setBusy(null);
+    }
+  };
+
   const handleSaveFullManifest = async () => {
     if (!config) return;
     const next = { ...config, full_manifest_url: fullManifestDraft.trim() };
@@ -1233,7 +1353,8 @@ export default function App() {
       return;
     }
     if (fullConfirmTimer.current) window.clearTimeout(fullConfirmTimer.current);
-    await runFullRepair(packNeedsFull && !fullPending);
+    const ok = await runFullRepair(packNeedsFull && !fullPending);
+    if (ok) void notifyReady();
   };
 
   const runApplyUpdate = async (): Promise<boolean> => {
@@ -1331,6 +1452,10 @@ export default function App() {
   const handlePrimary = async () => {
     if (!config || busy !== null || runtime.game_running) return;
     setQuickOpen(false);
+    if (me3Missing) {
+      await handleInstallModEngine();
+      return;
+    }
     const packNeedsFull = !!packReport && !packReport.up_to_date && packReport.needs_full;
     const packNeedsPatch = !!packReport && !packReport.up_to_date && packReport.needs_patch;
     if (fullPending || packNeedsFull) {
@@ -1341,11 +1466,28 @@ export default function App() {
         const ok2 = await runApplyUpdate();
         if (!ok2) return;
       }
+      void notifyReady();
       return;
     }
     if (modPending || packNeedsPatch) {
-      await runApplyUpdate();
+      const ok = await runApplyUpdate();
+      if (ok) void notifyReady();
       return;
+    }
+    // Ping liviano de versión antes de jugar: si el pack cambió mientras el launcher
+    // estaba abierto, frenamos y pasamos el CTA a Actualizar. Sin conexión, se juega igual.
+    if (modReport) {
+      try {
+        const ping = await invoke<PingResult>("ping_pack_version");
+        if (ping.version !== modReport.version) {
+          addLog("warn", `Hay una versión nueva del pack (${ping.version}). Actualizá antes de jugar.`);
+          await checkModFor(config, false);
+          await checkFullFor(config, { silent: true });
+          return;
+        }
+      } catch {
+        addLog("warn", "No se pudo confirmar la versión online; se inicia el juego igual.");
+      }
     }
     await launchGameNow();
   };
@@ -1565,6 +1707,7 @@ export default function App() {
   const fullPending = !!fullReport && !fullReport.up_to_date;
   const fullVerified = !!fullReport && fullReport.up_to_date;
   const packPending = !!packReport && !packReport.up_to_date;
+  const me3Missing = !!report && !report.me3.valid;
   const isBusy = busy !== null;
   const gameRunning = runtime.game_running;
   const safeMode = !!profileMods?.safe_mode;
@@ -1597,15 +1740,18 @@ export default function App() {
     if (busy === "full-check") return { tone: "info", title: "Revisando la instalación completa…", subtitle: verifyProgress?.current ? `Comprobando ${baseName(verifyProgress.current)}` : "Comparando el snapshot completo con tus archivos." };
     if (busy === "full-repair") return { tone: "info", title: "Reparando la instalación completa…", subtitle: fullProgress?.current_file ? `Restaurando ${baseName(fullProgress.current_file)}` : "Descargando solo las partes que faltan." };
     if (busy === "launch") return { tone: "info", title: "Lanzando el juego…", subtitle: "Esperando a que nightreign.exe aparezca y se mantenga abierto." };
+    if (busy === "me3-install") return { tone: "info", title: "Instalando ModEngine3…", subtitle: "Descargando la versión fijada y verificando el paquete." };
+    if (busy === "save-restore") return { tone: "info", title: "Restaurando tu save…", subtitle: "Copiando la última copia de seguridad." };
     if (!report) return { tone: "neutral", title: "Comprobando la instalación…", subtitle: "Un momento." };
     if (gameRunning) return { tone: "ok", title: "Estás jugando", subtitle: "Nightreign está abierto. Que la noche sea larga, Nocturno." };
+    if (me3Missing) return { tone: "warn", title: "Falta ModEngine3", subtitle: "Podés instalarlo automáticamente con el botón principal." };
     if (fullPending) return { tone: "warn", title: "Hay una actualización lista", subtitle: "Falta restaurar parte de la instalación para jugar con tus amigos." };
     if (!installOk) return { tone: "bad", title: "Falta completar la instalación", subtitle: "Abrí Avanzado y revisá las rutas detectadas." };
     if (modPending) return { tone: "warn", title: "Hay una actualización lista", subtitle: "Descargá solo lo necesario y quedás al día con tus amigos." };
     if (packPending) return { tone: "warn", title: "Hay una actualización lista", subtitle: "La verificación profunda encontró archivos para restaurar. Actualizá para dejar todo al día." };
     if (modVerified) return { tone: "ok", title: "Todo listo para jugar", subtitle: "Tu juego y el modpack están al día. Entrá directo a jugar con tus amigos." };
     return { tone: "ok", title: "Instalación lista", subtitle: modError ? "No se pudo verificar el mod contra el servidor; podés reintentar." : "Podés iniciar el juego." };
-  }, [busy, fullPending, fullProgress, fullReport?.mismatched_count, fullReport?.missing_count, gameRunning, installOk, modError, modPending, modReport?.version, modVerified, packPending, report, updateProgress, verifyProgress]);
+  }, [busy, fullPending, fullProgress, fullReport?.mismatched_count, fullReport?.missing_count, gameRunning, installOk, me3Missing, modError, modPending, modReport?.version, modVerified, packPending, report, updateProgress, verifyProgress]);
 
   const updatePercent = updateProgress && updateProgress.bytes_total > 0 ? Math.min(100, (updateProgress.bytes_done / updateProgress.bytes_total) * 100) : 0;
   const verifyPercent = verifyProgress && verifyProgress.total > 0 ? Math.min(100, (verifyProgress.done / verifyProgress.total) * 100) : 0;
@@ -1625,7 +1771,8 @@ export default function App() {
       ? Math.min(100, (fullProgress.bytes_done / fullProgress.bytes_total) * 100)
       : 0;
   const needsUpdate = fullPending || modPending || packPending;
-  const primaryBusy = busy === "launch" || busy === "update" || busy === "full-repair";
+  const primaryBusy =
+    busy === "launch" || busy === "update" || busy === "full-repair" || busy === "me3-install" || busy === "save-restore";
   const checkingBusy =
     busy === "init" || busy === "detect" || busy === "save" || busy === "verify" || busy === "full-check";
   const launchBlocked = !installOk && !needsUpdate;
@@ -1635,11 +1782,13 @@ export default function App() {
       ? "busy"
       : checkingBusy || !report
         ? "checking"
-        : needsUpdate
-          ? "update"
-          : launchBlocked
-            ? "blocked"
-            : "ready";
+        : me3Missing
+          ? "install-me3"
+          : needsUpdate
+            ? "update"
+            : launchBlocked
+              ? "blocked"
+              : "ready";
   const primaryLabel = gameRunning
     ? "Jugando…"
     : busy === "launch"
@@ -1648,9 +1797,15 @@ export default function App() {
         ? "Actualizando…"
         : busy === "full-repair"
           ? "Reparando…"
-          : checkingBusy || !report
-            ? "Revisando…"
-            : fullPending
+          : busy === "me3-install"
+            ? "Instalando…"
+            : busy === "save-restore"
+              ? "Restaurando…"
+              : checkingBusy || !report
+                ? "Revisando…"
+                : me3Missing
+                  ? "Instalar ModEngine3"
+                  : fullPending
               ? "Reparar y jugar"
               : modPending
                 ? "Actualizar"
@@ -1666,17 +1821,25 @@ export default function App() {
         ? "Reparando instalación"
         : busy === "update"
           ? "Actualizando mod"
-          : "Iniciando juego"
+          : busy === "me3-install"
+            ? "Instalando ModEngine3"
+            : busy === "save-restore"
+              ? "Restaurando save"
+              : "Iniciando juego"
       : checkingBusy || !report
         ? "Revisando tu instalación"
-        : needsUpdate
+        : me3Missing
+          ? "Falta ModEngine3"
+          : needsUpdate
           ? "Actualización disponible"
           : launchBlocked
             ? "Falta completar la instalación"
             : "Todo verificado";
   const statusPillText = gameRunning
     ? "Jugando ahora"
-    : needsUpdate
+    : me3Missing && !primaryBusy && !checkingBusy
+      ? "Falta ModEngine3"
+      : needsUpdate
       ? `Actualización lista${modReport ? ` · v${modReport.version}` : ""}`
       : checkingBusy || !report
         ? "Revisando…"
@@ -1690,9 +1853,15 @@ export default function App() {
       ? updatePercent
       : busy === "full-repair"
         ? fullPercent
-        : busy === "verify" || busy === "full-check"
-          ? verifyPercent
-          : 0;
+        : busy === "me3-install"
+          ? me3Progress && me3Progress.bytes_total > 0
+            ? Math.min(100, (me3Progress.bytes_done / me3Progress.bytes_total) * 100)
+            : me3Progress?.phase === "extracting"
+              ? 90
+              : 10
+          : busy === "verify" || busy === "full-check"
+            ? verifyPercent
+            : 0;
   const progressStage = gameRunning
     ? "Juego abierto"
     : busy === "full-repair"
@@ -1703,7 +1872,13 @@ export default function App() {
         ? "Descargando actualización…"
         : busy === "launch"
           ? "Iniciando Nightreign…"
-          : "Verificando archivos…";
+          : busy === "me3-install"
+            ? me3Progress?.phase === "extracting"
+              ? "Instalando ModEngine3…"
+              : "Descargando ModEngine3…"
+            : busy === "save-restore"
+              ? "Restaurando tu save…"
+              : "Verificando archivos…";
   const modNotes = modReport?.notes?.trim() ?? "";
   const whatsNewLine = modNotes
     ? modNotes
@@ -1836,7 +2011,7 @@ export default function App() {
             >
               {primaryBusy || (checkingBusy && !report) ? (
                 <span className="spinner" />
-              ) : primaryMode === "update" ? (
+              ) : primaryMode === "update" || primaryMode === "install-me3" ? (
                 <Icon.Download />
               ) : primaryMode === "blocked" ? (
                 <Icon.Alert />
@@ -1914,6 +2089,12 @@ export default function App() {
             <p className="hero-note">
               <span className="hero-note-dot" />
               Se descarga solo lo necesario. El juego no se abre hasta que estés al día.
+            </p>
+          )}
+          {primaryMode === "install-me3" && (
+            <p className="hero-note">
+              <span className="hero-note-dot" />
+              Se descarga ModEngine3 v0.14.0 y se instala en la carpeta del launcher.
             </p>
           )}
         </section>
@@ -2166,6 +2347,32 @@ export default function App() {
                           {closingGame ? "Cerrando…" : confirmClose ? "¿Seguro? Clic para cerrar el juego" : "Cerrar juego"}
                         </button>
                       )}
+                    </div>
+
+                    <div className="drawer-divider" />
+
+                    <div className="drawer-btn-col">
+                      <button
+                        className={`btn ${confirmMe3Install ? "btn-primary" : "btn-ghost"}`}
+                        type="button"
+                        disabled={isBusy}
+                        onClick={() => void handleReinstallModEngine()}
+                        title="Descarga ModEngine3 v0.14.0 y lo instala en la carpeta del launcher"
+                      >
+                        <Icon.Download />
+                        {busy === "me3-install" ? "Instalando ModEngine3…" : confirmMe3Install ? "¿Seguro? Reinstalar ModEngine3" : "Reinstalar ModEngine3"}
+                      </button>
+                      <button
+                        className={`btn ${confirmRestoreSave ? "btn-primary" : "btn-ghost"}`}
+                        type="button"
+                        disabled={isBusy || gameRunning || !config?.daybreak_dir}
+                        onClick={() => void handleRestoreSave()}
+                        title="Restaura el último respaldo automático de tus partidas (.sl2 / .co2)"
+                      >
+                        <Icon.Refresh />
+                        {busy === "save-restore" ? "Restaurando save…" : confirmRestoreSave ? "¿Seguro? Restaurar último save" : "Restaurar último save"}
+                      </button>
+                      <p className="drawer-note">Tus partidas se respaldan solos al iniciar el juego (últimas 5 copias en .daybreak-saves/).</p>
                     </div>
                     <p className="drawer-note">La reparación conserva tus .ini y el perfil .me3 si ya existen. Lo reemplazado queda en .daybreak-backup/.</p>
                   </section>

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.1
+
+- Auto-instalación de ModEngine3 v0.14.0: si no se detecta `me3.exe`, el hero muestra «Falta ModEngine3» y el CTA principal «Instalar ModEngine3» (descarga fijada por URL + SHA-256, extracción segura y ruta guardada). Ante error de descarga o bloqueo, mensaje claro sobre Windows Defender / Smart App Control y exclusiones. En Avanzado → Reparar: «Reinstalar ModEngine3» con confirmación.
+- Chequeo liviano de versión al pulsar «Jugar» (`ping_pack_version`): si el manifiesto cambió mientras el launcher estaba abierto, frena el inicio y pasa el CTA a «Actualizar»; si falla la red, juega igual.
+- Respaldo automático de saves antes de lanzar (`<daybreak>/.daybreak-saves/<timestamp>/`, rotación de las últimas 5 copias, nunca bloquea el inicio) y botón «Restaurar último save» en Avanzado → Reparar (con respaldo del estado actual en `pre-restore-*`).
+- Notificación nativa al terminar actualizaciones/reparaciones («DAYBREAK está listo para jugar») con `tauri-plugin-notification`.
+- Popover de Ajustes rápidos ahora se despliega hacia abajo para no tapar el título del hero.
+
 ## 0.4.0
 
 - Interfaz compacta frameless 920×580 sin scroll: header propio con arrastrar/minimizar/cerrar (sin maximizar), hero a la izquierda con botón principal único y arte de Nightreign difuminado a la derecha.

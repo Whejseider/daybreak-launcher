@@ -3149,3 +3149,14 @@ svg {
   color: var(--green);
   font-weight: 650;
 }
+
+.drawer-divider {
+  height: 1px;
+  background: var(--border);
+  margin: 14px 0 4px;
+}
+
+.btn-primary-cta.mode-install-me3 {
+  color: #231606;
+  background: linear-gradient(135deg, #ffdca0, #f3a843 62%, #e18c2d);
+}

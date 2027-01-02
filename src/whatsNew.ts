@@ -10,6 +10,16 @@ export interface WhatsNewEntry {
  */
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
+    version: "0.4.1",
+    title: "Novedades de la v0.4.1",
+    items: [
+      "Auto-instalación de ModEngine3: si no se detecta, el botón principal pasa a «Instalar ModEngine3» y lo descarga e instala solo (versión 0.14.0, verificada por SHA-256). En Avanzado → Reparar está «Reinstalar ModEngine3» por si el antivirus lo borra.",
+      "Antes de jugar, el launcher hace un chequeo rápido de versión: si el pack se actualizó mientras el launcher estaba abierto, te avisa y te deja el botón en «Actualizar». Si no hay internet, te deja jugar igual.",
+      "Respaldo automático de partidas: cada vez que iniciás el juego se copian tus saves (.sl2 / .co2) a .daybreak-saves/ (se conservan las últimas 5 copias). En Avanzado → Reparar tenés «Restaurar último save» con confirmación.",
+      "Notificación nativa del sistema cuando termina una actualización o reparación: «DAYBREAK está listo para jugar».",
+    ],
+  },
+  {
     version: "0.4.0",
     title: "Novedades de la v0.4.0",
     items: [

@@ -309,6 +309,24 @@ pub async fn launch_game(config: &Config) -> AppResult<LaunchResult> {
 
     ensure_steam_running().await?;
 
+    // Respaldo silencioso de saves antes de lanzar (nunca bloquea el inicio).
+    {
+        let backup_root = daybreak_dir.clone();
+        match tokio::task::spawn_blocking(move || crate::saves::backup_saves(&backup_root)).await {
+            Ok(Ok(summary)) => {
+                if summary.files_copied > 0 {
+                    logging::info(&format!(
+                        "Respaldo de saves: {} archivos en {}",
+                        summary.files_copied,
+                        summary.backup_path.as_deref().unwrap_or("—")
+                    ));
+                }
+            }
+            Ok(Err(e)) => logging::warn(&format!("Respaldo de saves omitido: {e}")),
+            Err(e) => logging::warn(&format!("Respaldo de saves interrumpido: {e}")),
+        }
+    }
+
     // Si el usuario apagó mods opcionales, generamos un perfil temporal sin esas nativas.
     let generated = profile::write_filtered_profile(
         &daybreak_dir,

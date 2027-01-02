@@ -202,6 +202,29 @@ export interface UpdateSummary {
   version: string;
 }
 
+export interface PingResult {
+  version: string;
+}
+
+export interface ModEngineInstallResult {
+  config: Config;
+  path: string;
+  version: string;
+}
+
+export interface ModEngineInstallProgress {
+  phase: string;
+  bytes_done: number;
+  bytes_total: number;
+  current_file: string;
+}
+
+export interface RestoreSaveSummary {
+  restored_files: number;
+  backup_dir: string;
+  pre_restore_dir: string | null;
+}
+
 export interface LaunchResult {
   started: boolean;
   message: string;

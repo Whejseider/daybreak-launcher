@@ -1124,7 +1124,7 @@ pub fn analyze_me3(path: Option<&Path>) -> Me3Check {
             path: None,
             valid: false,
             issues: vec![
-                "No se encontró me3.exe. Instalá Mod Engine 3 o indicalo con «Cambiar».".to_string(),
+                "No se encontró ModEngine3. Podés instalarlo automáticamente con el botón principal o indicar su ruta en Avanzado.".to_string(),
             ],
         },
     }
