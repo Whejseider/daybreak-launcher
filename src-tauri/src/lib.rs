@@ -17,6 +17,7 @@ use manifest::fetch_manifest;
 use profile::ProfileMods;
 use serde::Serialize;
 use std::path::PathBuf;
+use std::process::Command;
 use std::time::SystemTime;
 use tauri::{AppHandle, Emitter, Manager, State};
 use update::UpdateSummary;
@@ -37,6 +38,13 @@ struct RuntimeStatus {
 }
 
 #[derive(Debug, Clone, Serialize)]
+struct RestoreProfileResult {
+    config: Config,
+    profile_path: String,
+    backup_path: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize)]
 struct Diagnostics {
     launcher_version: String,
     launcher_log: Option<String>,
@@ -50,6 +58,7 @@ struct Diagnostics {
     profile_path: Option<String>,
     profile_name: Option<String>,
     me3_path: Option<String>,
+    me3_version: Option<String>,
     daybreak_dir: Option<String>,
     game_dir: Option<String>,
     disabled_natives: Vec<String>,
@@ -61,6 +70,33 @@ fn path_of(v: &Option<String>) -> Option<PathBuf> {
         .map(|s| s.trim())
         .filter(|s| !s.is_empty())
         .map(PathBuf::from)
+}
+
+/// Obtiene la versión de me3 ejecutando `me3 --version` (por ejemplo "0.13.0").
+fn me3_version(me3_path: &Option<String>) -> Option<String> {
+    let path = path_of(me3_path)?;
+    if !path.is_file() {
+        return None;
+    }
+    let mut cmd = Command::new(&path);
+    cmd.arg("--version");
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        cmd.creation_flags(0x08000000);
+    }
+    let out = cmd.output().ok()?;
+    if !out.status.success() {
+        return None;
+    }
+    let text = String::from_utf8_lossy(&out.stdout);
+    let line = text.lines().map(str::trim).find(|l| !l.is_empty())?;
+    let version = line.split_whitespace().last().unwrap_or(line);
+    if version.is_empty() {
+        None
+    } else {
+        Some(version.to_string())
+    }
 }
 
 #[tauri::command]
@@ -305,6 +341,37 @@ fn set_safe_mode(state: State<'_, ConfigState>, enabled: bool) -> AppResult<Conf
 }
 
 #[tauri::command]
+async fn restore_official_profile(state: State<'_, ConfigState>) -> AppResult<RestoreProfileResult> {
+    let mut cfg = state.get();
+    let root = path_of(&cfg.daybreak_dir)
+        .ok_or_else(|| AppError::new("not_configured", "Seleccioná primero la carpeta de DAYBREAK"))?;
+    logging::info(&format!(
+        "Descargando perfil oficial desde {}",
+        profile::OFFICIAL_PROFILE_URL
+    ));
+    let text = profile::fetch_official_profile().await?;
+    let target = detect::find_profile(&root).unwrap_or_else(|| {
+        root.join("Daybreak Launcher - 2.1.9 Hotfix-1.me3")
+    });
+    let backup = profile::install_official_profile(&root, &target, &text)?;
+    cfg.disabled_natives.clear();
+    let saved = state.set(cfg)?;
+    logging::info(&format!(
+        "Perfil oficial restaurado en {}{}",
+        target.display(),
+        backup
+            .as_ref()
+            .map(|b| format!(" (copia de seguridad: {})", b.display()))
+            .unwrap_or_default()
+    ));
+    Ok(RestoreProfileResult {
+        config: saved,
+        profile_path: target.to_string_lossy().to_string(),
+        backup_path: backup.map(|p| p.to_string_lossy().to_string()),
+    })
+}
+
+#[tauri::command]
 fn get_diagnostics(state: State<'_, ConfigState>) -> Diagnostics {
     let cfg = state.get();
     let game_dir = path_of(&cfg.game_dir);
@@ -315,10 +382,9 @@ fn get_diagnostics(state: State<'_, ConfigState>) -> Diagnostics {
         profile_paths.push(p.clone());
     }
     if let Some(root) = &daybreak_dir {
-        let generated = profile::generated_profile_path(root);
-        if generated.is_file() {
-            profile_paths.push(generated);
-        }
+        // Incluimos siempre el perfil temporal: aunque ya se haya borrado, me3 deja sus logs
+        // en la carpeta de logs con ese nombre cuando se lanzó con mods desactivados.
+        profile_paths.push(profile::generated_profile_path(root));
     }
     let latest_me3_log = launch::latest_me3_log(&profile_paths, SystemTime::UNIX_EPOCH);
     let latest_crash_dump =
@@ -348,6 +414,7 @@ fn get_diagnostics(state: State<'_, ConfigState>) -> Diagnostics {
         steam_running: steam::is_running(),
         profile_path: profile_path.map(|p| p.to_string_lossy().to_string()),
         profile_name,
+        me3_version: me3_version(&cfg.me3_path),
         me3_path: cfg.me3_path.clone(),
         daybreak_dir: cfg.daybreak_dir.clone(),
         game_dir: cfg.game_dir.clone(),
@@ -412,6 +479,7 @@ pub fn run() {
             get_profile_mods,
             set_mod_enabled,
             set_safe_mode,
+            restore_official_profile,
             get_diagnostics,
             open_logs,
             open_path,

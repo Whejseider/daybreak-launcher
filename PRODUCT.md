@@ -33,13 +33,16 @@ Confirmed by the owner: a **purpose-built companion launcher for one specific mo
 
 ## Capabilities and Constraints
 
-Confirmed in code and README (v0.2.3):
+Confirmed in code and README (v0.2.4):
 
 - Detects (or lets the user pick) game folder, DAYBREAK folder and `me3.exe`; validates game files (`nightreign.exe`, `regulation.bin`, `data0.bhd`), the `.me3` profile, required natives and base mod files/folders.
+- Robust auto-detection (v0.2.4): Steam libraries from HKCU/HKLM registry, modern/old `libraryfolders.vdf`, typical Steam folders on every drive; bounded fallback scan for `nightreign.exe` on other drives/home/weird folder names; DAYBREAK discovered by `.me3` profile/sibling folders + fallback scan; `me3.exe` from more paths/PATH/daybreak + fallback scan. «Buscar instalación» re-runs detection; `me3 --version` is shown in the DAYBREAK card and Diagnóstico.
+- Mod update progress shows speed and ETA; keyboard shortcuts: Enter = Jugar / Cerrar juego (when not typing), Escape = close modals.
 - Mod verification against the manifest by size + SHA-256; quick cached check on startup; «Verificar mod (completo)» always recomputes every hash.
 - Incremental update: only missing/changed files, 4 parallel downloads, retries, temp file, SHA-256 verification and atomic replace; real-time progress.
 - **Actualizar y jugar**: the primary action applies pending mod updates and launches in one step.
-- **Mods opcionales**: toggles for optional `.me3` natives (Seamless Coop, Unlock The FPS, FPS/FOV, Ultrawide Fix, etc.) and **Modo seguro** (disables Seamless Coop + optional mods). Disabled natives are removed from a temporary `.daybreak-launcher.me3` profile written next to the original; the original profile is never edited.
+- **Mods opcionales**: toggles for optional `.me3` natives (Seamless Coop, Unlock The FPS, FPS/FOV, Ultrawide Fix, etc.) and **Modo seguro** (disables Seamless Coop + optional mods). Disabled natives are removed from a temporary `.daybreak-launcher.me3` profile written next to the original; the original profile is never edited. The generated profile also deduplicates repeated native paths (keeps first) and ensures `load_early = true` on Seamless Coop.
+- **Perfil oficial**: canonical working profile committed at `profiles/daybreak-2.1.9-hotfix-1.me3`; «Restaurar perfil» downloads it into the DAYBREAK folder (backup `.me3.bak`) and clears disabled natives.
 - Async runtime status: game running/PID and Steam open, polled in the UI; «Cerrar juego» with two-step confirmation.
 - Steam check: topbar chip/button to open Steam; `launch_game` auto-starts Steam if closed and waits for it before launching.
 - Launch: runs `me3 launch`, warns if `nightreign.exe` is already running, watches the process ~5 s before confirming «Juego iniciado», writes `me3-launch.log`, detects Seamless Coop crash dumps and the latest me3 log on early exit. Minimizes the launcher on launch by default (configurable).
@@ -60,7 +63,7 @@ Confirmed in code and README (v0.2.3):
 
 - Public repo: https://github.com/Whejseider/daybreak-launcher (code, `manifest.json`, releases `app-v*` and `mod-*`, `latest.json`).
 - Local working clone: `C:\Users\frann\AppData\Local\Temp\opencode\daybreak-launcher\daybreak-launcher-main` (`README.md`, `CHANGELOG.md`, `PRODUCT.md`, `src/whatsNew.ts`, `manifest.json`).
-- Releases `app-v0.2.2` and later `app-v0.2.3` published from tags; installed copy auto-updates on Windows.
+- Releases `app-v0.2.2`, `app-v0.2.3` and later `app-v0.2.4` published from tags; installed copy auto-updates on Windows.
 - Owner machine paths observed during the launch investigation: game at `C:\ELDEN RING NIGHTREIGN`, mod at `C:\daybreak`, `me3` at `%LOCALAPPDATA%\Programs\garyttierney\me3\bin\me3.exe`, launcher log at `%LOCALAPPDATA%\com.whejseider.daybreak-launcher\logs\launcher.log`.
 - No testimonials, press, benchmarks, user counts or pricing exist; do not fabricate them.
 
@@ -78,4 +81,6 @@ All five confirmed by the owner as directionally right:
 
 Already shipped in v0.2.3 (top 3 QOL + extras): optional-mod toggles + safe mode, «Actualizar y jugar», live game status + close game + minimize-on-launch, Steam check/open/auto-start, diagnostics modal + error quick actions, mod notes/date in the card, GUI refresh.
 
-Remaining ideas the owner liked (not yet scheduled): `.me3` profile selector/quick profiles, me3 version display + update offer, cancel/resume big downloads, download speed/ETA, keyboard shortcuts, remember window size/position, option to close launcher on launch, open crash-dumps folder shortcut (already covered by Diagnóstico).
+Shipped in v0.2.4: robust auto-detection for other drives/weird paths (Steam registry/VDF on all drives, bounded fallback scans for game/DAYBREAK/me3, DAYBREAK by `.me3` profile), «Buscar instalación» copy, download speed/ETA, keyboard shortcuts (Enter/Escape), me3 version display.
+
+Remaining ideas the owner liked (not yet scheduled): `.me3` profile selector/quick profiles, me3 update offer, cancel/resume big downloads, remember window size/position, option to close launcher on launch.

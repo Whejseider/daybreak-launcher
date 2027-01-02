@@ -34,6 +34,12 @@ export interface RuntimeStatus {
   steam_running: boolean;
 }
 
+export interface RestoreProfileResult {
+  config: Config;
+  profile_path: string;
+  backup_path: string | null;
+}
+
 export interface Diagnostics {
   launcher_version: string;
   launcher_log: string | null;
@@ -47,6 +53,7 @@ export interface Diagnostics {
   profile_path: string | null;
   profile_name: string | null;
   me3_path: string | null;
+  me3_version: string | null;
   daybreak_dir: string | null;
   game_dir: string | null;
   disabled_natives: string[];

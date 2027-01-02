@@ -10,6 +10,19 @@ export interface WhatsNewEntry {
  */
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
+    version: "0.2.4",
+    title: "Novedades de la v0.2.4",
+    items: [
+      "Detección automática mucho más potente: ahora encuentra ELDEN RING NIGHTREIGN aunque esté en otro disco (D:, E:, F:…) o dentro de una carpeta con nombre raro, y también detecta Steam desde todas las unidades y registros.",
+      "DAYBREAK se busca por su perfil .me3 (no solo por el nombre de la carpeta) y me3.exe se busca en más ubicaciones, con un escaneo acotado de respaldo.",
+      "El botón «Buscar instalación» reemplaza a «Detectar rutas» y los mensajes explican mejor qué hacer si falta algo.",
+      "La descarga del mod ahora muestra la velocidad y el tiempo restante aproximado.",
+      "Atajos de teclado: Enter para jugar o cerrar el juego (cuando no estás escribiendo en un campo) y Escape para cerrar los carteles y ventanas.",
+      "La versión de me3 instalada se muestra en la tarjeta de DAYBREAK y en Diagnóstico.",
+      "Perfil oficial: si el .me3 se rompe o alguien lo tocó, el botón «Restaurar perfil» lo descarga del repositorio y guarda una copia .bak. Además, al lanzar se limpian nativas duplicadas del perfil y se asegura que Seamless Coop cargue temprano (load_early = true) sin modificar tu archivo original.",
+    ],
+  },
+  {
     version: "0.2.3",
     title: "Novedades de la v0.2.3",
     items: [

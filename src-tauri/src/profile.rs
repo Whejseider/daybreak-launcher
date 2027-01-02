@@ -3,6 +3,10 @@ use serde::Serialize;
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 
+/// Perfil `.me3` oficial que funciona con DAYBREAK 2.1.9 Hotfix-1 + Skin Overhaul.
+pub const OFFICIAL_PROFILE_URL: &str =
+    "https://raw.githubusercontent.com/Whejseider/daybreak-launcher/main/profiles/daybreak-2.1.9-hotfix-1.me3";
+
 #[derive(Debug, Clone, Serialize)]
 pub struct ProfileMod {
     pub path: String,
@@ -208,9 +212,6 @@ pub fn write_filtered_profile(
         .map(|s| norm_path(s))
         .filter(|s| !s.is_empty())
         .collect();
-    if disabled_set.is_empty() {
-        return Ok(None);
-    }
     let mut value = read_profile_value(profile_path)?;
     let Some(table) = value.as_table_mut() else {
         return Err(AppError::new(
@@ -218,18 +219,46 @@ pub fn write_filtered_profile(
             "El perfil .me3 de Daybreak no tiene un formato válido",
         ));
     };
-    let mut removed_any = false;
+    let mut changed = false;
     if let Some(natives) = table.get_mut("natives").and_then(|v| v.as_array_mut()) {
-        let before = natives.len();
+        let mut seen_paths: HashSet<String> = HashSet::new();
         natives.retain(|n| {
             let Some(path) = n.get("path").and_then(|v| v.as_str()) else {
                 return true;
             };
-            !disabled_set.contains(&norm_path(path))
+            let normalized = norm_path(path);
+            if disabled_set.contains(&normalized) {
+                changed = true;
+                return false;
+            }
+            // Si el perfil repite una nativa (por ejemplo un opcional agregado dos veces,
+            // una de ellas con load_early), nos quedamos solo con la primera aparición.
+            if !seen_paths.insert(normalized) {
+                changed = true;
+                return false;
+            }
+            true
         });
-        removed_any = natives.len() != before;
+        // Seamless Coop necesita cargarse temprano; si al perfil le falta load_early, lo agregamos.
+        for native in natives.iter_mut() {
+            let Some(tbl) = native.as_table_mut() else {
+                continue;
+            };
+            let Some(path) = tbl.get("path").and_then(|v| v.as_str()) else {
+                continue;
+            };
+            if is_seamless(path)
+                && !tbl
+                    .get("load_early")
+                    .and_then(|v| v.as_bool())
+                    .unwrap_or(false)
+            {
+                tbl.insert("load_early".to_string(), toml::Value::Boolean(true));
+                changed = true;
+            }
+        }
     }
-    if !removed_any {
+    if !changed {
         return Ok(None);
     }
     let text = toml::to_string(&value).map_err(|e| {
@@ -251,6 +280,76 @@ pub fn write_filtered_profile(
 
 pub fn generated_profile_path(root: &Path) -> PathBuf {
     root.join(".daybreak-launcher.me3")
+}
+
+/// Descarga el perfil oficial del repositorio y valida que sea TOML válido.
+pub async fn fetch_official_profile() -> AppResult<String> {
+    let client = reqwest::Client::builder()
+        .user_agent(format!("DaybreakLauncher/{}", env!("CARGO_PKG_VERSION")))
+        .timeout(std::time::Duration::from_secs(20))
+        .build()
+        .map_err(|e| AppError::http("No se pudo inicializar la descarga del perfil oficial", e))?;
+    let resp = client
+        .get(OFFICIAL_PROFILE_URL)
+        .send()
+        .await
+        .map_err(|e| AppError::http("No se pudo descargar el perfil oficial", e))?;
+    let status = resp.status();
+    if !status.is_success() {
+        return Err(AppError::new(
+            "download_error",
+            format!("El servidor respondió {status} al descargar el perfil oficial"),
+        ));
+    }
+    let text = resp
+        .text()
+        .await
+        .map_err(|e| AppError::http("No se pudo leer el perfil oficial descargado", e))?;
+    let table = toml::from_str::<toml::Table>(&text).map_err(|e| {
+        AppError::new(
+            "profile_error",
+            "El perfil oficial descargado no tiene un formato válido",
+        )
+        .with_detail(e.to_string())
+    })?;
+    if native_entries(&toml::Value::Table(table)).is_empty() {
+        return Err(AppError::new(
+            "profile_error",
+            "El perfil oficial descargado no contiene natives",
+        ));
+    }
+    Ok(text)
+}
+
+/// Reemplaza el perfil local por el oficial guardando antes una copia `.me3.bak`.
+pub fn install_official_profile(
+    root: &Path,
+    target: &Path,
+    text: &str,
+) -> AppResult<Option<PathBuf>> {
+    let backup = if target.is_file() {
+        let bak = target.with_extension("me3.bak");
+        std::fs::copy(target, &bak).map_err(|e| {
+            AppError::io("No se pudo guardar la copia de seguridad del perfil", e)
+        })?;
+        Some(bak)
+    } else {
+        None
+    };
+    std::fs::create_dir_all(root)
+        .map_err(|e| AppError::io("No se pudo preparar la carpeta de DAYBREAK", e))?;
+    let tmp = root.join(".daybreak-launcher-profile.new");
+    std::fs::write(&tmp, text)
+        .map_err(|e| AppError::io("No se pudo escribir el perfil oficial", e))?;
+    if target.exists() {
+        std::fs::remove_file(target)
+            .map_err(|e| AppError::io("No se pudo reemplazar el perfil actual", e))?;
+    }
+    if let Err(e) = std::fs::rename(&tmp, target) {
+        let _ = std::fs::remove_file(&tmp);
+        return Err(AppError::io("No se pudo instalar el perfil oficial", e));
+    }
+    Ok(backup)
 }
 
 #[cfg(test)]
@@ -360,6 +459,71 @@ path = 'mod'
         let packages = value.get("packages").and_then(|v| v.as_array()).unwrap();
         assert_eq!(packages.len(), 1);
         assert_eq!(value.get("savefile").and_then(|v| v.as_str()), Some("NR0000.db2"));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn deduplicates_repeated_natives_keeping_first() {
+        let dir = temp_dir("dedupe");
+        let profile = dir.join("profile.me3");
+        let text = format!(
+            "{}\n[[natives]]\npath = \"dll/UnlockTheFps.dll\"\nload_early = true\n",
+            PROFILE
+        );
+        std::fs::write(&profile, &text).unwrap();
+        let generated = write_filtered_profile(&dir, &profile, &[])
+            .unwrap()
+            .expect("debería generar un perfil temporal por el duplicado");
+        let out = std::fs::read_to_string(&generated).unwrap();
+        let value = toml::Value::Table(toml::from_str::<toml::Table>(&out).unwrap());
+        let natives = value.get("natives").and_then(|v| v.as_array()).unwrap();
+        let fps_entries: Vec<&toml::Value> = natives
+            .iter()
+            .filter(|n| {
+                n.get("path")
+                    .and_then(|v| v.as_str())
+                    .map(|p| norm_path(p) == "dll/UnlockTheFps.dll")
+                    .unwrap_or(false)
+            })
+            .collect();
+        assert_eq!(fps_entries.len(), 1);
+        // Nos quedamos con la primera aparición: la opcional sin load_early.
+        assert_eq!(
+            fps_entries[0].get("optional").and_then(|v| v.as_bool()),
+            Some(true)
+        );
+        assert!(fps_entries[0].get("load_early").is_none());
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn adds_load_early_to_seamless_when_missing() {
+        let dir = temp_dir("seamless-early");
+        let profile = dir.join("profile.me3");
+        let text = PROFILE.replace(
+            "path = 'SeamlessCoop/nrsc.dll'\nload_early = true",
+            "path = 'SeamlessCoop/nrsc.dll'",
+        );
+        std::fs::write(&profile, &text).unwrap();
+        let generated = write_filtered_profile(&dir, &profile, &[])
+            .unwrap()
+            .expect("debería generar un perfil temporal al faltar load_early");
+        let out = std::fs::read_to_string(&generated).unwrap();
+        let value = toml::Value::Table(toml::from_str::<toml::Table>(&out).unwrap());
+        let natives = value.get("natives").and_then(|v| v.as_array()).unwrap();
+        let seamless = natives
+            .iter()
+            .find(|n| {
+                n.get("path")
+                    .and_then(|v| v.as_str())
+                    .map(is_seamless)
+                    .unwrap_or(false)
+            })
+            .expect("debería estar la nativa de Seamless");
+        assert_eq!(
+            seamless.get("load_early").and_then(|v| v.as_bool()),
+            Some(true)
+        );
         let _ = std::fs::remove_dir_all(&dir);
     }
 }

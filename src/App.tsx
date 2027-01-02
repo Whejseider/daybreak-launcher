@@ -16,6 +16,7 @@ import {
   ModReport,
   ProfileMod,
   ProfileMods,
+  RestoreProfileResult,
   RuntimeStatus,
   UpdateProgress,
   UpdateSummary,
@@ -61,6 +62,16 @@ function formatPublishedDate(value: string | null | undefined): string {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "";
   return date.toLocaleDateString("es-AR", { day: "2-digit", month: "2-digit", year: "numeric" });
+}
+
+function formatEta(seconds: number): string {
+  if (!Number.isFinite(seconds) || seconds <= 0) return "0 s";
+  if (seconds < 60) return `${Math.ceil(seconds)} s`;
+  const mins = Math.floor(seconds / 60);
+  const secs = Math.round(seconds % 60);
+  if (mins < 60) return `${mins} min ${secs.toString().padStart(2, "0")} s`;
+  const hours = Math.floor(mins / 60);
+  return `${hours} h ${(mins % 60).toString().padStart(2, "0")} min`;
 }
 
 async function copyToClipboard(text: string): Promise<boolean> {
@@ -126,6 +137,12 @@ const Icon = {
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
       <path d="M21 12a9 9 0 1 1-2.64-6.36" />
       <path d="M21 3v6h-6" />
+    </svg>
+  ),
+  Search: () => (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="11" cy="11" r="7" />
+      <path d="m20 20-3.5-3.5" />
     </svg>
   ),
   Settings: () => (
@@ -304,6 +321,7 @@ export default function App() {
   const [busy, setBusy] = useState<BusyKind>("init");
   const [verifyProgress, setVerifyProgress] = useState<VerifyProgress | null>(null);
   const [updateProgress, setUpdateProgress] = useState<UpdateProgress | null>(null);
+  const [updateSpeed, setUpdateSpeed] = useState(0);
   const [banner, setBanner] = useState<Banner | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [manifestDraft, setManifestDraft] = useState("");
@@ -319,13 +337,17 @@ export default function App() {
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [confirmClose, setConfirmClose] = useState(false);
   const [closingGame, setClosingGame] = useState(false);
+  const [confirmRestoreProfile, setConfirmRestoreProfile] = useState(false);
+  const [profileRestoring, setProfileRestoring] = useState(false);
   const consoleLogRef = useRef<HTMLDivElement | null>(null);
   const mainColRef = useRef<HTMLDivElement | null>(null);
   const initStarted = useRef(false);
   const launcherCheckRef = useRef(false);
   const copiedTimer = useRef<number | null>(null);
   const confirmTimer = useRef<number | null>(null);
+  const restoreConfirmTimer = useRef<number | null>(null);
   const prevGameRunning = useRef(false);
+  const updateMeter = useRef({ lastBytes: 0, lastTime: 0, speed: 0 });
 
   const addLog = useCallback((level: LogEntry["level"], message: string) => {
     setLogs((prev) => [...prev.slice(-299), { time: nowTime(), level, message }]);
@@ -365,7 +387,34 @@ export default function App() {
 
   useEffect(() => {
     const unlisteners = [
-      listen<UpdateProgress>("update-progress", (event) => setUpdateProgress(event.payload)),
+      listen<UpdateProgress>("update-progress", (event) => {
+        const payload = event.payload;
+        setUpdateProgress(payload);
+        const now = performance.now();
+        const meter = updateMeter.current;
+        if (payload.phase === "done") {
+          updateMeter.current = { lastBytes: payload.bytes_done, lastTime: now, speed: 0 };
+          setUpdateSpeed(0);
+          return;
+        }
+        if (meter.lastTime === 0) {
+          updateMeter.current = { lastBytes: payload.bytes_done, lastTime: now, speed: 0 };
+          return;
+        }
+        const dt = (now - meter.lastTime) / 1000;
+        if (dt >= 0.15) {
+          const delta = payload.bytes_done - meter.lastBytes;
+          if (delta >= 0) {
+            const instant = delta / dt;
+            const smoothed = meter.speed > 0 ? meter.speed * 0.7 + instant * 0.3 : instant;
+            updateMeter.current = { lastBytes: payload.bytes_done, lastTime: now, speed: smoothed };
+            setUpdateSpeed(smoothed);
+          } else {
+            updateMeter.current = { lastBytes: payload.bytes_done, lastTime: now, speed: 0 };
+            setUpdateSpeed(0);
+          }
+        }
+      }),
       listen<VerifyProgress>("verify-progress", (event) => setVerifyProgress(event.payload)),
     ];
     return () => {
@@ -446,6 +495,7 @@ export default function App() {
     return () => {
       if (copiedTimer.current) window.clearTimeout(copiedTimer.current);
       if (confirmTimer.current) window.clearTimeout(confirmTimer.current);
+      if (restoreConfirmTimer.current) window.clearTimeout(restoreConfirmTimer.current);
     };
   }, []);
 
@@ -657,6 +707,7 @@ export default function App() {
         if (logMessage) addLog("info", logMessage);
         await refreshInstall();
         await refreshProfileMods();
+        void refreshDiagnostics();
         setModReport((prev) => (prev ? null : prev));
         setModError(null);
         setBusy(null);
@@ -670,7 +721,7 @@ export default function App() {
         return null;
       }
     },
-    [addLog, checkModFor, refreshInstall, refreshProfileMods, showError]
+    [addLog, checkModFor, refreshDiagnostics, refreshInstall, refreshProfileMods, showError]
   );
 
   // Inicialización
@@ -789,6 +840,7 @@ export default function App() {
       setConfig(saved);
       setReport(det.report);
       await refreshProfileMods();
+      void refreshDiagnostics();
       addLog("ok", "Detección automática completada");
       setBusy(null);
       if (saved.daybreak_dir && saved.manifest_url) {
@@ -864,6 +916,8 @@ export default function App() {
       current_file: "",
     });
     addLog("info", "Iniciando actualización del mod...");
+    updateMeter.current = { lastBytes: 0, lastTime: 0, speed: 0 };
+    setUpdateSpeed(0);
     try {
       const summary = await invoke<UpdateSummary>("apply_updates");
       addLog(
@@ -876,11 +930,13 @@ export default function App() {
         detail: `Versión ${summary.version}: ${summary.updated_files} archivos actualizados (${formatBytes(summary.downloaded_bytes)}).`,
       });
       setUpdateProgress(null);
+      setUpdateSpeed(0);
       await checkModFor(config);
       return true;
     } catch (err) {
       const parts = errorToParts(err);
       setUpdateProgress(null);
+      setUpdateSpeed(0);
       setBanner({
         kind: "error",
         message: "La actualización no se completó",
@@ -1032,6 +1088,37 @@ export default function App() {
     }
   };
 
+  const handleRestoreProfile = async () => {
+    if (!config || profileRestoring || modsBusy) return;
+    if (!confirmRestoreProfile) {
+      setConfirmRestoreProfile(true);
+      if (restoreConfirmTimer.current) window.clearTimeout(restoreConfirmTimer.current);
+      restoreConfirmTimer.current = window.setTimeout(() => setConfirmRestoreProfile(false), 4500);
+      return;
+    }
+    if (restoreConfirmTimer.current) window.clearTimeout(restoreConfirmTimer.current);
+    setConfirmRestoreProfile(false);
+    setProfileRestoring(true);
+    try {
+      const res = await invoke<RestoreProfileResult>("restore_official_profile");
+      setConfig(res.config);
+      addLog("ok", "Perfil .me3 restaurado desde el repositorio.");
+      setBanner({
+        kind: "success",
+        message: "Perfil oficial restaurado",
+        detail: res.backup_path
+          ? `Se guardó una copia del perfil anterior en ${res.backup_path}.`
+          : "Se instaló el perfil oficial de Daybreak.",
+      });
+      await refreshProfileMods();
+      void refreshDiagnostics();
+    } catch (err) {
+      showError("No se pudo restaurar el perfil oficial", err);
+    } finally {
+      setProfileRestoring(false);
+    }
+  };
+
   const handleOpenDiagnostics = async () => {
     await refreshDiagnostics();
     await refreshRuntime();
@@ -1078,6 +1165,41 @@ export default function App() {
       showError("No se pudo abrir la carpeta", err);
     }
   };
+
+  // Atajos de teclado: Enter para jugar / cerrar juego y Escape para cerrar modales.
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        if (whatsNewOpen) {
+          setWhatsNewOpen(false);
+          e.preventDefault();
+        } else if (diagnosticsOpen) {
+          setDiagnosticsOpen(false);
+          e.preventDefault();
+        } else if (settingsOpen) {
+          setSettingsOpen(false);
+          e.preventDefault();
+        }
+        return;
+      }
+      if (e.key !== "Enter") return;
+      if (whatsNewOpen || diagnosticsOpen || settingsOpen) return;
+      if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      const active = document.activeElement;
+      const tag = active?.tagName?.toLowerCase() ?? "";
+      if (tag === "input" || tag === "textarea" || tag === "select" || tag === "button" || tag === "a") {
+        return;
+      }
+      e.preventDefault();
+      if (runtime.game_running) {
+        void handleCloseGame();
+      } else if (installOk) {
+        void handleLaunch();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  });
 
   const installOk = !!report && report.game.valid && report.daybreak.valid && report.me3.valid;
   const modPending = !!modReport && (!modReport.up_to_date || !modReport.base_ok);
@@ -1204,8 +1326,8 @@ export default function App() {
           </div>
           <div className="hero-actions">
             <button className="btn btn-ghost" onClick={handleDetect} disabled={isBusy} type="button">
-              <Icon.Refresh />
-              Detectar rutas
+              <Icon.Search />
+              Buscar instalación
             </button>
           </div>
         </section>
@@ -1367,7 +1489,10 @@ export default function App() {
                 />
               </div>
               <div className="path-block">
-                <span className="path-label">me3.exe</span>
+                <span className="path-label">
+                  me3.exe
+                  {diagnostics?.me3_version && <span className="inline-version">v{diagnostics.me3_version}</span>}
+                </span>
                 <PathRow
                   value={report?.me3.path || config?.me3_path}
                   placeholder="No se encontró me3.exe"
@@ -1510,6 +1635,13 @@ export default function App() {
                   </div>
                   <div className="progress-sub">
                     {updateProgress.files_done}/{updateProgress.files_total} archivos · {updatePercent.toFixed(0)}%
+                    {updateSpeed > 0 && updateProgress.bytes_total > 0
+                      ? ` · ${formatBytes(updateSpeed)}/s${
+                          updateProgress.bytes_total > updateProgress.bytes_done
+                            ? ` · faltan ${formatEta((updateProgress.bytes_total - updateProgress.bytes_done) / updateSpeed)}`
+                            : ""
+                        }`
+                      : ""}
                   </div>
                 </div>
               )}
@@ -1602,6 +1734,22 @@ export default function App() {
                   ) : (
                     <div className="inline-note">Este perfil no tiene mods opcionales para activar o desactivar.</div>
                   )}
+
+                  <div className="profile-tools">
+                    <div className="profile-tools-copy">
+                      <strong>¿Problemas con el perfil .me3?</strong>
+                      <span>Restaurá el perfil oficial que funciona desde el repositorio. Se guarda una copia .bak del actual.</span>
+                    </div>
+                    <button
+                      className={`btn btn-sm ${confirmRestoreProfile ? "btn-primary" : "btn-ghost"}`}
+                      onClick={handleRestoreProfile}
+                      disabled={profileRestoring || modsBusy !== null || busy !== null}
+                      type="button"
+                    >
+                      <Icon.Download />
+                      {profileRestoring ? "Restaurando…" : confirmRestoreProfile ? "¿Seguro? Reemplazar" : "Restaurar perfil"}
+                    </button>
+                  </div>
 
                   <div className="base-note">
                     <span className="dot-sep" />
@@ -1818,7 +1966,13 @@ export default function App() {
               {diagnostics && (
                 <div className="diag-paths">
                   <div><span>Perfil</span><code>{diagnostics.profile_path ?? "—"}</code></div>
-                  <div><span>me3</span><code>{diagnostics.me3_path ?? "—"}</code></div>
+                  <div>
+                    <span>me3</span>
+                    <code>
+                      {diagnostics.me3_path ?? "—"}
+                      {diagnostics.me3_version ? ` · me3 ${diagnostics.me3_version}` : ""}
+                    </code>
+                  </div>
                   <div>
                     <span>Mods desactivados</span>
                     <code>{diagnostics.disabled_natives.length > 0 ? diagnostics.disabled_natives.join(", ") : "ninguno"}</code>

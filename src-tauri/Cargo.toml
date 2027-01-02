@@ -1,6 +1,6 @@
 [package]
 name = "daybreak-launcher"
-version = "0.2.3"
+version = "0.2.4"
 description = "Launcher para DAYBREAK + Skin Overhaul"
 authors = ["Whejseider"]
 edition = "2021"

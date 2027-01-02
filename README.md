@@ -5,9 +5,9 @@ Launcher de escritorio para **DAYBREAK 2.1.9 Hotfix-1 + Skin Overhaul** (ELDEN R
 ## Qué hace
 
 - Detecta automáticamente (o permite elegir a mano):
-  - La carpeta del juego `ELDEN RING NIGHTREIGN` (bibliotecas de Steam en Windows; en Linux también rutas de desarrollo).
-  - La carpeta de DAYBREAK (perfil `.me3`, carpeta `mod/` y natives requeridos por el perfil).
-  - `me3.exe` (Mod Engine 3).
+  - La carpeta del juego `ELDEN RING NIGHTREIGN`: bibliotecas de Steam (registro HKCU/HKLM, `libraryfolders.vdf` moderno y viejo, rutas típicas en todas las unidades), rutas conocidas y un escaneo acotado de respaldo por si está en otro disco o en una carpeta con nombre raro.
+  - La carpeta de DAYBREAK: la busca por su perfil `.me3` (también junto a la carpeta del juego o adentro) y por nombres habituales, con escaneo de respaldo.
+  - `me3.exe` (Mod Engine 3): rutas típicas, `PATH`, junto a DAYBREAK y escaneo acotado de respaldo; muestra la versión instalada.
 - Verifica la instalación:
   - Juego: `nightreign.exe`, `regulation.bin`, `data0.bhd`.
   - DAYBREAK: perfil `.me3`, natives obligatorios, paquete `mod` y archivos/carpetas base.
@@ -25,6 +25,8 @@ Launcher de escritorio para **DAYBREAK 2.1.9 Hotfix-1 + Skin Overhaul** (ELDEN R
   - Estado del juego en vivo y botón **Cerrar juego** con confirmación; el launcher se minimiza automáticamente al jugar (se puede desactivar).
   - Comprueba si Steam está abierto, ofrece abrirlo o lo inicia automáticamente antes de lanzar.
 - **Mods opcionales del perfil `.me3`**: interruptores para Seamless Coop, Unlock The FPS, FPS/FOV y Ultrawide Fix sin editar archivos (se genera un perfil temporal con las nativas desactivadas). Incluye **Modo seguro** para apagar Seamless Coop y los opcionales de un clic.
+  - Al lanzar también se normaliza el perfil temporal: se quitan nativas duplicadas (queda la primera aparición) y se asegura `load_early = true` en Seamless Coop.
+  - Botón **«Restaurar perfil»**: descarga el perfil oficial que funciona desde `profiles/daybreak-2.1.9-hotfix-1.me3` en el repo y guarda una copia `.me3.bak` del perfil anterior.
 - **Actualizar y jugar**: si el mod tiene cambios pendientes, descarga solo lo necesario y lanza el juego en un solo paso.
 - **Diagnóstico**: ventana con estado de juego/Steam/launcher, logs, crash dumps de Seamless Coop y botones para abrir/copiar archivos; los errores de lanzamiento incluyen acciones rápidas.
 - Al actualizarse el launcher muestra un cartel con las novedades de la versión (también accesible desde Configuración → «Novedades»).
@@ -103,7 +105,7 @@ El script:
 3. Crear y pushear el tag:
 
 ```bash
-git tag app-v0.2.3 && git push origin app-v0.2.3
+git tag app-v0.2.4 && git push origin app-v0.2.4
 ```
 
 Las notas de `latest.json` se toman de la sección correspondiente en `CHANGELOG.md`. Además, el frontend muestra el cartel de novedades según `src/whatsNew.ts`.

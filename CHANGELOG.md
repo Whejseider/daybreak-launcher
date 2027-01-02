@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.2.4
+
+- Detección automática mejorada: Steam desde registro HKCU/HKLM y todas las unidades; `libraryfolders.vdf` moderno y viejo; búsqueda de `nightreign.exe` en rutas conocidas y escaneo acotado de respaldo en otros discos y carpetas del usuario.
+- DAYBREAK se detecta por perfil `.me3` (incluidos hermanos/subcarpetas de la carpeta del juego) con escaneo acotado de respaldo; `me3.exe` se busca en más rutas y con escaneo de respaldo.
+- Botón «Buscar instalación» y mensajes de ayuda más claros cuando no se encuentra algo.
+- Indicador de velocidad de descarga y tiempo restante en la actualización del mod.
+- Atajos de teclado: Enter para jugar/cerrar juego y Escape para cerrar modales.
+- Versión de me3 visible en la tarjeta de DAYBREAK y en Diagnóstico.
+- Perfil oficial en `profiles/daybreak-2.1.9-hotfix-1.me3` y botón «Restaurar perfil» en Mods opcionales: descarga el perfil del repo y guarda una copia `.me3.bak` del actual.
+- Al lanzar, el launcher normaliza el perfil en un archivo temporal: quita nativas duplicadas (se queda con la primera) y garantiza `load_early = true` en Seamless Coop sin tocar el `.me3` original.
+- Diagnóstico ahora también busca el log de me3 de los lanzamientos con perfil temporal (`.daybreak-launcher`).
+
 ## 0.2.3
 
 - Nueva interfaz: jerarquía más clara, estado general arriba, acción principal «Jugar» en la columna derecha, tarjetas de instalación limpias y consola de actividad integrada.
