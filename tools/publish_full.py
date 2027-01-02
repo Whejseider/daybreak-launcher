@@ -448,6 +448,8 @@ def main():
                 )
                 if existing.get(part_name) == zip_size:
                     print(f"  {part_name} ya existe en el release con el mismo tamaño; se omite la subida.", flush=True)
+                    if not args.keep_parts:
+                        dst.unlink(missing_ok=True)
                     continue
                 clobber = part_name in existing
                 if clobber:
@@ -458,6 +460,9 @@ def main():
                     f"  {part_name} subido ({zip_size / (1024**2):.1f} MiB, sha256 {zip_digest[:12]}...).",
                     flush=True,
                 )
+                if not args.keep_parts:
+                    # Borrar apenas sube: si no, en /tmp (tmpfs) se acumulan todas las partes.
+                    dst.unlink(missing_ok=True)
         finally:
             if args.keep_parts:
                 print(f"--keep-parts: las partes quedan en {workdir}", flush=True)
