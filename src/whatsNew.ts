@@ -10,6 +10,17 @@ export interface WhatsNewEntry {
  */
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
+    version: "0.3.0",
+    title: "Novedades de la v0.3.0",
+    items: [
+      "Nueva tarjeta «Instalación completa»: el launcher ahora puede revisar y reparar toda la instalación de DAYBREAK (dlls, herramientas, Seamless Coop y todo `mod/`) desde un snapshot completo guardado en GitHub. Si un amigo borró un archivo base como `UnlockTheFps.dll`, ya no hace falta reinstalar todo a mano.",
+      "La reparación descarga solo las partes que faltan o están distintas, verifica cada archivo por SHA-256, conserva tus `.ini` y tu perfil `.me3` si ya existen, y respalda lo reemplazado en `.daybreak-backup/`.",
+      "«Reparar y jugar»: si falta algo de la instalación completa, el botón principal repara primero, después aplica el parche de skins y recién ahí lanza el juego.",
+      "Diagnóstico más útil: ahora muestra el estado del snapshot completo y la lista exacta de archivos faltantes o distintos, para copiarla y pedir ayuda sin adivinar.",
+      "Interfaz renovada: fondo atmosférico estilo Nightreign (árbol gigante, luna y siluetas), botones más grandes y legibles, paneles con más contraste y un resumen de estado siempre visible (Juego · DAYBREAK + me3 · Mod · Completa).",
+    ],
+  },
+  {
     version: "0.2.4",
     title: "Novedades de la v0.2.4",
     items: [

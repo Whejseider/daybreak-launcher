@@ -3,6 +3,7 @@ export interface Config {
   daybreak_dir: string | null;
   me3_path: string | null;
   manifest_url: string;
+  full_manifest_url: string;
   auto_update: boolean;
   disabled_natives: string[];
   minimize_on_launch: boolean;
@@ -58,6 +59,47 @@ export interface Diagnostics {
   game_dir: string | null;
   disabled_natives: string[];
   safe_mode: boolean;
+  full_snapshot_version: string | null;
+  full_missing_count: number | null;
+  full_mismatched_count: number | null;
+  full_sample: string[];
+}
+
+export interface FullReport {
+  version: string;
+  name: string;
+  published_at: string | null;
+  files_total: number;
+  files_ok: number;
+  missing_count: number;
+  mismatched_count: number;
+  bytes_total: number;
+  bytes_to_repair: number;
+  parts_total: number;
+  parts_needed: number[];
+  part_bytes_to_download: number;
+  sample_files: FileNeed[];
+  checked_hashes: boolean;
+  up_to_date: boolean;
+}
+
+export interface FullRepairProgress {
+  phase: string;
+  bytes_done: number;
+  bytes_total: number;
+  files_done: number;
+  files_total: number;
+  parts_done: number;
+  parts_total: number;
+  current_file: string;
+}
+
+export interface FullRepairSummary {
+  version: string;
+  repaired_files: number;
+  downloaded_bytes: number;
+  parts_downloaded: number;
+  backup_path: string | null;
 }
 
 export interface GameCheck {

@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.0
+
+- Nueva tarjeta «Instalación completa»: revisión y reparación de **toda** la instalación de DAYBREAK (dlls, `tools/`, Seamless Coop y todo `mod/`) desde un snapshot completo versionado en GitHub Releases (`full-manifest.json`, partes ZIP verificadas por SHA-256). Pensado para cuando un amigo borra un archivo base (por ejemplo `UnlockTheFps.dll`) que el parche incremental nunca incluía.
+- La reparación descarga solo las partes necesarias, verifica cada archivo extraído por SHA-256, conserva `.ini` y perfil `.me3` existentes (se restauran solo si faltan) y guarda lo reemplazado en `.daybreak-backup/`.
+- «Reparar y jugar»: el botón principal primero repara la instalación completa, después aplica el parche de skins pendiente y por último lanza el juego.
+- Diagnóstico: nueva sección «Instalación completa» con versión del snapshot, conteos y lista exacta de faltantes/distintos; también va al texto copiable.
+- Interfaz: fondo atmosférico estilo Nightreign en SVG (árbol gigante, luna, montañas y siluetas), paneles más opacos y con más contraste, botones más grandes y legibles, chips de resumen siempre visibles en el héroe (Juego · DAYBREAK + me3 · Mod · Completa).
+- Nuevo publicador `tools/publish_full.py` para generar y subir el snapshot completo a GitHub Releases por partes.
+
 ## 0.2.4
 
 - Detección automática mejorada: Steam desde registro HKCU/HKLM y todas las unidades; `libraryfolders.vdf` moderno y viejo; búsqueda de `nightreign.exe` en rutas conocidas y escaneo acotado de respaldo en otros discos y carpetas del usuario.

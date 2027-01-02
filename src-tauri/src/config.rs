@@ -6,8 +6,15 @@ use std::sync::Mutex;
 pub const DEFAULT_MANIFEST_URL: &str =
     "https://raw.githubusercontent.com/Whejseider/daybreak-launcher/main/manifest.json";
 
+pub const DEFAULT_FULL_MANIFEST_URL: &str =
+    "https://raw.githubusercontent.com/Whejseider/daybreak-launcher/main/full-manifest.json";
+
 fn default_auto_update() -> bool {
     true
+}
+
+fn default_full_manifest_url() -> String {
+    DEFAULT_FULL_MANIFEST_URL.to_string()
 }
 
 fn default_minimize_on_launch() -> bool {
@@ -21,6 +28,8 @@ pub struct Config {
     pub daybreak_dir: Option<String>,
     pub me3_path: Option<String>,
     pub manifest_url: String,
+    #[serde(default = "default_full_manifest_url")]
+    pub full_manifest_url: String,
     #[serde(default = "default_auto_update")]
     pub auto_update: bool,
     /// Nativas del perfil .me3 que el usuario desactivó desde el launcher.
@@ -38,6 +47,7 @@ impl Default for Config {
             daybreak_dir: None,
             me3_path: None,
             manifest_url: DEFAULT_MANIFEST_URL.to_string(),
+            full_manifest_url: DEFAULT_FULL_MANIFEST_URL.to_string(),
             auto_update: true,
             disabled_natives: Vec::new(),
             minimize_on_launch: true,
@@ -51,6 +61,10 @@ impl Config {
         self.daybreak_dir = clean_opt(self.daybreak_dir);
         self.me3_path = clean_opt(self.me3_path);
         self.manifest_url = self.manifest_url.trim().to_string();
+        self.full_manifest_url = self.full_manifest_url.trim().to_string();
+        if self.full_manifest_url.is_empty() {
+            self.full_manifest_url = DEFAULT_FULL_MANIFEST_URL.to_string();
+        }
         let mut seen = std::collections::HashSet::new();
         self.disabled_natives = self
             .disabled_natives
@@ -62,19 +76,23 @@ impl Config {
     }
 
     pub fn validate(&self) -> AppResult<()> {
-        if !self.manifest_url.is_empty() {
-            let url = url::Url::parse(&self.manifest_url).map_err(|e| {
-                AppError::new(
-                    "config_error",
-                    "La URL del manifiesto no es válida",
-                )
-                .with_detail(e.to_string())
-            })?;
-            if url.scheme() != "https" && url.scheme() != "http" {
-                return Err(AppError::new(
-                    "config_error",
-                    "La URL del manifiesto debe empezar con https://",
-                ));
+        for (label, value) in [
+            ("La URL del manifiesto no es válida", &self.manifest_url),
+            (
+                "La URL del manifiesto de instalación completa no es válida",
+                &self.full_manifest_url,
+            ),
+        ] {
+            if !value.is_empty() {
+                let url = url::Url::parse(value).map_err(|e| {
+                    AppError::new("config_error", label).with_detail(e.to_string())
+                })?;
+                if url.scheme() != "https" && url.scheme() != "http" {
+                    return Err(AppError::new(
+                        "config_error",
+                        "La URL del manifiesto debe empezar con https://",
+                    ));
+                }
             }
         }
         Ok(())

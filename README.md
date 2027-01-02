@@ -19,6 +19,11 @@ Launcher de escritorio para **DAYBREAK 2.1.9 Hotfix-1 + Skin Overhaul** (ELDEN R
 - Actualiza de forma incremental:
   - Descarga **solo** los archivos faltantes o distintos (4 descargas en paralelo, reintentos, archivo temporal, verificación SHA-256 y reemplazo atómico).
   - Muestra progreso en tiempo real.
+- **Instalación completa (snapshot)**: además del parche incremental, el launcher puede revisar y reparar **toda** la carpeta de DAYBREAK (dlls, `tools/`, Seamless Coop y todo `mod/`) desde un snapshot versionado en GitHub Releases (`full-manifest.json` + partes ZIP).
+  - Sirve para cuando falta un archivo base que el parche nunca incluyó (por ejemplo `dll/UnlockTheFps.dll`) o para igualar la instalación de un amigo a la copia de referencia.
+  - Solo descarga las partes que contienen archivos faltantes/distintos; verifica cada archivo extraído por SHA-256; conserva tus `.ini` y tu perfil `.me3` si ya existen; respalda lo reemplazado en `.daybreak-backup/`.
+  - «Reparar y jugar» encadena: reparación completa → parche de skins → lanzamiento.
+  - Diagnóstico: muestra la versión del snapshot, los conteos y la lista exacta de faltantes/distintos.
 - Inicia el juego con `me3 launch` (sin depender del `.bat` con rutas fijas), comprueba que `nightreign.exe` aparezca **y se mantenga abierto** antes de confirmar «Juego iniciado».
   - Si el juego se cierra a los pocos segundos, avisa del error e indica el último log de me3 y, si lo hay, el crash dump de Seamless Coop (`nrsc.dll`).
   - Guarda la salida de me3 en `me3-launch.log` (en la carpeta de logs del launcher) y avisa si el juego ya está en ejecución.
@@ -72,6 +77,21 @@ El script:
 `manifest.json` queda servido automáticamente en:
 `https://raw.githubusercontent.com/Whejseider/daybreak-launcher/main/manifest.json`
 (es la URL por defecto del launcher; también se puede cambiar desde Configuración).
+
+## Publicar el snapshot completo
+
+Para publicar **toda** la instalación de referencia (no solo el parche):
+
+```bash
+# Probar sin subir nada
+python tools/publish_full.py --source "C:\daybreak" --version 2027.01.02-full1 --dry-run
+
+# Publicar de verdad (partes ZIP de hasta 384 MiB en un release full-<version>, y full-manifest.json)
+python tools/publish_full.py --source "C:\daybreak" --version 2027.01.02-full1
+```
+
+El script excluye logs, crash dumps y archivos `.bak`, marca `.ini` y el perfil `.me3` como `preserve_if_exists`, sube solo las partes nuevas (reanudable por nombre+tamaño) y commitea `full-manifest.json`, servido en:
+`https://raw.githubusercontent.com/Whejseider/daybreak-launcher/main/full-manifest.json`
 
 ## Autoactualización del launcher
 

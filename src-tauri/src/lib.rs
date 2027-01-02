@@ -1,6 +1,7 @@
 mod config;
 mod detect;
 mod error;
+mod full_bundle;
 mod launch;
 mod logging;
 mod manifest;
@@ -12,6 +13,7 @@ mod verify;
 use config::{Config, ConfigState};
 use detect::{Detection, InstallReport};
 use error::{AppError, AppResult};
+use full_bundle::{FullReport, FullRepairSummary};
 use launch::LaunchResult;
 use manifest::fetch_manifest;
 use profile::ProfileMods;
@@ -63,6 +65,10 @@ struct Diagnostics {
     game_dir: Option<String>,
     disabled_natives: Vec<String>,
     safe_mode: bool,
+    full_snapshot_version: Option<String>,
+    full_missing_count: Option<usize>,
+    full_mismatched_count: Option<usize>,
+    full_sample: Vec<String>,
 }
 
 fn path_of(v: &Option<String>) -> Option<PathBuf> {
@@ -250,6 +256,130 @@ async fn apply_updates(
 }
 
 #[tauri::command]
+async fn check_full_install(
+    app: AppHandle,
+    state: State<'_, ConfigState>,
+    force_hash: Option<bool>,
+) -> AppResult<FullReport> {
+    let cfg = state.get();
+    let root = path_of(&cfg.daybreak_dir)
+        .ok_or_else(|| AppError::new("not_configured", "Selecciona primero la carpeta de DAYBREAK"))?;
+    let manifest = full_bundle::fetch_full_manifest(&cfg.full_manifest_url).await?;
+    logging::info(&format!(
+        "Revisando instalación completa en {} contra {} (snapshot {})",
+        root.display(),
+        cfg.full_manifest_url,
+        manifest.version
+    ));
+    let check_hashes = force_hash.unwrap_or(false);
+    let app_clone = app.clone();
+    let report = tauri::async_runtime::spawn_blocking(move || {
+        let app_inner = app_clone;
+        let plan = full_bundle::build_plan(&root, &manifest, check_hashes, move |done, total, current| {
+            if done == 0 || done % 250 == 0 || done == total {
+                let _ = app_inner.emit(
+                    "verify-progress",
+                    VerifyEvent {
+                        done,
+                        total,
+                        current,
+                    },
+                );
+            }
+        })?;
+        Ok::<FullReport, AppError>(plan.report)
+    })
+    .await
+    .map_err(|e| {
+        AppError::new("internal_error", "Se interrumpió la revisión de la instalación completa")
+            .with_detail(e.to_string())
+    })??;
+    if let Some(parent) = state.path.parent() {
+        let cache_path = parent.join("full-report-cache.json");
+        if let Err(e) = full_bundle::save_last_report(&cache_path, &report) {
+            logging::warn(&format!("No se pudo guardar el último reporte completo: {e}"));
+        }
+    }
+    logging::info(&format!(
+        "Instalación completa{}: {}/{} ok, {} faltantes, {} distintos, {} partes a descargar",
+        if report.checked_hashes {
+            " (SHA-256)"
+        } else {
+            " (rápida)"
+        },
+        report.files_ok,
+        report.files_total,
+        report.missing_count,
+        report.mismatched_count,
+        report.parts_needed.len()
+    ));
+    Ok(report)
+}
+
+#[tauri::command]
+async fn repair_full_install(
+    app: AppHandle,
+    state: State<'_, ConfigState>,
+    force_hash: Option<bool>,
+) -> AppResult<FullRepairSummary> {
+    let cfg = state.get();
+    let root = path_of(&cfg.daybreak_dir)
+        .ok_or_else(|| AppError::new("not_configured", "Selecciona primero la carpeta de DAYBREAK"))?;
+    let manifest = full_bundle::fetch_full_manifest(&cfg.full_manifest_url).await?;
+    let check_hashes = force_hash.unwrap_or(false);
+    let app_clone = app.clone();
+    let root_clone = root.clone();
+    let manifest_clone = manifest.clone();
+    let plan = tauri::async_runtime::spawn_blocking(move || {
+        let app_inner = app_clone;
+        full_bundle::build_plan(
+            &root_clone,
+            &manifest_clone,
+            check_hashes,
+            move |done, total, current| {
+                if done == 0 || done % 250 == 0 || done == total {
+                    let _ = app_inner.emit(
+                        "verify-progress",
+                        VerifyEvent {
+                            done,
+                            total,
+                            current,
+                        },
+                    );
+                }
+            },
+        )
+    })
+    .await
+    .map_err(|e| {
+        AppError::new(
+            "internal_error",
+            "Se interrumpió la revisión previa a la reparación completa",
+        )
+        .with_detail(e.to_string())
+    })??;
+    logging::info(&format!(
+        "Reparación completa: {} archivos a restaurar en {} partes (snapshot {})",
+        plan.files.len(),
+        plan.report.parts_needed.len(),
+        manifest.version
+    ));
+    let summary = full_bundle::repair_with_plan(app, root, manifest, plan).await?;
+    logging::info(&format!(
+        "Reparación completa lista: {} archivos, {} partes, {} bytes{}",
+        summary.repaired_files,
+        summary.parts_downloaded,
+        summary.downloaded_bytes,
+        summary
+            .backup_path
+            .as_ref()
+            .map(|b| format!(" (respaldo en {b})"))
+            .unwrap_or_default()
+    ));
+    Ok(summary)
+}
+
+#[tauri::command]
 async fn launch_game(state: State<'_, ConfigState>) -> AppResult<LaunchResult> {
     let cfg = state.get();
     let res = launch::launch_game(&cfg).await;
@@ -398,6 +528,10 @@ fn get_diagnostics(state: State<'_, ConfigState>) -> Diagnostics {
     let profile_name = profile_path
         .as_ref()
         .and_then(|p| p.file_name().map(|n| n.to_string_lossy().to_string()));
+    let full_report = state
+        .path
+        .parent()
+        .and_then(|parent| full_bundle::load_last_report(&parent.join("full-report-cache.json")));
     Diagnostics {
         launcher_version: env!("CARGO_PKG_VERSION").to_string(),
         launcher_log: logging::log_path().map(|p| p.to_string_lossy().to_string()),
@@ -420,6 +554,19 @@ fn get_diagnostics(state: State<'_, ConfigState>) -> Diagnostics {
         game_dir: cfg.game_dir.clone(),
         disabled_natives: cfg.disabled_natives.clone(),
         safe_mode,
+        full_snapshot_version: full_report.as_ref().map(|r| r.version.clone()),
+        full_missing_count: full_report.as_ref().map(|r| r.missing_count),
+        full_mismatched_count: full_report.as_ref().map(|r| r.mismatched_count),
+        full_sample: full_report
+            .as_ref()
+            .map(|r| {
+                r.sample_files
+                    .iter()
+                    .take(10)
+                    .map(|f| f.path.clone())
+                    .collect()
+            })
+            .unwrap_or_default(),
     }
 }
 
@@ -472,6 +619,8 @@ pub fn run() {
             check_install,
             check_mod,
             apply_updates,
+            check_full_install,
+            repair_full_install,
             launch_game,
             get_runtime_status,
             close_game,

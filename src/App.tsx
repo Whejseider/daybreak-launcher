@@ -10,6 +10,9 @@ import {
   Config,
   Detection,
   Diagnostics,
+  FullReport,
+  FullRepairProgress,
+  FullRepairSummary,
   InstallReport,
   LaunchResult,
   LogEntry,
@@ -38,7 +41,7 @@ const LAUNCH_ERROR_CODES = new Set([
   "close_failed",
 ]);
 
-type BusyKind = "init" | "detect" | "save" | "verify" | "update" | "launch" | null;
+type BusyKind = "init" | "detect" | "save" | "verify" | "update" | "launch" | "full-check" | "full-repair" | null;
 type LauncherUpdateStatus = "idle" | "checking" | "available" | "up-to-date" | "downloading" | "installing" | "error";
 
 interface Banner {
@@ -109,6 +112,14 @@ function diagnosticsToText(d: Diagnostics | null): string {
     `Perfil: ${d.profile_path ?? "—"}`,
     `Modo seguro: ${d.safe_mode ? "sí" : "no"}`,
     `Mods desactivados: ${d.disabled_natives.length > 0 ? d.disabled_natives.join(", ") : "ninguno"}`,
+    `Snapshot completo: ${d.full_snapshot_version ?? "sin revisar"}${
+      d.full_snapshot_version
+        ? ` (${d.full_missing_count ?? 0} faltantes, ${d.full_mismatched_count ?? 0} distintos)`
+        : ""
+    }`,
+    ...(d.full_sample.length > 0
+      ? [`Instalación completa — faltantes/distintos (muestra): ${d.full_sample.join(", ")}`]
+      : []),
     `Log del launcher: ${d.launcher_log ?? "—"}`,
     `Salida de me3: ${d.me3_output_log}`,
     `Último log de me3: ${d.latest_me3_log ?? "—"}`,
@@ -222,7 +233,101 @@ const Icon = {
       <path d="m9.5 14.5 4.2-4.2" />
     </svg>
   ),
+  Layers: () => (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <path d="m12 3 9 4.8-9 4.8-9-4.8L12 3Z" />
+      <path d="m3 12.4 9 4.8 9-4.8" />
+      <path d="m3 16.6 9 4.8 9-4.8" />
+    </svg>
+  ),
 };
+
+const BG_STARS = Array.from({ length: 110 }, (_, i) => ({
+  x: (i * 97 + 53) % 1200,
+  y: (i * 57 + 29) % 430,
+  r: i % 11 === 0 ? 1.9 : i % 5 === 0 ? 1.4 : 0.9,
+  o: 0.25 + ((i * 37) % 60) / 100,
+}));
+
+const BG_EMBERS = Array.from({ length: 46 }, (_, i) => ({
+  x: 80 + ((i * 83) % 1060),
+  y: 300 + ((i * 71) % 330),
+  r: 1 + (i % 3),
+  o: 0.25 + ((i * 29) % 55) / 100,
+}));
+
+/**
+ * Fondo atmosférico estilo Nightreign dibujado en SVG (árbol gigante, luna,
+ * montañas y siluetas). Vive detrás de la interfaz con un velo oscuro para
+ * que el texto siempre se lea bien.
+ */
+function BackgroundArt() {
+  return (
+    <svg className="bg-art" viewBox="0 0 1200 675" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id="bgSky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#0a1024" />
+          <stop offset="0.45" stopColor="#141b36" />
+          <stop offset="0.78" stopColor="#2a2440" />
+          <stop offset="1" stopColor="#3d2b3d" />
+        </linearGradient>
+        <radialGradient id="bgTreeGlow" cx="0.5" cy="0.42" r="0.55">
+          <stop offset="0" stopColor="#ffd98f" stopOpacity="0.5" />
+          <stop offset="0.55" stopColor="#f2a94e" stopOpacity="0.18" />
+          <stop offset="1" stopColor="#f2a94e" stopOpacity="0" />
+        </radialGradient>
+        <linearGradient id="bgFade" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#05070d" stopOpacity="0.25" />
+          <stop offset="0.55" stopColor="#05070d" stopOpacity="0.45" />
+          <stop offset="1" stopColor="#05070d" stopOpacity="0.82" />
+        </linearGradient>
+        <filter id="bgSoft" x="-40%" y="-40%" width="180%" height="180%">
+          <feGaussianBlur stdDeviation="16" />
+        </filter>
+      </defs>
+
+      <rect width="1200" height="675" fill="url(#bgSky)" />
+      {BG_STARS.map((s, i) => (
+        <circle key={`star-${i}`} cx={s.x} cy={s.y} r={s.r} fill="#ffffff" opacity={s.o} />
+      ))}
+      <circle cx="1015" cy="92" r="86" fill="#f4ecd2" opacity="0.14" filter="url(#bgSoft)" />
+      <circle cx="1015" cy="92" r="40" fill="#efe7cd" opacity="0.9" />
+      <circle cx="1000" cy="82" r="7" fill="#ddd2b2" opacity="0.7" />
+      <circle cx="1029" cy="104" r="5" fill="#ddd2b2" opacity="0.6" />
+
+      <polygon points="0,470 160,355 330,452 520,322 700,448 900,338 1200,470 1200,675 0,675" fill="#131b31" opacity="0.75" />
+      <polygon points="0,540 220,438 430,525 640,415 860,520 1060,442 1200,520 1200,675 0,675" fill="#0b1120" opacity="0.92" />
+
+      {/* Árbol gigante */}
+      <g>
+        <ellipse cx="905" cy="225" rx="355" ry="215" fill="url(#bgTreeGlow)" />
+        <ellipse cx="905" cy="205" rx="205" ry="105" fill="#f6b45c" opacity="0.22" filter="url(#bgSoft)" />
+        <ellipse cx="815" cy="178" rx="120" ry="58" fill="#ffd98f" opacity="0.3" filter="url(#bgSoft)" />
+        <ellipse cx="1005" cy="165" rx="130" ry="62" fill="#f2a94e" opacity="0.26" filter="url(#bgSoft)" />
+        <path d="M892 675 C900 540 905 430 912 330 C916 280 920 235 928 185" fill="none" stroke="#0a0d17" strokeWidth="34" strokeLinecap="round" />
+        <path d="M918 360 C860 320 790 300 720 305 M922 310 C985 265 1055 250 1128 262 M926 250 C870 205 800 190 735 205 M930 232 C995 195 1070 185 1140 205" fill="none" stroke="#0a0d17" strokeWidth="13" strokeLinecap="round" />
+        <path d="M918 380 C880 420 835 445 790 455 M924 350 C965 395 1010 420 1060 432" fill="none" stroke="#0a0d17" strokeWidth="10" strokeLinecap="round" />
+      </g>
+
+      <polygon points="0,600 260,528 520,596 760,520 980,588 1200,545 1200,675 0,675" fill="#070a12" />
+      <polygon points="0,638 360,572 720,632 1200,592 1200,675 0,675" fill="#04060b" />
+
+      {/* Siluetas de héroes */}
+      <g fill="#020308">
+        <path d="M505 618 L522 548 L530 540 L538 548 L552 618 L538 626 L528 600 L518 626 Z" />
+        <circle cx="531" cy="532" r="9" />
+        <path d="M552 604 L566 552 L575 560 L584 604 Z" />
+        <circle cx="575" cy="545" r="7" />
+        <path d="M470 610 L482 562 L490 570 L498 610 Z" />
+        <circle cx="490" cy="555" r="6.5" />
+      </g>
+      {BG_EMBERS.map((e, i) => (
+        <circle key={`ember-${i}`} cx={e.x} cy={e.y} r={e.r} fill="#ffb95e" opacity={e.o} />
+      ))}
+      <rect width="1200" height="675" fill="url(#bgFade)" />
+    </svg>
+  );
+}
 
 function StatusBadge({ ok, label, warn }: { ok: boolean; label?: string; warn?: boolean }) {
   return (
@@ -310,6 +415,10 @@ export default function App() {
   const [report, setReport] = useState<InstallReport | null>(null);
   const [modReport, setModReport] = useState<ModReport | null>(null);
   const [modError, setModError] = useState<string | null>(null);
+  const [fullReport, setFullReport] = useState<FullReport | null>(null);
+  const [fullError, setFullError] = useState<string | null>(null);
+  const [fullProgress, setFullProgress] = useState<FullRepairProgress | null>(null);
+  const [confirmFullRepair, setConfirmFullRepair] = useState(false);
   const [profileMods, setProfileMods] = useState<ProfileMods | null>(null);
   const [modsError, setModsError] = useState<string | null>(null);
   const [modsBusy, setModsBusy] = useState<string | null>(null);
@@ -325,6 +434,7 @@ export default function App() {
   const [banner, setBanner] = useState<Banner | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [manifestDraft, setManifestDraft] = useState("");
+  const [fullManifestDraft, setFullManifestDraft] = useState("");
   const [logPath, setLogPath] = useState<string | null>(null);
   const [launcherVersion, setLauncherVersion] = useState<string>("");
   const [launcherUpdate, setLauncherUpdate] = useState<Update | null>(null);
@@ -346,6 +456,7 @@ export default function App() {
   const copiedTimer = useRef<number | null>(null);
   const confirmTimer = useRef<number | null>(null);
   const restoreConfirmTimer = useRef<number | null>(null);
+  const fullConfirmTimer = useRef<number | null>(null);
   const prevGameRunning = useRef(false);
   const updateMeter = useRef({ lastBytes: 0, lastTime: 0, speed: 0 });
 
@@ -416,6 +527,7 @@ export default function App() {
         }
       }),
       listen<VerifyProgress>("verify-progress", (event) => setVerifyProgress(event.payload)),
+      listen<FullRepairProgress>("full-repair-progress", (event) => setFullProgress(event.payload)),
     ];
     return () => {
       unlisteners.forEach((p) => {
@@ -496,6 +608,7 @@ export default function App() {
       if (copiedTimer.current) window.clearTimeout(copiedTimer.current);
       if (confirmTimer.current) window.clearTimeout(confirmTimer.current);
       if (restoreConfirmTimer.current) window.clearTimeout(restoreConfirmTimer.current);
+      if (fullConfirmTimer.current) window.clearTimeout(fullConfirmTimer.current);
     };
   }, []);
 
@@ -543,6 +656,111 @@ export default function App() {
       }
     },
     [addLog, showError]
+  );
+
+  const checkFullFor = useCallback(
+    async (cfg: Config, opts?: { forceHash?: boolean; silent?: boolean }) => {
+      if (!cfg.daybreak_dir) {
+        setFullReport(null);
+        setFullError("Seleccioná la carpeta de DAYBREAK");
+        return null;
+      }
+      if (!cfg.full_manifest_url.trim()) {
+        setFullReport(null);
+        setFullError("Configurá la URL del snapshot completo en Configuración");
+        return null;
+      }
+      setBusy("full-check");
+      setFullError(null);
+      try {
+        const result = await invoke<FullReport>("check_full_install", {
+          forceHash: opts?.forceHash ?? false,
+        });
+        setFullReport(result);
+        if (result.up_to_date) {
+          addLog(
+            "ok",
+            `Instalación completa verificada${result.checked_hashes ? " (SHA-256)" : ""}: ${result.files_total} archivos OK (snapshot ${result.version})`
+          );
+        } else {
+          addLog(
+            "warn",
+            `Instalación completa: ${result.files_ok}/${result.files_total} archivos OK, ${result.missing_count} faltantes, ${result.mismatched_count} distintos. Se descargarán ${formatBytes(result.part_bytes_to_download)} en ${result.parts_needed.length} parte(s).`
+          );
+        }
+        return result;
+      } catch (err) {
+        setFullReport(null);
+        const parts = errorToParts(err);
+        const msg = parts.detail ? `${parts.message} — ${parts.detail}` : parts.message;
+        setFullError(msg);
+        if (opts?.silent) {
+          addLog("warn", `No se pudo revisar la instalación completa: ${parts.message}`);
+        } else {
+          showError("No se pudo revisar la instalación completa", err);
+        }
+        return null;
+      } finally {
+        setBusy(null);
+      }
+    },
+    [addLog, showError]
+  );
+
+  const runFullRepair = useCallback(
+    async (forceHash = false): Promise<boolean> => {
+      if (!config) return false;
+      setBanner(null);
+      setConfirmFullRepair(false);
+      setBusy("full-repair");
+      setFullProgress({
+        phase: "downloading",
+        bytes_done: 0,
+        bytes_total: fullReport?.part_bytes_to_download ?? 0,
+        files_done: 0,
+        files_total: fullReport?.bytes_to_repair ? (fullReport.missing_count + fullReport.mismatched_count) : 0,
+        parts_done: 0,
+        parts_total: fullReport?.parts_needed.length ?? 0,
+        current_file: "",
+      });
+      addLog("info", "Reparando la instalación completa de DAYBREAK…");
+      try {
+        const summary = await invoke<FullRepairSummary>("repair_full_install", { forceHash });
+        addLog(
+          "ok",
+          `Reparación completa: ${summary.repaired_files} archivos restaurados (${formatBytes(summary.downloaded_bytes)} en ${summary.parts_downloaded} parte(s), snapshot ${summary.version})`
+        );
+        setBanner({
+          kind: "success",
+          message: "Instalación completa reparada",
+          detail: summary.backup_path
+            ? `Se restauraron ${summary.repaired_files} archivos. Los anteriores quedaron respaldados en ${summary.backup_path}.`
+            : `Se restauraron ${summary.repaired_files} archivos desde el snapshot ${summary.version}.`,
+        });
+        setFullProgress(null);
+        await refreshInstall();
+        await refreshProfileMods();
+        void refreshDiagnostics();
+        const checked = await checkFullFor(config, { silent: true });
+        if (checked?.up_to_date) {
+          await checkModFor(config, false);
+        }
+        return true;
+      } catch (err) {
+        const parts = errorToParts(err);
+        setFullProgress(null);
+        setBanner({
+          kind: "error",
+          message: "No se pudo reparar la instalación completa",
+          detail: parts.detail ?? parts.message,
+          code: parts.code,
+        });
+        addLog("error", `Reparación completa: ${parts.message}${parts.detail ? ` — ${parts.detail}` : ""}`);
+        setBusy(null);
+        return false;
+      }
+    },
+    [addLog, checkFullFor, checkModFor, config, fullReport, refreshDiagnostics, refreshInstall, refreshProfileMods]
   );
 
   const checkWhatsNew = useCallback(
@@ -703,6 +921,7 @@ export default function App() {
         const saved = await invoke<Config>("save_config", { config: next });
         setConfig(saved);
         setManifestDraft(saved.manifest_url);
+        setFullManifestDraft(saved.full_manifest_url);
         setBanner(null);
         if (logMessage) addLog("info", logMessage);
         await refreshInstall();
@@ -710,9 +929,14 @@ export default function App() {
         void refreshDiagnostics();
         setModReport((prev) => (prev ? null : prev));
         setModError(null);
+        setFullReport(null);
+        setFullError(null);
         setBusy(null);
         if (saved.daybreak_dir && saved.manifest_url) {
           await checkModFor(saved);
+        }
+        if (saved.daybreak_dir && saved.full_manifest_url) {
+          await checkFullFor(saved, { silent: true });
         }
         return saved;
       } catch (err) {
@@ -721,7 +945,7 @@ export default function App() {
         return null;
       }
     },
-    [addLog, checkModFor, refreshDiagnostics, refreshInstall, refreshProfileMods, showError]
+    [addLog, checkFullFor, checkModFor, refreshDiagnostics, refreshInstall, refreshProfileMods, showError]
   );
 
   // Inicialización
@@ -733,6 +957,7 @@ export default function App() {
       try {
         const cfg = await invoke<Config>("get_config");
         setManifestDraft(cfg.manifest_url);
+        setFullManifestDraft(cfg.full_manifest_url);
         const lp = await invoke<string | null>("get_log_path");
         setLogPath(lp);
         setConfig(cfg);
@@ -781,6 +1006,9 @@ export default function App() {
         } else if (!current.daybreak_dir) {
           setModError("Seleccioná la carpeta de DAYBREAK");
         }
+        if (current.daybreak_dir && current.full_manifest_url) {
+          await checkFullFor(current, { silent: true });
+        }
       } catch (err) {
         showError("Error al iniciar el launcher", err);
       } finally {
@@ -789,6 +1017,7 @@ export default function App() {
     })();
   }, [
     addLog,
+    checkFullFor,
     checkLauncherUpdate,
     checkModFor,
     checkWhatsNew,
@@ -848,6 +1077,9 @@ export default function App() {
       } else {
         await refreshInstall();
       }
+      if (saved.daybreak_dir && saved.full_manifest_url) {
+        await checkFullFor(saved, { silent: true });
+      }
     } catch (err) {
       setBusy(null);
       showError("Error en la detección automática", err);
@@ -893,6 +1125,34 @@ export default function App() {
     if (!config) return;
     const next = { ...config, manifest_url: manifestDraft.trim() };
     await saveConfigAndRefresh(next, "URL del manifiesto guardada");
+  };
+
+  const handleSaveFullManifest = async () => {
+    if (!config) return;
+    const next = { ...config, full_manifest_url: fullManifestDraft.trim() };
+    await saveConfigAndRefresh(next, "URL del snapshot completo guardada");
+  };
+
+  const handleVerifyFull = async () => {
+    if (!config) return;
+    setBanner(null);
+    await checkFullFor(config, { forceHash: true });
+  };
+
+  const handleFullRepair = async () => {
+    if (!fullReport || fullReport.up_to_date || busy !== null) return;
+    if (!confirmFullRepair) {
+      setConfirmFullRepair(true);
+      addLog(
+        "warn",
+        `La reparación completa descargará ${formatBytes(fullReport.part_bytes_to_download)} en ${fullReport.parts_needed.length} parte(s). Tocá de nuevo para confirmar.`
+      );
+      if (fullConfirmTimer.current) window.clearTimeout(fullConfirmTimer.current);
+      fullConfirmTimer.current = window.setTimeout(() => setConfirmFullRepair(false), 6000);
+      return;
+    }
+    if (fullConfirmTimer.current) window.clearTimeout(fullConfirmTimer.current);
+    await runFullRepair(false);
   };
 
   const handleVerify = async () => {
@@ -998,6 +1258,10 @@ export default function App() {
 
   const handleLaunch = async () => {
     if (!config || busy !== null || runtime.game_running) return;
+    if (fullPending) {
+      const ok = await runFullRepair(false);
+      if (!ok) return;
+    }
     if (modPending) {
       const ok = await runApplyUpdate();
       if (!ok) return;
@@ -1204,6 +1468,8 @@ export default function App() {
   const installOk = !!report && report.game.valid && report.daybreak.valid && report.me3.valid;
   const modPending = !!modReport && (!modReport.up_to_date || !modReport.base_ok);
   const modVerified = !!modReport && modReport.up_to_date && modReport.base_ok;
+  const fullPending = !!fullReport && !fullReport.up_to_date;
+  const fullVerified = !!fullReport && fullReport.up_to_date;
   const isBusy = busy !== null;
   const gameRunning = runtime.game_running;
   const safeMode = !!profileMods?.safe_mode;
@@ -1217,14 +1483,17 @@ export default function App() {
     if (busy === "detect") return { tone: "neutral", title: "Buscando la instalación…", subtitle: "Localizando el juego, DAYBREAK y me3." };
     if (busy === "verify") return { tone: "info", title: "Verificando archivos…", subtitle: verifyProgress?.current ? `Comprobando ${baseName(verifyProgress.current)}` : "Calculando SHA-256 de los archivos del mod." };
     if (busy === "update") return { tone: "info", title: "Actualizando el mod…", subtitle: updateProgress?.current_file ? `Descargando ${baseName(updateProgress.current_file)}` : "Descargando solo lo que cambió." };
+    if (busy === "full-check") return { tone: "info", title: "Revisando la instalación completa…", subtitle: verifyProgress?.current ? `Comprobando ${baseName(verifyProgress.current)}` : "Comparando el snapshot completo con tus archivos." };
+    if (busy === "full-repair") return { tone: "info", title: "Reparando la instalación completa…", subtitle: fullProgress?.current_file ? `Restaurando ${baseName(fullProgress.current_file)}` : "Descargando solo las partes que faltan." };
     if (busy === "launch") return { tone: "info", title: "Lanzando el juego…", subtitle: "Esperando a que nightreign.exe aparezca y se mantenga abierto." };
     if (!report) return { tone: "neutral", title: "Comprobando la instalación…", subtitle: "Un momento." };
-    if (!installOk) return { tone: "bad", title: "Falta completar la instalación", subtitle: "Revisá las rutas del juego, DAYBREAK y me3 más abajo." };
     if (gameRunning) return { tone: "ok", title: "Juego en ejecución", subtitle: "Que la noche sea larga, Nocturno." };
+    if (fullPending) return { tone: "warn", title: "La instalación está incompleta", subtitle: `Faltan ${fullReport?.missing_count ?? 0} archivos y hay ${fullReport?.mismatched_count ?? 0} distintos. Usá «Reparar y jugar» para restaurarlos desde el snapshot.` };
+    if (!installOk) return { tone: "bad", title: "Falta completar la instalación", subtitle: "Revisá las rutas del juego, DAYBREAK y me3 más abajo." };
     if (modPending) return { tone: "warn", title: "Hay una actualización del mod", subtitle: "Usá «Actualizar y jugar» y el launcher descarga solo lo necesario." };
     if (modVerified) return { tone: "ok", title: "Todo listo para jugar", subtitle: `Juego, DAYBREAK y mod ${modReport?.version} verificados correctamente.` };
     return { tone: "ok", title: "Instalación lista", subtitle: modError ? "No se pudo verificar el mod contra el servidor; podés reintentar." : "Podés iniciar el juego." };
-  }, [busy, gameRunning, installOk, modError, modPending, modReport?.version, modVerified, report, updateProgress, verifyProgress]);
+  }, [busy, fullPending, fullProgress, fullReport?.mismatched_count, fullReport?.missing_count, gameRunning, installOk, modError, modPending, modReport?.version, modVerified, report, updateProgress, verifyProgress]);
 
   const updatePercent = updateProgress && updateProgress.bytes_total > 0 ? Math.min(100, (updateProgress.bytes_done / updateProgress.bytes_total) * 100) : 0;
   const verifyPercent = verifyProgress && verifyProgress.total > 0 ? Math.min(100, (verifyProgress.done / verifyProgress.total) * 100) : 0;
@@ -1239,22 +1508,31 @@ export default function App() {
     launcherUpdateStatus !== "checking" &&
     !(launcherUpdateDismissed && launcherUpdateStatus === "available");
   const showDiagActions = banner?.kind === "error" && !!banner.code && LAUNCH_ERROR_CODES.has(banner.code);
-  const playBusy = busy === "launch" || busy === "update";
+  const fullPercent =
+    fullProgress && fullProgress.bytes_total > 0
+      ? Math.min(100, (fullProgress.bytes_done / fullProgress.bytes_total) * 100)
+      : 0;
+  const playBusy = busy === "launch" || busy === "update" || busy === "full-repair";
   const playLabel =
     busy === "launch"
       ? "Iniciando…"
       : busy === "update"
         ? "Actualizando…"
-        : modPending
-          ? `Actualizar y jugar${modReport ? ` · ${formatBytes(modReport.bytes_to_update)}` : ""}`
-          : "Jugar";
-  const launchBlocked = !installOk;
+        : busy === "full-repair"
+          ? "Reparando…"
+          : fullPending
+            ? `Reparar y jugar${fullReport ? ` · ${formatBytes(fullReport.part_bytes_to_download)}` : ""}`
+            : modPending
+              ? `Actualizar y jugar${modReport ? ` · ${formatBytes(modReport.bytes_to_update)}` : ""}`
+              : "Jugar";
+  const launchBlocked = !installOk && !fullPending;
   const modNotes = modReport?.notes?.trim() ?? "";
   const modDate = formatPublishedDate(modReport?.published_at);
   const whatsNewForSettings = launcherVersion ? whatsNewFor(launcherVersion) : null;
 
   return (
     <div className="app-shell">
+      <BackgroundArt />
       <div className="ambient ambient-a" aria-hidden="true" />
       <div className="ambient ambient-b" aria-hidden="true" />
 
@@ -1307,6 +1585,7 @@ export default function App() {
             type="button"
             onClick={() => {
               setManifestDraft(config?.manifest_url ?? "");
+              setFullManifestDraft(config?.full_manifest_url ?? "");
               setSettingsOpen(true);
             }}
           >
@@ -1323,6 +1602,20 @@ export default function App() {
           <div className="hero-copy">
             <h1>{hero.title}</h1>
             <p>{hero.subtitle}</p>
+            <div className="hero-summary" aria-label="Resumen de estado">
+              <span className={`summary-chip ${!report ? "is-pending" : report.game.valid ? "is-ok" : "is-bad"}`}>
+                <span className="summary-dot" /> Juego: {!report ? "…" : report.game.valid ? "Instalado" : "Revisar"}
+              </span>
+              <span className={`summary-chip ${!report ? "is-pending" : report.daybreak.valid && report.me3.valid ? "is-ok" : "is-bad"}`}>
+                <span className="summary-dot" /> DAYBREAK + me3: {!report ? "…" : report.daybreak.valid && report.me3.valid ? "OK" : "Revisar"}
+              </span>
+              <span className={`summary-chip ${modReport ? (modVerified ? "is-ok" : "is-warn") : "is-pending"}`}>
+                <span className="summary-dot" /> Mod: {modReport ? (modVerified ? `Al día · ${modReport.version}` : "Actualizar") : busy === "verify" ? "Verificando…" : "Sin verificar"}
+              </span>
+              <span className={`summary-chip ${fullReport ? (fullVerified ? "is-ok" : "is-warn") : "is-pending"}`}>
+                <span className="summary-dot" /> Completa: {fullReport ? (fullVerified ? "OK" : "Reparar") : busy === "full-check" ? "Revisando…" : "Sin revisar"}
+              </span>
+            </div>
           </div>
           <div className="hero-actions">
             <button className="btn btn-ghost" onClick={handleDetect} disabled={isBusy} type="button">
@@ -1513,7 +1806,7 @@ export default function App() {
               {config?.manifest_url && (
                 <div className="base-note">
                   <span className="dot-sep" />
-                  <span>Requiere DAYBREAK 2.1.9 Hotfix-1 instalado. El launcher solo gestiona el parche del mod.</span>
+                  <span>Si borraste un archivo base por accidente, la tarjeta «Instalación completa» lo restaura desde el snapshot.</span>
                 </div>
               )}
             </section>
@@ -1571,7 +1864,7 @@ export default function App() {
                         {modReport.base_missing.slice(0, 5).map((m, i) => <li key={i}>{m}</li>)}
                         {modReport.base_missing.length > 5 && <li>… y {modReport.base_missing.length - 5} más</li>}
                       </ul>
-                      <span>Instalá DAYBREAK 2.1.9 Hotfix-1 completo en esa carpeta y volvé a verificar.</span>
+                      <span>Usá «Reparar instalación completa» en la tarjeta de abajo para restaurarlos desde el snapshot.</span>
                     </div>
                   )}
 
@@ -1663,6 +1956,152 @@ export default function App() {
                     Actualizar mod ({formatBytes(modReport.bytes_to_update)})
                   </button>
                 )}
+              </div>
+            </section>
+
+            {/* Instalación completa (snapshot DAYBREAK) */}
+            <section className="card section-card full-card">
+              <div className="section-head">
+                <div className="section-title">
+                  <span className="section-icon"><Icon.Layers /></span>
+                  <div className="section-title-text">
+                    <h2>Instalación completa</h2>
+                    <p>
+                      {fullReport
+                        ? `${fullReport.name} · snapshot ${fullReport.version}`
+                        : "Snapshot completo de DAYBREAK para reparar archivos borrados"}
+                    </p>
+                  </div>
+                </div>
+                {fullReport ? (
+                  <StatusBadge ok={fullVerified} label={fullVerified ? "Completa" : "Reparar"} warn={fullPending} />
+                ) : (
+                  <span className="badge badge-neutral">{busy === "full-check" ? "Revisando…" : "Sin revisar"}</span>
+                )}
+              </div>
+
+              <p className="full-explain">
+                Restaura dlls, tools, Seamless Coop y todo mod/ desde una copia conocida. Si solo cambió el
+                parche de skins, alcanza con «Actualizar mod»; esto es para cuando falta algo base (por ejemplo
+                UnlockTheFps.dll) o la instalación quedó a medias.
+              </p>
+
+              {fullReport && (
+                <>
+                  <div className="metrics-row">
+                    <div className="metric">
+                      <span className="metric-label">Archivos OK</span>
+                      <strong>{fullReport.files_ok}<em>/{fullReport.files_total}</em></strong>
+                    </div>
+                    <div className="metric">
+                      <span className="metric-label">Faltantes</span>
+                      <strong className={fullReport.missing_count > 0 ? "warn-text" : ""}>{fullReport.missing_count}</strong>
+                    </div>
+                    <div className="metric">
+                      <span className="metric-label">Distintos</span>
+                      <strong className={fullReport.mismatched_count > 0 ? "warn-text" : ""}>{fullReport.mismatched_count}</strong>
+                    </div>
+                    <div className="metric">
+                      <span className="metric-label">A descargar</span>
+                      <strong>{fullPending ? formatBytes(fullReport.part_bytes_to_download) : formatBytes(fullReport.bytes_total)}</strong>
+                    </div>
+                  </div>
+
+                  {fullPending && fullReport.sample_files.length > 0 && (
+                    <div className="pending-box">
+                      <div className="pending-head">
+                        <span>
+                          Se restaurarán <strong>{fullReport.missing_count + fullReport.mismatched_count} archivos</strong> desde{" "}
+                          {fullReport.parts_needed.length} parte(s) ({formatBytes(fullReport.part_bytes_to_download)}).
+                        </span>
+                      </div>
+                      <div className="pending-list">
+                        {fullReport.sample_files.slice(0, 5).map((f) => (
+                          <div className="pending-item" key={f.path}>
+                            <code>{f.path}</code>
+                            <span className="reason-tag">
+                              {f.reason === "missing" ? "Falta" : f.reason === "size" ? "Tamaño" : "SHA-256"}
+                            </span>
+                            <span className="pending-size">{formatBytes(f.size)}</span>
+                          </div>
+                        ))}
+                        {fullReport.missing_count + fullReport.mismatched_count > 5 && (
+                          <div className="pending-more">
+                            … y {fullReport.missing_count + fullReport.mismatched_count - 5} archivos más. El detalle completo está en Diagnóstico.
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  )}
+
+                  {fullVerified && (
+                    <div className="ok-note">
+                      <span className="ok-dot" /> La instalación completa coincide con el snapshot{fullReport.checked_hashes ? " (SHA-256 verificado)" : ""}.
+                    </div>
+                  )}
+                </>
+              )}
+
+              {fullError && !fullReport && (
+                <div className="mod-error">
+                  <Icon.Alert />
+                  <span>{fullError}</span>
+                </div>
+              )}
+
+              {busy === "full-repair" && fullProgress && (
+                <div className="progress-block">
+                  <div className="progress-head">
+                    <span>{fullProgress.current_file ? `${fullProgress.phase === "extracting" ? "Restaurando" : "Descargando"} ${baseName(fullProgress.current_file)}` : "Preparando reparación…"}</span>
+                    <span>{formatBytes(fullProgress.bytes_done)} / {formatBytes(fullProgress.bytes_total)}</span>
+                  </div>
+                  <div className="progress-track progress-track-lg">
+                    <div className="progress-fill progress-fill-info" style={{ width: `${fullPercent}%` }} />
+                  </div>
+                  <div className="progress-sub">
+                    {fullProgress.files_done}/{fullProgress.files_total} archivos · parte {fullProgress.parts_done}/{fullProgress.parts_total} · {fullPercent.toFixed(0)}%
+                  </div>
+                </div>
+              )}
+
+              <div className="card-actions">
+                <button
+                  className="btn btn-ghost"
+                  onClick={async () => { if (config) await checkFullFor(config); }}
+                  disabled={isBusy || !config?.daybreak_dir}
+                  type="button"
+                >
+                  <Icon.Refresh />
+                  Revisar instalación
+                </button>
+                <button
+                  className="btn btn-ghost"
+                  onClick={handleVerifyFull}
+                  disabled={isBusy || !config?.daybreak_dir}
+                  type="button"
+                  title="Recalcula el SHA-256 de toda la instalación (puede tardar varios minutos)"
+                >
+                  <Icon.Shield />
+                  SHA-256 completo
+                </button>
+                {fullPending && fullReport && (
+                  <button
+                    className={`btn ${confirmFullRepair ? "btn-primary" : "btn-ghost"}`}
+                    onClick={handleFullRepair}
+                    disabled={isBusy}
+                    type="button"
+                  >
+                    <Icon.Download />
+                    {confirmFullRepair
+                      ? `¿Seguro? Reparar (${formatBytes(fullReport.part_bytes_to_download)})`
+                      : `Reparar instalación (${formatBytes(fullReport.part_bytes_to_download)})`}
+                  </button>
+                )}
+              </div>
+
+              <div className="base-note">
+                <span className="dot-sep" />
+                <span>Conserva tus archivos .ini y el perfil .me3 si ya existen. Los archivos reemplazados quedan en la carpeta .daybreak-backup/.</span>
               </div>
             </section>
 
@@ -1762,10 +2201,10 @@ export default function App() {
 
           {/* Columna derecha: lanzar + consola */}
           <aside className="side-col">
-            <section className={`launch-card ${gameRunning ? "is-running" : launchBlocked ? "is-blocked" : modPending ? "is-update" : "is-ready"}`}>
+            <section className={`launch-card ${gameRunning ? "is-running" : launchBlocked ? "is-blocked" : fullPending ? "is-update" : modPending ? "is-update" : "is-ready"}`}>
               <div className="launch-top">
-                <div className={`launch-orb ${gameRunning ? "is-running" : launchBlocked ? "is-blocked" : modPending ? "is-update" : "is-ready"}`}>
-                  {gameRunning ? <Icon.Game /> : launchBlocked ? <Icon.Alert /> : modPending ? <Icon.Download /> : <Icon.Play />}
+                <div className={`launch-orb ${gameRunning ? "is-running" : launchBlocked ? "is-blocked" : fullPending || modPending ? "is-update" : "is-ready"}`}>
+                  {gameRunning ? <Icon.Game /> : launchBlocked ? <Icon.Alert /> : fullPending || modPending ? <Icon.Download /> : <Icon.Play />}
                 </div>
                 <div className="launch-copy">
                   <h2>
@@ -1773,20 +2212,24 @@ export default function App() {
                       ? "Juego abierto"
                       : launchBlocked
                         ? "Completá la instalación"
-                        : modPending
-                          ? "Actualización del mod"
-                          : "Todo listo, Nocturno"}
+                        : fullPending
+                          ? "Instalación incompleta"
+                          : modPending
+                            ? "Actualización del mod"
+                            : "Todo listo, Nocturno"}
                   </h2>
                   <p>
                     {gameRunning
                       ? "ELDEN RING NIGHTREIGN está corriendo."
                       : launchBlocked
                         ? "Revisá las rutas de juego, DAYBREAK y me3."
-                        : modPending
-                          ? `Se descargarán ${formatBytes(modReport?.bytes_to_update ?? 0)} antes de jugar.`
-                          : modVerified
-                            ? `Mod ${modReport?.version} verificado.`
-                            : "Instalación verificada."}
+                        : fullPending
+                          ? `Faltan ${fullReport?.missing_count ?? 0} archivos. Se restaurarán ${formatBytes(fullReport?.part_bytes_to_download ?? 0)} antes de jugar.`
+                          : modPending
+                            ? `Se descargarán ${formatBytes(modReport?.bytes_to_update ?? 0)} antes de jugar.`
+                            : modVerified
+                              ? `Mod ${modReport?.version} verificado.`
+                              : "Instalación verificada."}
                   </p>
                 </div>
               </div>
@@ -1925,6 +2368,29 @@ export default function App() {
                 <strong>{runtime.steam_running ? "Abierto" : "Cerrado"}</strong>
                 <small>{runtime.steam_running ? "Listo para online" : "El launcher lo abre al jugar"}</small>
               </div>
+            </div>
+
+            <div className="diag-section">
+              <h3>Instalación completa</h3>
+              {fullReport ? (
+                <div className="diag-full">
+                  <div><span>Snapshot</span><code>{fullReport.version}</code></div>
+                  <div><span>Estado</span><code>{fullReport.up_to_date ? `${fullReport.files_ok}/${fullReport.files_total} archivos OK` : `${fullReport.missing_count} faltantes · ${fullReport.mismatched_count} distintos`}</code></div>
+                  {fullReport.sample_files.length > 0 && (
+                    <div><span>Faltantes / distintos</span><code>{fullReport.sample_files.slice(0, 10).map((f) => f.path).join(", ")}</code></div>
+                  )}
+                </div>
+              ) : diagnostics?.full_snapshot_version ? (
+                <div className="diag-full">
+                  <div><span>Snapshot</span><code>{diagnostics.full_snapshot_version}</code></div>
+                  <div><span>Estado</span><code>{diagnostics.full_missing_count ?? 0} faltantes · {diagnostics.full_mismatched_count ?? 0} distintos</code></div>
+                  {diagnostics.full_sample.length > 0 && (
+                    <div><span>Faltantes / distintos</span><code>{diagnostics.full_sample.join(", ")}</code></div>
+                  )}
+                </div>
+              ) : (
+                <div className="inline-note">Todavía no se revisó la instalación completa en esta sesión. Usá «Revisar instalación» en la tarjeta «Instalación completa».</div>
+              )}
             </div>
 
             <div className="diag-section">
@@ -2131,6 +2597,26 @@ export default function App() {
               </div>
               <small className="field-hint">
                 El manifiesto indica qué archivos debe tener el mod y desde dónde descargarlos. Se verifica en cada inicio.
+              </small>
+            </div>
+
+            <div className="form-group">
+              <label htmlFor="full-manifest-url">URL del snapshot completo</label>
+              <div className="input-row">
+                <input
+                  id="full-manifest-url"
+                  className="text-input"
+                  value={fullManifestDraft}
+                  onChange={(e) => setFullManifestDraft(e.target.value)}
+                  placeholder="https://raw.githubusercontent.com/…/full-manifest.json"
+                  spellCheck={false}
+                />
+                <button className="btn btn-primary" onClick={handleSaveFullManifest} disabled={isBusy || fullManifestDraft.trim() === config.full_manifest_url} type="button">
+                  Guardar
+                </button>
+              </div>
+              <small className="field-hint">
+                Snapshot completo de DAYBREAK (dlls, herramientas y `mod/`) para reparar archivos base borrados. Se revisa al iniciar.
               </small>
             </div>
 

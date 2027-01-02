@@ -1,5 +1,4 @@
 use crate::error::{AppError, AppResult};
-use std::path::PathBuf;
 use std::process::Command;
 
 #[cfg(windows)]
