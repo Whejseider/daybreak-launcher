@@ -94,6 +94,24 @@ export interface FullRepairProgress {
   current_file: string;
 }
 
+export interface PackReport {
+  version: string;
+  full_version: string;
+  name: string;
+  files_total: number;
+  files_ok: number;
+  missing_count: number;
+  mismatched_count: number;
+  checked_hashes: boolean;
+  up_to_date: boolean;
+  needs_patch: boolean;
+  needs_full: boolean;
+  patch_bytes_to_update: number;
+  full_part_bytes_to_download: number;
+  parts_needed: number[];
+  sample_files: FileNeed[];
+}
+
 export interface FullRepairSummary {
   version: string;
   repaired_files: number;

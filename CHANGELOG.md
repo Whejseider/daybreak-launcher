@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.4.0
+
+- Interfaz compacta frameless 920×580 sin scroll: header propio con arrastrar/minimizar/cerrar (sin maximizar), hero a la izquierda con botón principal único y arte de Nightreign difuminado a la derecha.
+- Acción principal unificada: una sola revisión muestra «Jugar» (verde, abre Steam solo si hace falta), «Actualizar» o «Reparar y jugar» (ámbar). Al terminar la actualización vuelve a “Todo listo para jugar” sin abrir el juego. Con el juego abierto el botón queda deshabilitado en “Jugando…”.
+- Popover «Ajustes rápidos» junto al botón principal con el único toggle seguro para usuarios: Unlock The FPS (solo si está instalado).
+- Barra inferior minimalista: pill de estado + versión, “Qué cambió” en una línea, botón “Copiar logs” y engranaje a Avanzado.
+- Drawer «Avanzado / Soporte» con todo lo técnico que antes ocupaba la pantalla: estado de instalación y rutas (con copiar/cambiar), reparación y verificación SHA-256, componentes técnicos (Seamless Coop, FPS/FOV, Ultrawide solo si están instalados), modo seguro, restaurar perfil, cerrar juego, diagnóstico/archivos y opciones del launcher. Los contadores y la consola en vivo salieron de la vista principal.
+- Verificación unificada de DAYBREAK: nuevo comando `verify_pack` que une el snapshot completo con el manifiesto del parche (el parche pisa al snapshot) y revisa cada archivo una sola vez. La pestaña Reparar muestra un solo estado y dos acciones: “Verificar DAYBREAK” (rápida) y “Verificación profunda (SHA-256)”.
+- Drawer reorganizado en pestañas General / Reparar / Soporte, con header con más padding y soporte unificado en “Copiar diagnóstico para Discord” + grilla 2×2 de carpetas.
+- Fondos rotativos de Nightreign: 6 wallpapers WebP 1600×900 (~680 KB en total) que rotan por día, con botón “Cambiar fondo” en Avanzado → General; el arte SVG queda como fallback.
+- La ventana vuelve a ser redimensionable (arranca en 920×580).
+- “Qué cambió” en la barra inferior ahora abre un modal con las notas completas del parche.
+- Renombre visible `me3` → `ModEngine3`.
+
 ## 0.3.1
 
 - Nueva tarjeta «Instalación completa»: revisión y reparación de **toda** la instalación de DAYBREAK (dlls, `tools/`, Seamless Coop y todo `mod/`) desde un snapshot completo versionado en GitHub Releases (`full-manifest.json`, partes ZIP verificadas por SHA-256). Pensado para cuando un amigo borra un archivo base (por ejemplo `UnlockTheFps.dll`) que el parche incremental nunca incluía.

@@ -13,7 +13,7 @@ mod verify;
 use config::{Config, ConfigState};
 use detect::{Detection, InstallReport};
 use error::{AppError, AppResult};
-use full_bundle::{FullReport, FullRepairSummary};
+use full_bundle::{FullReport, FullRepairSummary, PackReport};
 use launch::LaunchResult;
 use manifest::fetch_manifest;
 use profile::ProfileMods;
@@ -380,6 +380,64 @@ async fn repair_full_install(
 }
 
 #[tauri::command]
+async fn verify_pack(
+    app: AppHandle,
+    state: State<'_, ConfigState>,
+    force_hash: Option<bool>,
+) -> AppResult<PackReport> {
+    let cfg = state.get();
+    let root = path_of(&cfg.daybreak_dir)
+        .ok_or_else(|| AppError::new("not_configured", "Selecciona primero la carpeta de DAYBREAK"))?;
+    let patch = manifest::fetch_manifest(&cfg.manifest_url).await?;
+    let full = full_bundle::fetch_full_manifest(&cfg.full_manifest_url).await?;
+    let check_hashes = force_hash.unwrap_or(false);
+    logging::info(&format!(
+        "Verificación unificada DAYBREAK en {} (parche {} + snapshot {})",
+        root.display(),
+        patch.version,
+        full.version
+    ));
+    let app_clone = app.clone();
+    let report = tauri::async_runtime::spawn_blocking(move || {
+        let app_inner = app_clone;
+        full_bundle::build_pack_plan(
+            &root,
+            &patch,
+            &full,
+            check_hashes,
+            move |done, total, current| {
+                if done == 0 || done % 500 == 0 || done == total {
+                    let _ = app_inner.emit(
+                        "verify-progress",
+                        VerifyEvent {
+                            done,
+                            total,
+                            current,
+                        },
+                    );
+                }
+            },
+        )
+    })
+    .await
+    .map_err(|e| {
+        AppError::new("internal_error", "Se interrumpió la verificación unificada")
+            .with_detail(e.to_string())
+    })??;
+    logging::info(&format!(
+        "DAYBREAK verificado{}: {}/{} ok, {} faltantes, {} distintos (parche={}, snapshot={})",
+        if report.checked_hashes { " (SHA-256)" } else { " (rápida)" },
+        report.files_ok,
+        report.files_total,
+        report.missing_count,
+        report.mismatched_count,
+        report.needs_patch,
+        report.needs_full
+    ));
+    Ok(report)
+}
+
+#[tauri::command]
 async fn launch_game(state: State<'_, ConfigState>) -> AppResult<LaunchResult> {
     let cfg = state.get();
     let res = launch::launch_game(&cfg).await;
@@ -621,6 +679,7 @@ pub fn run() {
             apply_updates,
             check_full_install,
             repair_full_install,
+            verify_pack,
             launch_game,
             get_runtime_status,
             close_game,

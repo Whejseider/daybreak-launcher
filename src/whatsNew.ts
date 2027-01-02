@@ -10,6 +10,20 @@ export interface WhatsNewEntry {
  */
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
+    version: "0.4.0",
+    title: "Novedades de la v0.4.0",
+    items: [
+      "Interfaz nueva y compacta (920×580, sin scroll): una sola pantalla para jugar, con fondo atmosférico de Nightreign y el arte a la derecha.",
+      "Un solo botón principal: si está al día dice «Jugar» (y abre Steam solo si hace falta); si hay algo para descargar dice «Actualizar» o «Reparar y jugar», y al terminar vuelve a estar listo sin abrir el juego.",
+      "«Ajustes rápidos» junto al botón principal: solo el interruptor de Unlock The FPS, y solo si ese mod está instalado.",
+      "Todo lo técnico quedó escondido en Avanzado (engranaje): rutas, reparación e instalación completa, componentes, modo seguro, restaurar perfil, cerrar el juego y copiar logs/diagnóstico para soporte.",
+      "Si el juego está abierto, el botón principal queda deshabilitado en «Jugando…» para evitar abrir dos instancias; el cierre forzado está en Avanzado.",
+      "Verificación unificada de DAYBREAK: un solo chequeo para todo el modpack (base + skins) y una verificación profunda SHA-256 que hashea cada archivo una sola vez.",
+      "Fondos de Nightreign rotativos: cambia el wallpaper cada día y podés ciclarlo con «Cambiar fondo» en Avanzado → General.",
+      "La ventana ahora se puede redimensionar y el panel Avanzado se organiza en pestañas General / Reparar / Soporte.",
+    ],
+  },
+  {
     version: "0.3.1",
     title: "Novedades de la v0.3.1",
     items: [

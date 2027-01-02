@@ -418,6 +418,182 @@ where
     })
 }
 
+#[derive(Debug, Clone, Serialize)]
+pub struct PackReport {
+    pub version: String,
+    pub full_version: String,
+    pub name: String,
+    pub files_total: usize,
+    pub files_ok: usize,
+    pub missing_count: usize,
+    pub mismatched_count: usize,
+    pub checked_hashes: bool,
+    pub up_to_date: bool,
+    pub needs_patch: bool,
+    pub needs_full: bool,
+    pub patch_bytes_to_update: u64,
+    pub full_part_bytes_to_download: u64,
+    pub parts_needed: Vec<usize>,
+    pub sample_files: Vec<FileNeed>,
+}
+
+struct UnifiedEntry {
+    path: String,
+    size: u64,
+    sha256: String,
+    patch: bool,
+    full_part: Option<usize>,
+    preserve: bool,
+}
+
+/// Verificación unificada del pack (DAYBREAK + parche): une el snapshot completo con el
+/// manifiesto incremental, donde el parche pisa al snapshot en archivos compartidos.
+/// Cada archivo se revisa una sola vez.
+pub fn build_pack_plan<F>(
+    root: &Path,
+    patch: &crate::manifest::Manifest,
+    full: &FullManifest,
+    check_hashes: bool,
+    mut on_progress: F,
+) -> AppResult<PackReport>
+where
+    F: FnMut(usize, usize, String),
+{
+    if !root.is_dir() {
+        return Err(AppError::new(
+            "invalid_path",
+            "La carpeta de DAYBREAK no existe o no es válida",
+        ));
+    }
+    let mut union: std::collections::BTreeMap<String, UnifiedEntry> = std::collections::BTreeMap::new();
+    for f in &full.files {
+        union.insert(
+            f.path.to_lowercase(),
+            UnifiedEntry {
+                path: f.path.clone(),
+                size: f.size,
+                sha256: f.sha256.trim().to_lowercase(),
+                patch: false,
+                full_part: Some(f.part),
+                preserve: f.preserve_if_exists,
+            },
+        );
+    }
+    for f in &patch.files {
+        let key = f.path.to_lowercase();
+        let prev = union.remove(&key);
+        union.insert(
+            key,
+            UnifiedEntry {
+                path: f.path.clone(),
+                size: f.size,
+                sha256: f.sha256.trim().to_lowercase(),
+                patch: true,
+                full_part: prev.as_ref().and_then(|p| p.full_part),
+                preserve: prev.map(|p| p.preserve).unwrap_or(false),
+            },
+        );
+    }
+
+    let total = union.len();
+    let mut files_ok = 0usize;
+    let mut missing_count = 0usize;
+    let mut mismatched_count = 0usize;
+    let mut needs_patch = false;
+    let mut needs_full = false;
+    let mut patch_bytes_to_update = 0u64;
+    let mut parts_needed: Vec<usize> = Vec::new();
+    let mut seen_parts = HashSet::new();
+    let mut sample_files: Vec<FileNeed> = Vec::new();
+
+    for (idx, entry) in union.values().enumerate() {
+        on_progress(idx, total, entry.path.clone());
+        let target = join_under(root, &entry.path)?;
+        if entry.preserve && target.is_file() {
+            files_ok += 1;
+            continue;
+        }
+        let reason: Option<String> = match std::fs::metadata(&target) {
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => Some("missing".to_string()),
+            Err(e) => {
+                return Err(AppError::io(
+                    format!("No se pudo leer la información de {}", entry.path),
+                    e,
+                ));
+            }
+            Ok(meta) => {
+                if !meta.is_file() {
+                    Some("missing".to_string())
+                } else if meta.len() != entry.size {
+                    Some("size".to_string())
+                } else if check_hashes {
+                    let (_, digest) = hash_file(&target)?;
+                    if digest != entry.sha256 {
+                        Some("hash".to_string())
+                    } else {
+                        None
+                    }
+                } else {
+                    None
+                }
+            }
+        };
+        match reason {
+            None => files_ok += 1,
+            Some(reason) => {
+                if reason == "missing" {
+                    missing_count += 1;
+                } else {
+                    mismatched_count += 1;
+                }
+                if sample_files.len() < 100 {
+                    sample_files.push(FileNeed {
+                        path: entry.path.clone(),
+                        size: entry.size,
+                        reason,
+                    });
+                }
+                if entry.patch {
+                    needs_patch = true;
+                    patch_bytes_to_update += entry.size;
+                } else {
+                    needs_full = true;
+                    if let Some(part) = entry.full_part {
+                        if seen_parts.insert(part) {
+                            parts_needed.push(part);
+                        }
+                    }
+                }
+            }
+        }
+    }
+    on_progress(total, total, String::new());
+    parts_needed.sort_unstable();
+    let full_part_bytes_to_download: u64 = parts_needed
+        .iter()
+        .filter_map(|idx| full.parts.get(idx.saturating_sub(1)))
+        .map(|p| p.size)
+        .sum();
+
+    Ok(PackReport {
+        version: patch.version.clone(),
+        full_version: full.version.clone(),
+        name: patch.display_name(),
+        files_total: total,
+        files_ok,
+        missing_count,
+        mismatched_count,
+        checked_hashes: check_hashes,
+        up_to_date: !needs_patch && !needs_full,
+        needs_patch,
+        needs_full,
+        patch_bytes_to_update,
+        full_part_bytes_to_download,
+        parts_needed,
+        sample_files,
+    })
+}
+
 pub fn save_last_report(path: &Path, report: &FullReport) -> AppResult<()> {
     if let Some(parent) = path.parent() {
         let _ = std::fs::create_dir_all(parent);
