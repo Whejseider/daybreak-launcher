@@ -7,6 +7,8 @@ export interface Config {
   auto_update: boolean;
   disabled_natives: string[];
   minimize_on_launch: boolean;
+  close_to_tray: boolean;
+  discord_rpc: boolean;
 }
 
 export interface ProfileMod {

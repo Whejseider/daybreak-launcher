@@ -21,6 +21,14 @@ fn default_minimize_on_launch() -> bool {
     true
 }
 
+fn default_close_to_tray() -> bool {
+    true
+}
+
+fn default_discord_rpc() -> bool {
+    true
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Config {
@@ -38,6 +46,12 @@ pub struct Config {
     /// Minimizar la ventana del launcher al iniciar el juego.
     #[serde(default = "default_minimize_on_launch")]
     pub minimize_on_launch: bool,
+    /// Al cerrar la ventana con la X, ocultarla en la bandeja del sistema.
+    #[serde(default = "default_close_to_tray")]
+    pub close_to_tray: bool,
+    /// Mostrar actividad en Discord (Rich Presence).
+    #[serde(default = "default_discord_rpc")]
+    pub discord_rpc: bool,
 }
 
 impl Default for Config {
@@ -51,6 +65,8 @@ impl Default for Config {
             auto_update: true,
             disabled_natives: Vec::new(),
             minimize_on_launch: true,
+            close_to_tray: true,
+            discord_rpc: true,
         }
     }
 }

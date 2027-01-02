@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent as ReactMouseEvent } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { getVersion } from "@tauri-apps/api/app";
@@ -46,7 +46,104 @@ import wall05 from "./assets/walls/wall-05.webp";
 import wall06 from "./assets/walls/wall-06.webp";
 
 const WALLPAPERS = [wall01, wall02, wall03, wall04, wall05, wall06];
+
+interface WallpaperPalette {
+  accent: string;
+  accentGlow: string;
+  accentGlowSoft: string;
+  accentSoft: string;
+  accentBorder: string;
+  accentText: string;
+}
+
+/**
+ * Paleta curada por wallpaper (sin cálculo en runtime):
+ * accent = color principal del botón Jugar; accentText = texto con contraste garantizado;
+ * accentGlow/GlowSoft/Soft/Border = brillo, halos y fondos para pestaña activa y magnetic glow.
+ */
+const WALLPAPER_PALETTES: WallpaperPalette[] = [
+  // 01 · caballero bajo la luna (azul/índigo)
+  { accent: "#7d8cff", accentGlow: "#b7c3ff", accentGlowSoft: "rgba(183,195,255,0.55)", accentSoft: "rgba(125,140,255,0.16)", accentBorder: "rgba(125,140,255,0.42)", accentText: "#0a0d24" },
+  // 02 · retrato malva/dorado
+  { accent: "#d48bb5", accentGlow: "#ffd0e6", accentGlowSoft: "rgba(255,208,230,0.55)", accentSoft: "rgba(212,139,181,0.16)", accentBorder: "rgba(212,139,181,0.42)", accentText: "#1b0b14" },
+  // 03 · caballero ígneo (naranja/rojo)
+  { accent: "#ff8a4c", accentGlow: "#ffc08f", accentGlowSoft: "rgba(255,192,143,0.55)", accentSoft: "rgba(255,138,76,0.16)", accentBorder: "rgba(255,138,76,0.44)", accentText: "#221004" },
+  // 04 · puerta oscura (gris acero)
+  { accent: "#9aa7b8", accentGlow: "#d6deea", accentGlowSoft: "rgba(214,222,234,0.55)", accentSoft: "rgba(154,167,184,0.17)", accentBorder: "rgba(154,167,184,0.44)", accentText: "#0b0f16" },
+  // 05 · relámpago azul cian
+  { accent: "#39a8ff", accentGlow: "#9bd8ff", accentGlowSoft: "rgba(155,216,255,0.55)", accentSoft: "rgba(57,168,255,0.17)", accentBorder: "rgba(57,168,255,0.44)", accentText: "#041423" },
+  // 06 · bruja blanco y negro (plata)
+  { accent: "#d7d7de", accentGlow: "#ffffff", accentGlowSoft: "rgba(255,255,255,0.6)", accentSoft: "rgba(215,215,222,0.15)", accentBorder: "rgba(215,215,222,0.42)", accentText: "#101116" },
+];
 const WALLPAPER_STORAGE_KEY = "daybreak.wallpaper.index";
+const WALLPAPER_ROTATE_KEY = "daybreak.wallpaper.rotate";
+const WALLPAPER_ROTATE_MS = 5 * 60 * 1000;
+const BG_EFFECTS_KEY = "daybreak.bg.effects.v2";
+const BG_EFFECTS_LEGACY_KEY = "daybreak.bg.effects";
+
+interface BgEffects {
+  kenBurns: boolean;
+  parallax: boolean;
+  particles: boolean;
+  fog: boolean;
+}
+
+const DEFAULT_BG_EFFECTS: BgEffects = {
+  kenBurns: true,
+  parallax: true,
+  particles: true,
+  fog: true,
+};
+
+const BG_EFFECT_TOGGLES: { key: keyof BgEffects; label: string; hint: string }[] = [
+  { key: "kenBurns", label: "Ken Burns", hint: "Zoom y desplazamiento lento del fondo." },
+  { key: "parallax", label: "Parallax", hint: "El fondo acompaña apenas al mouse." },
+  { key: "particles", label: "Partículas", hint: "Motas etéreas en diagonal con el color del fondo." },
+  { key: "fog", label: "Niebla baja", hint: "Dos capas de niebla que se cruzan despacio." },
+];
+
+function initialBgEffects(): BgEffects {
+  try {
+    const saved = localStorage.getItem(BG_EFFECTS_KEY);
+    if (saved) {
+      const parsed = JSON.parse(saved) as Partial<BgEffects>;
+      return {
+        kenBurns: parsed.kenBurns !== false,
+        parallax: parsed.parallax !== false,
+        particles: parsed.particles !== false,
+        fog: parsed.fog !== false,
+      };
+    }
+    // Migración desde el interruptor único anterior (apagaba parallax + partículas).
+    if (localStorage.getItem(BG_EFFECTS_LEGACY_KEY) === "0") {
+      return { kenBurns: true, parallax: false, particles: false, fog: false };
+    }
+  } catch {
+    // sin storage
+  }
+  return { ...DEFAULT_BG_EFFECTS };
+}
+
+function hexToRgb(hex: string): [number, number, number] {
+  const clean = hex.replace("#", "");
+  const full = clean.length === 3 ? clean.split("").map((c) => c + c).join("") : clean;
+  const num = parseInt(full, 16);
+  return [(num >> 16) & 255, (num >> 8) & 255, num & 255];
+}
+
+function formatCount(n: number): string {
+  return Math.max(0, Math.round(n)).toLocaleString("es-AR");
+}
+
+function initialWallpaperRotate(): boolean {
+  try {
+    const saved = localStorage.getItem(WALLPAPER_ROTATE_KEY);
+    if (saved !== null) return saved !== "0";
+  } catch {
+    // sin storage
+  }
+  return true;
+}
 
 function wallpaperForToday(): number {
   const now = new Date();
@@ -286,102 +383,6 @@ const Icon = {
   ),
 };
 
-const BG_STARS = Array.from({ length: 110 }, (_, i) => ({
-  x: (i * 97 + 53) % 1200,
-  y: (i * 57 + 29) % 430,
-  r: i % 11 === 0 ? 1.9 : i % 5 === 0 ? 1.4 : 0.9,
-  o: 0.25 + ((i * 37) % 60) / 100,
-}));
-
-const BG_EMBERS = Array.from({ length: 46 }, (_, i) => ({
-  x: 80 + ((i * 83) % 1060),
-  y: 300 + ((i * 71) % 330),
-  r: 1 + (i % 3),
-  o: 0.25 + ((i * 29) % 55) / 100,
-}));
-
-/**
- * Fondo atmosférico estilo Nightreign dibujado en SVG (árbol gigante, luna,
- * montañas y siluetas). Vive detrás de la interfaz con un velo oscuro para
- * que el texto siempre se lea bien.
- */
-function BackgroundArt() {
-  return (
-    <svg className="bg-art" viewBox="0 0 1200 675" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
-      <defs>
-        <linearGradient id="bgSky" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#0a1024" />
-          <stop offset="0.45" stopColor="#141b36" />
-          <stop offset="0.78" stopColor="#2a2440" />
-          <stop offset="1" stopColor="#3d2b3d" />
-        </linearGradient>
-        <radialGradient id="bgTreeGlow" cx="0.5" cy="0.42" r="0.55">
-          <stop offset="0" stopColor="#ffd98f" stopOpacity="0.5" />
-          <stop offset="0.55" stopColor="#f2a94e" stopOpacity="0.18" />
-          <stop offset="1" stopColor="#f2a94e" stopOpacity="0" />
-        </radialGradient>
-        <linearGradient id="bgFade" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#05070d" stopOpacity="0.25" />
-          <stop offset="0.55" stopColor="#05070d" stopOpacity="0.45" />
-          <stop offset="1" stopColor="#05070d" stopOpacity="0.82" />
-        </linearGradient>
-        <filter id="bgSoft" x="-40%" y="-40%" width="180%" height="180%">
-          <feGaussianBlur stdDeviation="16" />
-        </filter>
-      </defs>
-
-      <rect width="1200" height="675" fill="url(#bgSky)" />
-      {BG_STARS.map((s, i) => (
-        <circle key={`star-${i}`} cx={s.x} cy={s.y} r={s.r} fill="#ffffff" opacity={s.o} />
-      ))}
-      <circle cx="1015" cy="92" r="86" fill="#f4ecd2" opacity="0.14" filter="url(#bgSoft)" />
-      <circle cx="1015" cy="92" r="40" fill="#efe7cd" opacity="0.9" />
-      <circle cx="1000" cy="82" r="7" fill="#ddd2b2" opacity="0.7" />
-      <circle cx="1029" cy="104" r="5" fill="#ddd2b2" opacity="0.6" />
-
-      <polygon points="0,470 160,355 330,452 520,322 700,448 900,338 1200,470 1200,675 0,675" fill="#131b31" opacity="0.75" />
-      <polygon points="0,540 220,438 430,525 640,415 860,520 1060,442 1200,520 1200,675 0,675" fill="#0b1120" opacity="0.92" />
-
-      {/* Árbol gigante */}
-      <g>
-        <ellipse cx="905" cy="225" rx="355" ry="215" fill="url(#bgTreeGlow)" />
-        <ellipse cx="905" cy="205" rx="205" ry="105" fill="#f6b45c" opacity="0.22" filter="url(#bgSoft)" />
-        <ellipse cx="815" cy="178" rx="120" ry="58" fill="#ffd98f" opacity="0.3" filter="url(#bgSoft)" />
-        <ellipse cx="1005" cy="165" rx="130" ry="62" fill="#f2a94e" opacity="0.26" filter="url(#bgSoft)" />
-        <path d="M892 675 C900 540 905 430 912 330 C916 280 920 235 928 185" fill="none" stroke="#0a0d17" strokeWidth="34" strokeLinecap="round" />
-        <path d="M918 360 C860 320 790 300 720 305 M922 310 C985 265 1055 250 1128 262 M926 250 C870 205 800 190 735 205 M930 232 C995 195 1070 185 1140 205" fill="none" stroke="#0a0d17" strokeWidth="13" strokeLinecap="round" />
-        <path d="M918 380 C880 420 835 445 790 455 M924 350 C965 395 1010 420 1060 432" fill="none" stroke="#0a0d17" strokeWidth="10" strokeLinecap="round" />
-      </g>
-
-      <polygon points="0,600 260,528 520,596 760,520 980,588 1200,545 1200,675 0,675" fill="#070a12" />
-      <polygon points="0,638 360,572 720,632 1200,592 1200,675 0,675" fill="#04060b" />
-
-      {/* Siluetas de héroes */}
-      <g fill="#020308">
-        <path d="M505 618 L522 548 L530 540 L538 548 L552 618 L538 626 L528 600 L518 626 Z" />
-        <circle cx="531" cy="532" r="9" />
-        <path d="M552 604 L566 552 L575 560 L584 604 Z" />
-        <circle cx="575" cy="545" r="7" />
-        <path d="M470 610 L482 562 L490 570 L498 610 Z" />
-        <circle cx="490" cy="555" r="6.5" />
-      </g>
-      {BG_EMBERS.map((e, i) => (
-        <circle
-          key={`ember-${i}`}
-          className="bg-ember"
-          style={{ animationDelay: `${(i % 7) * 0.9}s` }}
-          cx={e.x}
-          cy={e.y}
-          r={e.r}
-          fill="#ffb95e"
-          opacity={e.o}
-        />
-      ))}
-      <rect width="1200" height="675" fill="url(#bgFade)" />
-    </svg>
-  );
-}
-
 function StatusBadgeLite({ ok, label, warn }: { ok: boolean; label: string; warn?: boolean }) {
   return (
     <span className={`badge ${ok ? "badge-ok" : warn ? "badge-warn" : "badge-bad"}`}>
@@ -470,8 +471,24 @@ export default function App() {
   const [modError, setModError] = useState<string | null>(null);
   const [fullReport, setFullReport] = useState<FullReport | null>(null);
   const [packReport, setPackReport] = useState<PackReport | null>(null);
-  const [wallIndex, setWallIndex] = useState<number>(() => initialWallpaperIndex());
-  const [drawerTab, setDrawerTab] = useState<"general" | "reparar" | "soporte">("general");
+  const [wallState, setWallState] = useState<{ current: number; prev: number | null }>(() => {
+    return { current: initialWallpaperIndex(), prev: null };
+  });
+  const [discordStatus, setDiscordStatus] = useState<string>("disabled");
+  const [wallpaperRotate, setWallpaperRotate] = useState<boolean>(() => initialWallpaperRotate());
+  const [bgEffects, setBgEffects] = useState<BgEffects>(() => initialBgEffects());
+  const [reducedMotion, setReducedMotion] = useState<boolean>(() => {
+    try {
+      return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    } catch {
+      return false;
+    }
+  });
+  const [launchStage, setLaunchStage] = useState<string | null>(null);
+  const [trayHidden, setTrayHidden] = useState(false);
+  const [docHidden, setDocHidden] = useState(false);
+  const [toast, setToast] = useState<{ message: string; tone: "ok" | "warn" | "error" } | null>(null);
+  const [view, setView] = useState<"jugar" | "general" | "reparar" | "soporte">("jugar");
   const [notesOpen, setNotesOpen] = useState(false);
   const [fullError, setFullError] = useState<string | null>(null);
   const [fullProgress, setFullProgress] = useState<FullRepairProgress | null>(null);
@@ -485,7 +502,6 @@ export default function App() {
   const [runtime, setRuntime] = useState<RuntimeStatus>({ game_running: false, game_pid: null, steam_running: false });
   const [steamBusy, setSteamBusy] = useState(false);
   const [diagnostics, setDiagnostics] = useState<Diagnostics | null>(null);
-  const [advancedOpen, setAdvancedOpen] = useState(false);
   const [quickOpen, setQuickOpen] = useState(false);
   const [logs, setLogs] = useState<LogEntry[]>([]);
   const [busy, setBusy] = useState<BusyKind>("init");
@@ -520,6 +536,13 @@ export default function App() {
   const fullConfirmTimer = useRef<number | null>(null);
   const me3ConfirmTimer = useRef<number | null>(null);
   const saveConfirmTimer = useRef<number | null>(null);
+  const toastTimer = useRef<number | null>(null);
+  const wallFadeTimer = useRef<number | null>(null);
+  const drawerScrollRef = useRef<HTMLDivElement | null>(null);
+  const bgParallaxRef = useRef<HTMLDivElement | null>(null);
+  const particlesCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const moteColorRef = useRef<[number, number, number]>(hexToRgb(WALLPAPER_PALETTES[0].accent));
+  const handlePrimaryRef = useRef<() => void>(() => {});
   const prevGameRunning = useRef(false);
   const updateMeter = useRef({ lastBytes: 0, lastTime: 0, speed: 0 });
 
@@ -542,10 +565,16 @@ export default function App() {
     }
   }, []);
 
+  const showToast = useCallback((message: string, tone: "ok" | "warn" | "error" = "ok") => {
+    setToast({ message, tone });
+    if (toastTimer.current) window.clearTimeout(toastTimer.current);
+    toastTimer.current = window.setTimeout(() => setToast(null), 2800);
+  }, []);
+
   const flashCopied = useCallback((key: string) => {
     setCopiedKey(key);
     if (copiedTimer.current) window.clearTimeout(copiedTimer.current);
-    copiedTimer.current = window.setTimeout(() => setCopiedKey(null), 1800);
+    copiedTimer.current = window.setTimeout(() => setCopiedKey(null), 2200);
   }, []);
 
   const showError = useCallback(
@@ -607,6 +636,10 @@ export default function App() {
       listen<VerifyProgress>("verify-progress", (event) => setVerifyProgress(event.payload)),
       listen<FullRepairProgress>("full-repair-progress", (event) => setFullProgress(event.payload)),
       listen<ModEngineInstallProgress>("modengine-install-progress", (event) => setMe3Progress(event.payload)),
+      listen<string>("launch-stage", (event) => setLaunchStage(event.payload)),
+      listen("window-hidden", () => setTrayHidden(true)),
+      listen("window-restored", () => setTrayHidden(false)),
+      listen("tray-play", () => handlePrimaryRef.current()),
     ];
     return () => {
       unlisteners.forEach((p) => {
@@ -690,8 +723,233 @@ export default function App() {
       if (fullConfirmTimer.current) window.clearTimeout(fullConfirmTimer.current);
       if (me3ConfirmTimer.current) window.clearTimeout(me3ConfirmTimer.current);
       if (saveConfirmTimer.current) window.clearTimeout(saveConfirmTimer.current);
+      if (toastTimer.current) window.clearTimeout(toastTimer.current);
     };
   }, []);
+
+  // Visibilidad de la ventana (para pausar animaciones y rotación de fondos).
+  useEffect(() => {
+    const onVisibility = () => setDocHidden(document.hidden);
+    document.addEventListener("visibilitychange", onVisibility);
+    onVisibility();
+    return () => document.removeEventListener("visibilitychange", onVisibility);
+  }, []);
+
+  // Rotación automática de fondos cada 5 minutos, pausada si la ventana está oculta.
+  const appHidden = trayHidden || docHidden;
+  useEffect(() => {
+    if (!wallpaperRotate) return;
+    const id = window.setInterval(() => {
+      if (document.hidden || trayHidden) return;
+      setWallState((s) => ({ prev: s.current, current: (s.current + 1) % WALLPAPERS.length }));
+    }, WALLPAPER_ROTATE_MS);
+    return () => window.clearInterval(id);
+  }, [wallpaperRotate, trayHidden]);
+
+  // Limpia la capa anterior apenas termina el crossfade (o si el usuario cambia rápido,
+  // el timer anterior se cancela y nunca quedan más de dos capas montadas).
+  useEffect(() => {
+    if (wallState.prev === null) return;
+    if (wallFadeTimer.current) window.clearTimeout(wallFadeTimer.current);
+    wallFadeTimer.current = window.setTimeout(() => {
+      setWallState((s) => (s.prev === null ? s : { ...s, prev: null }));
+      wallFadeTimer.current = null;
+    }, 760);
+    return () => {
+      if (wallFadeTimer.current) {
+        window.clearTimeout(wallFadeTimer.current);
+        wallFadeTimer.current = null;
+      }
+    };
+  }, [wallState.prev, wallState.current]);
+
+  useEffect(() => {
+    drawerScrollRef.current?.scrollTo({ top: 0 });
+  }, [view]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(WALLPAPER_STORAGE_KEY, String(wallState.current));
+    } catch {
+      // sin storage
+    }
+  }, [wallState.current]);
+
+  useEffect(() => {
+    try {
+      const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+      const onChange = () => setReducedMotion(mq.matches);
+      onChange();
+      mq.addEventListener?.("change", onChange);
+      return () => mq.removeEventListener?.("change", onChange);
+    } catch {
+      return;
+    }
+  }, []);
+
+  // Parallax muy sutil: ±9px X / ±6px Y siguiendo al mouse, solo sobre la capa interna.
+  useEffect(() => {
+    const el = bgParallaxRef.current;
+    if (!el) return;
+    const reset = () => {
+      el.style.setProperty("--bg-px", "0px");
+      el.style.setProperty("--bg-py", "0px");
+    };
+    if (reducedMotion || !bgEffects.parallax || appHidden) {
+      reset();
+      return;
+    }
+    let frame = 0;
+    let targetX = 0;
+    let targetY = 0;
+    const apply = () => {
+      frame = 0;
+      el.style.setProperty("--bg-px", `${targetX.toFixed(2)}px`);
+      el.style.setProperty("--bg-py", `${targetY.toFixed(2)}px`);
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(apply);
+    };
+    const onMove = (e: PointerEvent) => {
+      if (document.hidden) return;
+      const nx = Math.max(-1, Math.min(1, (e.clientX / window.innerWidth) * 2 - 1));
+      const ny = Math.max(-1, Math.min(1, (e.clientY / window.innerHeight) * 2 - 1));
+      targetX = nx * 9;
+      targetY = ny * 6;
+      schedule();
+    };
+    const onLeave = () => {
+      targetX = 0;
+      targetY = 0;
+      schedule();
+    };
+    window.addEventListener("pointermove", onMove, { passive: true });
+    window.addEventListener("blur", onLeave);
+    document.documentElement.addEventListener("pointerleave", onLeave);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("blur", onLeave);
+      document.documentElement.removeEventListener("pointerleave", onLeave);
+      reset();
+    };
+  }, [reducedMotion, bgEffects.parallax, appHidden]);
+
+  // Motas etéreas (22) que suben en diagonal, oscilan y aparecen/desaparecen;
+  // toman el color --accent del wallpaper actual con transición suave.
+  useEffect(() => {
+    if (reducedMotion || !bgEffects.particles || appHidden) return;
+    const canvas = particlesCanvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    let width = 0;
+    let height = 0;
+    let raf = 0;
+    let last = performance.now();
+    const resize = () => {
+      const rect = canvas.getBoundingClientRect();
+      width = Math.max(1, rect.width);
+      height = Math.max(1, rect.height);
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    resize();
+    window.addEventListener("resize", resize);
+
+    interface Mote {
+      x: number;
+      y: number;
+      r: number;
+      vx: number;
+      vy: number;
+      phase: number;
+      age: number;
+      life: number;
+      alpha: number;
+    }
+    const spawn = (initial: boolean): Mote => {
+      const life = 9 + Math.random() * 9;
+      return {
+        x: Math.random() * width,
+        y: initial ? Math.random() * height : height + 8 + Math.random() * 26,
+        r: 0.9 + Math.random() * 1.5,
+        vx: 5 + Math.random() * 9,
+        vy: -(7 + Math.random() * 11),
+        phase: Math.random() * Math.PI * 2,
+        age: initial ? Math.random() * life : 0,
+        life,
+        alpha: 0.42 + Math.random() * 0.3,
+      };
+    };
+    const motes: Mote[] = Array.from({ length: 22 }, () => spawn(true));
+
+    const current = [...moteColorRef.current];
+    const draw = (now: number) => {
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      // Transición suave del color hacia el acento del wallpaper actual.
+      const target = moteColorRef.current;
+      const k = Math.min(1, dt * 1.6);
+      current[0] += (target[0] - current[0]) * k;
+      current[1] += (target[1] - current[1]) * k;
+      current[2] += (target[2] - current[2]) * k;
+      const cr = Math.round(current[0]);
+      const cg = Math.round(current[1]);
+      const cb = Math.round(current[2]);
+      const color = `rgb(${cr},${cg},${cb})`;
+      const t = now / 1000;
+      ctx.clearRect(0, 0, width, height);
+      ctx.globalCompositeOperation = "lighter";
+      ctx.fillStyle = color;
+      for (const m of motes) {
+        m.age += dt;
+        if (m.age >= m.life || m.y < -18 || m.x > width + 18) {
+          Object.assign(m, spawn(false));
+        }
+        m.x += (m.vx + Math.sin(t * 0.7 + m.phase) * 3) * dt;
+        m.y += m.vy * dt;
+        const lifeT = m.age / m.life;
+        const fade = Math.sin(Math.PI * Math.min(1, Math.max(0, lifeT)));
+        const twinkle = 0.82 + 0.18 * Math.sin(t * 1.4 + m.phase);
+        const a = m.alpha * fade * twinkle;
+        if (a <= 0.004) continue;
+        if (m.r > 1.75) {
+          ctx.globalAlpha = a * 0.22;
+          ctx.beginPath();
+          ctx.arc(m.x, m.y, m.r * 3.1, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = a;
+        ctx.beginPath();
+        ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      ctx.globalCompositeOperation = "source-over";
+      raf = requestAnimationFrame(draw);
+    };
+    raf = requestAnimationFrame(draw);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("resize", resize);
+    };
+  }, [reducedMotion, bgEffects.particles, appHidden]);
+
+  // Sincroniza el acento del launcher con el wallpaper actual (variables en :root).
+  useLayoutEffect(() => {
+    const palette = WALLPAPER_PALETTES[wallState.current % WALLPAPER_PALETTES.length];
+    const root = document.documentElement.style;
+    root.setProperty("--accent", palette.accent);
+    root.setProperty("--accent-glow", palette.accentGlow);
+    root.setProperty("--accent-glow-soft", palette.accentGlowSoft);
+    root.setProperty("--accent-soft", palette.accentSoft);
+    root.setProperty("--accent-border", palette.accentBorder);
+    root.setProperty("--accent-text", palette.accentText);
+    moteColorRef.current = hexToRgb(palette.accent);
+  }, [wallState.current]);
 
   const checkModFor = useCallback(
     async (cfg: Config, force = false) => {
@@ -1209,18 +1467,58 @@ export default function App() {
     await saveConfigAndRefresh(next, "URL del manifiesto guardada");
   };
 
-  const cycleWallpaper = useCallback(() => {
-    setWallIndex((prev) => {
-      const next = (prev + 1) % WALLPAPERS.length;
-      try {
-        localStorage.setItem(WALLPAPER_STORAGE_KEY, String(next));
-      } catch {
-        // sin storage: solo dura la sesión
-      }
-      return next;
-    });
-    addLog("info", "Fondo cambiado.");
-  }, [addLog]);
+  const selectWallpaper = useCallback((index: number) => {
+    setWallState((s) => (s.current === index ? s : { prev: s.current, current: index }));
+  }, []);
+
+  const handleToggleWallpaperRotate = (enabled: boolean) => {
+    setWallpaperRotate(enabled);
+    try {
+      localStorage.setItem(WALLPAPER_ROTATE_KEY, enabled ? "1" : "0");
+    } catch {
+      // sin storage
+    }
+    addLog("info", `Rotación automática de fondos ${enabled ? "activada" : "desactivada"}`);
+  };
+
+  const handleToggleBgEffect = (key: keyof BgEffects, enabled: boolean) => {
+    const next = { ...bgEffects, [key]: enabled };
+    setBgEffects(next);
+    try {
+      localStorage.setItem(BG_EFFECTS_KEY, JSON.stringify(next));
+    } catch {
+      // sin storage
+    }
+    const label = BG_EFFECT_TOGGLES.find((t) => t.key === key)?.label ?? key;
+    addLog("info", `${label} ${enabled ? "activado" : "desactivado"}`);
+  };
+
+  const handleToggleCloseToTray = async (enabled: boolean) => {
+    if (!config) return;
+    try {
+      const saved = await invoke<Config>("save_config", {
+        config: { ...config, close_to_tray: enabled },
+      });
+      setConfig(saved);
+      addLog("info", `Cerrar a la bandeja del sistema: ${enabled ? "activado" : "desactivado"}`);
+    } catch (err) {
+      showError("No se pudo guardar la preferencia", err);
+    }
+  };
+
+  const handleToggleDiscordRpc = async (enabled: boolean) => {
+    if (!config) return;
+    try {
+      const saved = await invoke<Config>("save_config", {
+        config: { ...config, discord_rpc: enabled },
+      });
+      setConfig(saved);
+      if (!enabled) setDiscordStatus("disabled");
+      addLog("info", `Discord Rich Presence: ${enabled ? "activado" : "desactivado"}`);
+    } catch (err) {
+      showError("No se pudo guardar la preferencia", err);
+    }
+  };
 
   const handleVerifyPackQuick = async () => {
     if (!config) return;
@@ -1407,7 +1705,9 @@ export default function App() {
   const launchGameNow = async () => {
     if (!config) return;
     setBanner(null);
+    setView("jugar");
     setBusy("launch");
+    if (!launchStage) setLaunchStage(runtime.steam_running ? "launching" : "steam");
     addLog("info", "Iniciando juego con DAYBREAK...");
     try {
       const res = await invoke<LaunchResult>("launch_game");
@@ -1419,14 +1719,15 @@ export default function App() {
         detail:
           res.warning ??
           (config.minimize_on_launch
-            ? "El launcher se minimizó para que juegues tranquilo. Volvé desde la barra de tareas cuando quieras."
+            ? "El launcher quedó en la bandeja del sistema para que juegues tranquilo. Volvé desde el ícono de DAYBREAK."
             : "Daybreak Launcher puede quedarse en segundo plano."),
       });
       void refreshDiagnostics();
       if (config.minimize_on_launch) {
         window.setTimeout(() => {
-          getCurrentWindow().minimize().catch(() => {});
-        }, 350);
+          setTrayHidden(true);
+          getCurrentWindow().hide().catch(() => {});
+        }, 450);
       }
     } catch (err) {
       const parts = errorToParts(err);
@@ -1443,6 +1744,7 @@ export default function App() {
         `No se pudo iniciar el juego: ${parts.message}${parts.detail ? ` — ${parts.detail}` : ""}`
       );
     } finally {
+      setLaunchStage(null);
       setBusy(null);
     }
   };
@@ -1477,9 +1779,11 @@ export default function App() {
     // Ping liviano de versión antes de jugar: si el pack cambió mientras el launcher
     // estaba abierto, frenamos y pasamos el CTA a Actualizar. Sin conexión, se juega igual.
     if (modReport) {
+      setLaunchStage("verifying");
       try {
         const ping = await invoke<PingResult>("ping_pack_version");
         if (ping.version !== modReport.version) {
+          setLaunchStage(null);
           addLog("warn", `Hay una versión nueva del pack (${ping.version}). Actualizá antes de jugar.`);
           await checkModFor(config, false);
           await checkFullFor(config, { silent: true });
@@ -1489,7 +1793,11 @@ export default function App() {
         addLog("warn", "No se pudo confirmar la versión online; se inicia el juego igual.");
       }
     }
+    setLaunchStage(runtime.steam_running ? "launching" : "steam");
     await launchGameNow();
+  };
+  handlePrimaryRef.current = () => {
+    void handlePrimary();
   };
 
   const handleCloseGame = async () => {
@@ -1606,10 +1914,16 @@ export default function App() {
     }
   };
 
-  const handleOpenDiagnostics = async () => {
+  const handleOpenSupport = async () => {
     await refreshDiagnostics();
     await refreshRuntime();
-    setAdvancedOpen(true);
+    setView("soporte");
+  };
+
+  const handleOpenRepair = async () => {
+    await refreshDiagnostics();
+    await refreshRuntime();
+    setView("reparar");
   };
 
   const handleCopyLogs = async () => {
@@ -1621,14 +1935,20 @@ export default function App() {
     const ok = await copyToClipboard(`${diagnosticsToText(diag)}\n\nActividad reciente:\n${logText}`);
     if (ok) {
       flashCopied("logs-copy");
+      showToast("Diagnóstico copiado. Pegalo en Discord.");
       addLog("ok", "Logs copiados al portapapeles.");
     } else {
       addLog("warn", "No se pudieron copiar los logs.");
+      showToast("No se pudo copiar al portapapeles.", "warn");
     }
   };
 
   const handleMinimizeWindow = () => {
     getCurrentWindow().minimize().catch(() => {});
+  };
+
+  const handleToggleMaximize = () => {
+    getCurrentWindow().toggleMaximize().catch(() => {});
   };
 
   const handleCloseWindow = () => {
@@ -1637,8 +1957,13 @@ export default function App() {
 
   const handleCopyText = async (text: string, key: string) => {
     const ok = await copyToClipboard(text);
-    if (ok) flashCopied(key);
-    else addLog("warn", "No se pudo copiar al portapapeles.");
+    if (ok) {
+      flashCopied(key);
+      showToast("Ruta copiada al portapapeles.");
+    } else {
+      addLog("warn", "No se pudo copiar al portapapeles.");
+      showToast("No se pudo copiar al portapapeles.", "warn");
+    }
   };
 
   const handleOpenFile = async (path: string) => {
@@ -1665,6 +1990,17 @@ export default function App() {
     }
   };
 
+  const handleCtaMove = (e: ReactMouseEvent<HTMLButtonElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    e.currentTarget.style.setProperty("--mx", `${e.clientX - rect.left}px`);
+    e.currentTarget.style.setProperty("--my", `${e.clientY - rect.top}px`);
+  };
+
+  const handleCtaLeave = (e: ReactMouseEvent<HTMLButtonElement>) => {
+    e.currentTarget.style.setProperty("--mx", "50%");
+    e.currentTarget.style.setProperty("--my", "50%");
+  };
+
   // Atajos de teclado: Enter para la acción principal y Escape para cerrar capas.
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -1678,14 +2014,14 @@ export default function App() {
         } else if (quickOpen) {
           setQuickOpen(false);
           e.preventDefault();
-        } else if (advancedOpen) {
-          setAdvancedOpen(false);
+        } else if (view !== "jugar") {
+          setView("jugar");
           e.preventDefault();
         }
         return;
       }
       if (e.key !== "Enter") return;
-      if (whatsNewOpen || notesOpen || advancedOpen || quickOpen) return;
+      if (whatsNewOpen || notesOpen || quickOpen || view !== "jugar") return;
       if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
       const active = document.activeElement;
       const tag = active?.tagName?.toLowerCase() ?? "";
@@ -1700,6 +2036,36 @@ export default function App() {
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   });
+
+  useEffect(() => {
+    let cancelled = false;
+    if (config && !config.discord_rpc) {
+      setDiscordStatus("disabled");
+      invoke("set_discord_presence", {
+        playing: runtime.game_running,
+        version: modReport?.version ?? "",
+      }).catch(() => {});
+      return;
+    }
+    if (!modReport) return;
+    const update = async () => {
+      try {
+        const status = await invoke<string>("set_discord_presence", {
+          playing: runtime.game_running,
+          version: modReport.version,
+        });
+        if (!cancelled) setDiscordStatus(status);
+      } catch {
+        if (!cancelled) setDiscordStatus("discord_not_detected");
+      }
+    };
+    void update();
+    const id = window.setInterval(update, 15000);
+    return () => {
+      cancelled = true;
+      window.clearInterval(id);
+    };
+  }, [runtime.game_running, modReport?.version, config?.discord_rpc]);
 
   const installOk = !!report && report.game.valid && report.daybreak.valid && report.me3.valid;
   const modPending = !!modReport && (!modReport.up_to_date || !modReport.base_ok);
@@ -1771,8 +2137,14 @@ export default function App() {
       ? Math.min(100, (fullProgress.bytes_done / fullProgress.bytes_total) * 100)
       : 0;
   const needsUpdate = fullPending || modPending || packPending;
+  const verifyingLaunch = launchStage === "verifying";
   const primaryBusy =
-    busy === "launch" || busy === "update" || busy === "full-repair" || busy === "me3-install" || busy === "save-restore";
+    verifyingLaunch ||
+    busy === "launch" ||
+    busy === "update" ||
+    busy === "full-repair" ||
+    busy === "me3-install" ||
+    busy === "save-restore";
   const checkingBusy =
     busy === "init" || busy === "detect" || busy === "save" || busy === "verify" || busy === "full-check";
   const launchBlocked = !installOk && !needsUpdate;
@@ -1791,27 +2163,33 @@ export default function App() {
               : "ready";
   const primaryLabel = gameRunning
     ? "Jugando…"
-    : busy === "launch"
-      ? "Iniciando…"
-      : busy === "update"
-        ? "Actualizando…"
-        : busy === "full-repair"
-          ? "Reparando…"
-          : busy === "me3-install"
-            ? "Instalando…"
-            : busy === "save-restore"
-              ? "Restaurando…"
-              : checkingBusy || !report
-                ? "Revisando…"
-                : me3Missing
-                  ? "Instalar ModEngine3"
-                  : fullPending
-              ? "Reparar y jugar"
-              : modPending
-                ? "Actualizar"
-                : launchBlocked
-                  ? "Ver soporte"
-                  : "Jugar";
+    : verifyingLaunch
+      ? "Verificando…"
+      : busy === "launch"
+        ? launchStage === "steam"
+          ? "Abriendo Steam…"
+          : launchStage === "launching"
+            ? "Iniciando…"
+            : "Iniciando…"
+        : busy === "update"
+          ? "Actualizando…"
+          : busy === "full-repair"
+            ? "Reparando…"
+            : busy === "me3-install"
+              ? "Instalando…"
+              : busy === "save-restore"
+                ? "Restaurando…"
+                : checkingBusy || !report
+                  ? "Revisando…"
+                  : me3Missing
+                    ? "Instalar ModEngine3"
+                    : fullPending
+                      ? "Reparar y jugar"
+                      : modPending
+                        ? "Actualizar"
+                        : launchBlocked
+                          ? "Ver soporte"
+                          : "Jugar";
   const primaryDisabled =
     gameRunning || primaryBusy || checkingBusy || !report || (launchBlocked && !needsUpdate);
   const statusBadgeText = gameRunning
@@ -1825,7 +2203,11 @@ export default function App() {
             ? "Instalando ModEngine3"
             : busy === "save-restore"
               ? "Restaurando save"
-              : "Iniciando juego"
+              : verifyingLaunch
+                ? "Verificando antes de jugar"
+                : launchStage === "steam"
+                  ? "Abriendo Steam"
+                  : "Iniciando juego"
       : checkingBusy || !report
         ? "Revisando tu instalación"
         : me3Missing
@@ -1871,7 +2253,9 @@ export default function App() {
       : busy === "update"
         ? "Descargando actualización…"
         : busy === "launch"
-          ? "Iniciando Nightreign…"
+          ? launchStage === "steam"
+            ? "Abriendo Steam…"
+            : "Iniciando Nightreign…"
           : busy === "me3-install"
             ? me3Progress?.phase === "extracting"
               ? "Instalando ModEngine3…"
@@ -1879,6 +2263,24 @@ export default function App() {
             : busy === "save-restore"
               ? "Restaurando tu save…"
               : "Verificando archivos…";
+  const showHeroProgress =
+    busy === "update" ||
+    busy === "full-repair" ||
+    busy === "me3-install" ||
+    busy === "verify" ||
+    busy === "full-check";
+  const progressDetail =
+    busy === "update"
+      ? `${formatCount(updateProgress?.files_done ?? 0)} de ${formatCount(updateProgress?.files_total ?? 0)} archivos · ${Math.round(progressPercent)}%${
+          updateSpeed > 0 ? ` · ${formatBytes(updateSpeed)}/s` : ""
+        }`
+      : busy === "full-repair"
+        ? `${formatCount(fullProgress?.files_done ?? 0)} de ${formatCount(fullProgress?.files_total ?? 0)} archivos · ${Math.round(progressPercent)}%`
+        : busy === "me3-install"
+          ? `${formatBytes(me3Progress?.bytes_done ?? 0)} de ${formatBytes(me3Progress?.bytes_total ?? 0)} · ${Math.round(progressPercent)}%`
+          : busy === "verify" || busy === "full-check"
+            ? `${formatCount(verifyProgress?.done ?? 0)} de ${formatCount(verifyProgress?.total ?? 0)} archivos · ${Math.round(progressPercent)}%`
+            : `${Math.round(progressPercent)}%`;
   const modNotes = modReport?.notes?.trim() ?? "";
   const whatsNewLine = modNotes
     ? modNotes
@@ -1890,42 +2292,74 @@ export default function App() {
   const whatsNewForSettings = launcherVersion ? whatsNewFor(launcherVersion) : null;
 
   return (
-    <div className="app-shell">
-      <BackgroundArt />
-      <div
-        key={wallIndex}
-        className="bg-image"
-        style={{ backgroundImage: `url(${WALLPAPERS[wallIndex]})` }}
-        aria-hidden="true"
-      />
+    <div className={`app-shell ${appHidden ? "is-hidden" : ""}`} data-view={view}>
+      <div className="bg-stage" aria-hidden="true">
+        <div className="bg-stack">
+          <div className={`bg-drift ${bgEffects.kenBurns && !reducedMotion ? "" : "is-static"}`}>
+            <div className="bg-parallax" ref={bgParallaxRef}>
+              {wallState.prev !== null && wallState.prev !== wallState.current && (
+                <div
+                  className="bg-image bg-image-prev"
+                  style={{ backgroundImage: `url(${WALLPAPERS[wallState.prev]})` }}
+                />
+              )}
+              <div
+                key={wallState.current}
+                className="bg-image bg-image-current"
+                style={{ backgroundImage: `url(${WALLPAPERS[wallState.current]})` }}
+              />
+            </div>
+          </div>
+        </div>
+        {bgEffects.fog && !reducedMotion && (
+          <div className="bg-fog">
+            <div className="fog-layer fog-a" />
+            <div className="fog-layer fog-b" />
+          </div>
+        )}
+        {bgEffects.particles && !reducedMotion && <canvas ref={particlesCanvasRef} className="bg-particles" />}
+      </div>
       <div className="ambient ambient-a" aria-hidden="true" />
       <div className="ambient ambient-b" aria-hidden="true" />
 
       <header className="topbar-min" data-tauri-drag-region>
-        <div className="brand">
-          <div className="brand-mark">
-            <svg viewBox="0 0 48 48" fill="none">
-              <defs>
-                <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0" stopColor="#ffe2a8" />
-                  <stop offset="0.55" stopColor="#f6a23f" />
-                  <stop offset="1" stopColor="#b64a16" />
-                </linearGradient>
-              </defs>
-              <circle cx="24" cy="24" r="20" stroke="url(#g1)" strokeWidth="2.4" opacity="0.9" />
-              <path d="M24 9v8M24 31v8M9 24h8M31 24h8M13.4 13.4l5.7 5.7M28.9 28.9l5.7 5.7M34.6 13.4l-5.7 5.7M19.1 28.9l-5.7 5.7" stroke="url(#g1)" strokeWidth="2.2" strokeLinecap="round" />
-              <circle cx="24" cy="24" r="5.2" fill="url(#g1)" />
-            </svg>
-          </div>
-          <div>
-            <div className="brand-name">DAYBREAK</div>
-            <div className="brand-sub">NIGHTREIGN</div>
-          </div>
-        </div>
+        <nav className="nav-center" aria-label="Secciones del launcher">
+          <button className={`nav-tab ${view === "jugar" ? "is-active" : ""}`} type="button" onClick={() => setView("jugar")}>Jugar</button>
+          <button className={`nav-tab ${view === "general" ? "is-active" : ""}`} type="button" onClick={() => setView("general")}>General</button>
+          <span className="nav-divider" aria-hidden="true" />
+          <button className="brand brand-center" type="button" onClick={() => setView("jugar")} title="Volver a Jugar">
+            <div className="brand-mark">
+              <svg viewBox="0 0 48 48" fill="none">
+                <defs>
+                  <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0" stopColor="#ffe2a8" />
+                    <stop offset="0.55" stopColor="#f6a23f" />
+                    <stop offset="1" stopColor="#b64a16" />
+                  </linearGradient>
+                </defs>
+                <circle cx="24" cy="24" r="20" stroke="url(#g1)" strokeWidth="2.4" opacity="0.9" />
+                <path d="M24 9v8M24 31v8M9 24h8M31 24h8M13.4 13.4l5.7 5.7M28.9 28.9l5.7 5.7M34.6 13.4l-5.7 5.7M19.1 28.9l-5.7 5.7" stroke="url(#g1)" strokeWidth="2.2" strokeLinecap="round" />
+                <circle cx="24" cy="24" r="5.2" fill="url(#g1)" />
+              </svg>
+            </div>
+            <div>
+              <div className="brand-name">DAYBREAK</div>
+              <div className="brand-sub">NIGHTREIGN</div>
+            </div>
+          </button>
+          <span className="nav-divider" aria-hidden="true" />
+          <button className={`nav-tab ${view === "reparar" ? "is-active" : ""}`} type="button" onClick={() => setView("reparar")}>Reparar</button>
+          <button className={`nav-tab ${view === "soporte" ? "is-active" : ""}`} type="button" onClick={() => setView("soporte")}>Soporte</button>
+        </nav>
         <div className="window-controls">
           <button className="win-btn" type="button" aria-label="Minimizar" title="Minimizar" onClick={handleMinimizeWindow}>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
               <path d="M5 12h14" />
+            </svg>
+          </button>
+          <button className="win-btn" type="button" aria-label="Maximizar o restaurar" title="Maximizar" onClick={handleToggleMaximize}>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <rect x="5" y="5" width="14" height="14" rx="2" />
             </svg>
           </button>
           <button className="win-btn win-btn-close" type="button" aria-label="Cerrar" title="Cerrar" onClick={handleCloseWindow}>
@@ -1982,7 +2416,7 @@ export default function App() {
             {banner.detail && <span>{banner.detail}</span>}
           </div>
           {showDiagActions && (
-            <button className="btn btn-ghost btn-sm" onClick={() => void handleOpenDiagnostics()} type="button">
+            <button className="btn btn-ghost btn-sm" onClick={() => void handleOpenSupport()} type="button">
               <Icon.Activity />
               Ver soporte
             </button>
@@ -1993,6 +2427,7 @@ export default function App() {
         </div>
       )}
 
+      {view === "jugar" && (
       <main className="hero-stage">
         <section className="hero-min">
           <div className={`status-badge tone-${hero.tone}`}>
@@ -2006,11 +2441,14 @@ export default function App() {
             <button
               className={`btn-primary-cta mode-${primaryMode}`}
               disabled={primaryDisabled}
-              onClick={primaryMode === "blocked" ? () => void handleOpenDiagnostics() : () => void handlePrimary()}
+              onClick={primaryMode === "blocked" ? () => void handleOpenSupport() : () => void handlePrimary()}
+              onMouseMove={handleCtaMove}
+              onMouseLeave={handleCtaLeave}
               type="button"
             >
+              <span className="cta-glow" aria-hidden="true" />
               {primaryBusy || (checkingBusy && !report) ? (
-                <span className="spinner" />
+                <span className="spinner cta-icon" />
               ) : primaryMode === "update" || primaryMode === "install-me3" ? (
                 <Icon.Download />
               ) : primaryMode === "blocked" ? (
@@ -2020,7 +2458,7 @@ export default function App() {
               ) : (
                 <Icon.Play />
               )}
-              {primaryLabel}
+              <span key={primaryLabel} className="cta-label">{primaryLabel}</span>
             </button>
 
             {fpsMod?.available && (
@@ -2064,47 +2502,48 @@ export default function App() {
             )}
           </div>
 
-          {(primaryBusy || busy === "verify" || busy === "full-check") && (
+          {showHeroProgress && (
             <div className="hero-progress">
               <div className="progress-head">
                 <span>{progressStage}</span>
-                <span>
-                  {Math.round(progressPercent)}%
-                  {busy === "update" && updateSpeed > 0 ? ` · ${formatBytes(updateSpeed)}/s` : ""}
-                </span>
+                <span>{progressDetail}</span>
               </div>
               <div className="progress-track progress-track-lg">
-                <div className="progress-fill progress-fill-info" style={{ width: `${progressPercent}%` }} />
+                <div className="progress-fill progress-fill-info is-shimmer" style={{ width: `${progressPercent}%` }} />
               </div>
             </div>
           )}
 
-          {primaryMode === "ready" && (
-            <p className="hero-note">
-              <span className="hero-note-dot" />
-              Si Steam está cerrado, lo abrimos automáticamente por vos.
-            </p>
-          )}
-          {primaryMode === "update" && (
-            <p className="hero-note">
-              <span className="hero-note-dot" />
-              Se descarga solo lo necesario. El juego no se abre hasta que estés al día.
-            </p>
-          )}
-          {primaryMode === "install-me3" && (
-            <p className="hero-note">
-              <span className="hero-note-dot" />
-              Se descarga ModEngine3 v0.14.0 y se instala en la carpeta del launcher.
-            </p>
-          )}
+          <p className="hero-note">
+            {primaryMode === "ready" && (
+              <>
+                <span className="hero-note-dot" />
+                Si Steam está cerrado, lo abrimos automáticamente por vos.
+              </>
+            )}
+            {primaryMode === "update" && (
+              <>
+                <span className="hero-note-dot" />
+                Se descarga solo lo necesario. El juego no se abre hasta que estés al día.
+              </>
+            )}
+            {primaryMode === "install-me3" && (
+              <>
+                <span className="hero-note-dot" />
+                Se descarga ModEngine3 v0.14.0 y se instala en la carpeta del launcher.
+              </>
+            )}
+          </p>
         </section>
       </main>
+      )}
 
+      {view === "jugar" && (
       <footer className="bottom-bar">
         <button
           className={`status-pill mode-${primaryMode}`}
           type="button"
-          onClick={() => void handleOpenDiagnostics()}
+          onClick={() => void handleOpenRepair()}
           title="Ver estado de la instalación"
         >
           <span className="status-pill-dot" />
@@ -2116,418 +2555,488 @@ export default function App() {
           </button>
         )}
         <div className="bottom-actions">
-          <button className="btn-bottom" type="button" onClick={() => void handleCopyLogs()}>
-            <Icon.Copy />
+          <button className={`btn-bottom ${copiedKey === "logs-copy" ? "is-copied" : ""}`} type="button" onClick={() => void handleCopyLogs()}>
+            {copiedKey === "logs-copy" ? <Icon.Check /> : <Icon.Copy />}
             {copiedKey === "logs-copy" ? "¡Copiado!" : "Copiar logs"}
-          </button>
-          <button className="btn-bottom" type="button" onClick={() => void handleOpenDiagnostics()} aria-label="Abrir Avanzado">
-            <Icon.Settings />
-            <span>Avanzado</span>
           </button>
         </div>
       </footer>
+      )}
 
-      {advancedOpen && (
-        <>
-          <div className="drawer-backdrop open" onClick={() => setAdvancedOpen(false)} />
-          <aside className="advanced-drawer open" aria-label="Avanzado y soporte">
-            <div className="drawer-head">
-              <div>
-                <h2>Avanzado / Soporte</h2>
-                <p>Solo tocá acá si algo no arranca</p>
+      {view !== "jugar" && (
+        <main className="view-stage">
+          <div className="view-scroll" ref={drawerScrollRef}>
+            <div className="view-container">
+              <div className="view-head">
+                <span className="eyebrow">
+                  {view === "general" ? "AJUSTES" : view === "reparar" ? "MANTENIMIENTO" : "AYUDA"}
+                </span>
+                <h1>{view === "general" ? "General" : view === "reparar" ? "Reparar" : "Soporte"}</h1>
+                <p>
+                  {view === "general"
+                    ? "Preferencias, apariencia, acciones rápidas y rutas de la instalación."
+                    : view === "reparar"
+                      ? "Verificá, repará o reinstalá componentes de DAYBREAK."
+                      : "Diagnóstico, archivos útiles y datos para pedir ayuda."}
+                </p>
               </div>
-              <button className="icon-btn" type="button" aria-label="Cerrar Avanzado" onClick={() => setAdvancedOpen(false)}>
-                <Icon.X />
-              </button>
-            </div>
 
-            <nav className="drawer-tabs" aria-label="Secciones de Avanzado">
-              <button type="button" className={`drawer-tab ${drawerTab === "general" ? "is-active" : ""}`} onClick={() => setDrawerTab("general")}>General</button>
-              <button type="button" className={`drawer-tab ${drawerTab === "reparar" ? "is-active" : ""}`} onClick={() => setDrawerTab("reparar")}>Reparar</button>
-              <button type="button" className={`drawer-tab ${drawerTab === "soporte" ? "is-active" : ""}`} onClick={() => setDrawerTab("soporte")}>Soporte</button>
-            </nav>
+              {view === "general" && (
+                <div className="view-grid">
+                  <div className="view-col">
+                    <section className="view-panel">
+                      <h3>Preferencias del launcher</h3>
+                      {config && (
+                        <>
+                          <label className="toggle-row">
+                            <input type="checkbox" checked={config.auto_update} onChange={(e) => void handleToggleAutoUpdate(e.target.checked)} />
+                            <span>Actualizar el launcher automáticamente</span>
+                          </label>
+                          <label className="toggle-row">
+                            <input type="checkbox" checked={config.minimize_on_launch} onChange={(e) => void handleToggleMinimize(e.target.checked)} />
+                            <span>Minimizar el launcher al iniciar el juego</span>
+                          </label>
+                          <label className="toggle-row">
+                            <input type="checkbox" checked={config.close_to_tray} onChange={(e) => void handleToggleCloseToTray(e.target.checked)} />
+                            <span>Cerrar a la bandeja del sistema</span>
+                          </label>
+                          <label className="toggle-row">
+                            <input type="checkbox" checked={config.discord_rpc} onChange={(e) => void handleToggleDiscordRpc(e.target.checked)} />
+                            <span>
+                              Discord Rich Presence
+                              <small className={`discord-status is-${discordStatus}`}>
+                                {discordStatus === "active"
+                                  ? "Activo"
+                                  : discordStatus === "discord_not_detected"
+                                    ? "Discord no detectado"
+                                    : discordStatus === "requires_id"
+                                      ? "Requiere Application ID"
+                                      : config.discord_rpc
+                                        ? "Comprobando…"
+                                        : "Desactivado"}
+                              </small>
+                            </span>
+                          </label>
+                        </>
+                      )}
+                    </section>
 
-            <div className="drawer-scroll">
-              {drawerTab === "general" && (
-                <>
-                  <section className="drawer-section">
-                    <h3>Preferencias del launcher</h3>
-                    {config && (
-                      <>
-                        <label className="toggle-row">
-                          <input type="checkbox" checked={config.auto_update} onChange={(e) => void handleToggleAutoUpdate(e.target.checked)} />
-                          <span>Actualizar el launcher automáticamente</span>
-                        </label>
-                        <label className="toggle-row">
-                          <input type="checkbox" checked={config.minimize_on_launch} onChange={(e) => void handleToggleMinimize(e.target.checked)} />
-                          <span>Minimizar el launcher al iniciar el juego</span>
-                        </label>
-                      </>
-                    )}
-                    <button className="btn btn-ghost drawer-wide-btn" type="button" onClick={cycleWallpaper}>
-                      <Icon.Sparkle />
-                      Cambiar fondo
-                    </button>
-                  </section>
+                    <section className="view-panel">
+                      <div className="wall-section-head">
+                        <span>Fondo del launcher</span>
+                        <small>Se guarda tu elección</small>
+                      </div>
+                      <div className="wall-grid" role="group" aria-label="Elegir fondo">
+                        {WALLPAPERS.map((w, i) => (
+                          <button
+                            key={i}
+                            type="button"
+                            className={`wall-thumb ${wallState.current === i ? "is-active" : ""}`}
+                            style={{ backgroundImage: `url(${w})` }}
+                            onClick={() => selectWallpaper(i)}
+                            aria-label={`Fondo ${i + 1}`}
+                            aria-pressed={wallState.current === i}
+                          />
+                        ))}
+                      </div>
+                      <label className="toggle-row">
+                        <input type="checkbox" checked={wallpaperRotate} onChange={(e) => handleToggleWallpaperRotate(e.target.checked)} />
+                        <span>
+                          Rotar fondos automáticamente
+                          <small>Cambia cada 5 minutos mientras el launcher está abierto.</small>
+                        </span>
+                      </label>
+                      <div className="toggle-group">
+                        {BG_EFFECT_TOGGLES.map((t) => (
+                          <label className="toggle-row" key={t.key}>
+                            <input
+                              type="checkbox"
+                              checked={bgEffects[t.key]}
+                              onChange={(e) => handleToggleBgEffect(t.key, e.target.checked)}
+                            />
+                            <span>
+                              {t.label}
+                              <small>{t.hint}</small>
+                            </span>
+                          </label>
+                        ))}
+                        {reducedMotion && (
+                          <p className="toggle-note">Movimiento reducido activado por el sistema: los efectos de movimiento están en pausa.</p>
+                        )}
+                      </div>
+                    </section>
+                  </div>
 
-                  <section className="drawer-section">
-                    <h3>Acciones rápidas</h3>
-                    <div className="drawer-btn-col">
-                      <button
-                        className="btn btn-ghost"
-                        type="button"
-                        onClick={() => void checkLauncherUpdate({ silent: false })}
-                        disabled={launcherUpdateStatus === "checking" || launcherUpdateStatus === "downloading" || launcherUpdateStatus === "installing"}
-                      >
-                        <Icon.Refresh />
-                        {launcherUpdateStatus === "checking" ? "Buscando…" : "Buscar actualización del launcher"}
-                      </button>
-                      {whatsNewForSettings && (
+                  <div className="view-col">
+                    <section className="view-panel">
+                      <h3>Acciones rápidas</h3>
+                      <div className="drawer-btn-col">
                         <button
                           className="btn btn-ghost"
                           type="button"
-                          onClick={() => {
-                            setAdvancedOpen(false);
-                            setWhatsNewEntry(whatsNewForSettings);
-                            setWhatsNewOpen(true);
-                          }}
+                          onClick={() => void checkLauncherUpdate({ silent: false })}
+                          disabled={launcherUpdateStatus === "checking" || launcherUpdateStatus === "downloading" || launcherUpdateStatus === "installing"}
                         >
-                          <Icon.Sparkle />
-                          Novedades
+                          <Icon.Refresh />
+                          {launcherUpdateStatus === "checking" ? "Buscando…" : "Buscar actualización del launcher"}
                         </button>
-                      )}
-                    </div>
-                  </section>
+                        {whatsNewForSettings && (
+                          <button
+                            className="btn btn-ghost"
+                            type="button"
+                            onClick={() => {
+                              setWhatsNewEntry(whatsNewForSettings);
+                              setWhatsNewOpen(true);
+                            }}
+                          >
+                            <Icon.Sparkle />
+                            Novedades
+                          </button>
+                        )}
+                        <button className="btn btn-ghost" type="button" onClick={() => void handleOpenSupport()}>
+                          <Icon.Activity />
+                          Ir a Soporte
+                        </button>
+                      </div>
+                    </section>
 
-                  <section className="drawer-section">
-                    <h3>Rutas</h3>
-                    <div className="drawer-paths">
-                      <div className="path-block">
-                        <span className="path-label">Juego</span>
-                        <PathRow
-                          value={report?.game.path || config?.game_dir}
-                          placeholder="No se encontró la carpeta del juego"
-                          onBrowse={() => void handleBrowseDir("game_dir")}
-                          onOpen={() => report?.game.path && void handleOpenPath(report.game.path)}
-                          disabled={isBusy}
-                          copyKey="game-path"
-                          onCopy={handleCopyText}
-                          copiedKey={copiedKey}
-                        />
+                    <section className="view-panel">
+                      <h3>Rutas</h3>
+                      <div className="drawer-paths">
+                        <div className="path-block">
+                          <span className="path-label">Juego</span>
+                          <PathRow
+                            value={report?.game.path || config?.game_dir}
+                            placeholder="No se encontró la carpeta del juego"
+                            onBrowse={() => void handleBrowseDir("game_dir")}
+                            onOpen={() => report?.game.path && void handleOpenPath(report.game.path)}
+                            disabled={isBusy}
+                            copyKey="game-path"
+                            onCopy={handleCopyText}
+                            copiedKey={copiedKey}
+                          />
+                        </div>
+                        <div className="path-block">
+                          <span className="path-label">Carpeta DAYBREAK</span>
+                          <PathRow
+                            value={report?.daybreak.path || config?.daybreak_dir}
+                            placeholder="No se encontró la carpeta de DAYBREAK"
+                            onBrowse={() => void handleBrowseDir("daybreak_dir")}
+                            onOpen={() => report?.daybreak.path && void handleOpenPath(report.daybreak.path)}
+                            disabled={isBusy}
+                            copyKey="daybreak-path"
+                            onCopy={handleCopyText}
+                            copiedKey={copiedKey}
+                          />
+                        </div>
+                        <div className="path-block">
+                          <span className="path-label">
+                            ModEngine3.exe{diagnostics?.me3_version ? <span className="inline-version">v{diagnostics.me3_version}</span> : null}
+                          </span>
+                          <PathRow
+                            value={report?.me3.path || config?.me3_path}
+                            placeholder="No se encontró ModEngine3"
+                            onBrowse={() => void handleBrowseMe3()}
+                            onOpen={() => report?.me3.path && void handleOpenPath(report.me3.path)}
+                            disabled={isBusy}
+                            copyKey="me3-path"
+                            onCopy={handleCopyText}
+                            copiedKey={copiedKey}
+                          />
+                        </div>
                       </div>
-                      <div className="path-block">
-                        <span className="path-label">Carpeta DAYBREAK</span>
-                        <PathRow
-                          value={report?.daybreak.path || config?.daybreak_dir}
-                          placeholder="No se encontró la carpeta de DAYBREAK"
-                          onBrowse={() => void handleBrowseDir("daybreak_dir")}
-                          onOpen={() => report?.daybreak.path && void handleOpenPath(report.daybreak.path)}
-                          disabled={isBusy}
-                          copyKey="daybreak-path"
-                          onCopy={handleCopyText}
-                          copiedKey={copiedKey}
-                        />
-                      </div>
-                      <div className="path-block">
-                        <span className="path-label">
-                          ModEngine3.exe{diagnostics?.me3_version ? <span className="inline-version">v{diagnostics.me3_version}</span> : null}
-                        </span>
-                        <PathRow
-                          value={report?.me3.path || config?.me3_path}
-                          placeholder="No se encontró ModEngine3"
-                          onBrowse={() => void handleBrowseMe3()}
-                          onOpen={() => report?.me3.path && void handleOpenPath(report.me3.path)}
-                          disabled={isBusy}
-                          copyKey="me3-path"
-                          onCopy={handleCopyText}
-                          copiedKey={copiedKey}
-                        />
-                      </div>
-                    </div>
-                    {report?.game.issues.map((issue, i) => (
-                      <div className="issue" key={`g-${i}`}><span className="issue-dot" />{issue}</div>
-                    ))}
-                    {report?.daybreak.issues.map((issue, i) => (
-                      <div className="issue" key={`d-${i}`}><span className="issue-dot" />{issue}</div>
-                    ))}
-                    {report?.me3.issues.map((issue, i) => (
-                      <div className="issue" key={`m-${i}`}><span className="issue-dot" />{issue}</div>
-                    ))}
-                    <button className="btn btn-ghost drawer-wide-btn" type="button" onClick={() => void handleDetect()} disabled={isBusy}>
-                      <Icon.Search />
-                      Buscar instalación
-                    </button>
-                  </section>
-                </>
+                      {report?.game.issues.map((issue, i) => (
+                        <div className="issue" key={`g-${i}`}><span className="issue-dot" />{issue}</div>
+                      ))}
+                      {report?.daybreak.issues.map((issue, i) => (
+                        <div className="issue" key={`d-${i}`}><span className="issue-dot" />{issue}</div>
+                      ))}
+                      {report?.me3.issues.map((issue, i) => (
+                        <div className="issue" key={`m-${i}`}><span className="issue-dot" />{issue}</div>
+                      ))}
+                      <button className="btn btn-ghost drawer-wide-btn" type="button" onClick={() => void handleDetect()} disabled={isBusy}>
+                        <Icon.Search />
+                        Buscar instalación
+                      </button>
+                    </section>
+                  </div>
+                </div>
               )}
 
-              {drawerTab === "reparar" && (
-                <>
-                  <section className="drawer-section">
-                    <h3>DAYBREAK</h3>
-                    <div className="drawer-status-list">
-                      <div className="drawer-status-row">
-                        <span className={`drawer-dot ${packReport ? (packReport.up_to_date ? "is-ok" : "is-warn") : needsUpdate ? "is-warn" : "is-ok"}`} />
-                        <div>
-                          <strong>DAYBREAK{modReport ? ` · v${modReport.version}` : packReport ? ` · v${packReport.version}` : ""}</strong>
-                          <small>
-                            {packReport
-                              ? `Snapshot ${packReport.full_version} · ${packReport.files_ok}/${packReport.files_total} OK${packReport.checked_hashes ? " (SHA-256)" : ""}`
-                              : fullReport
-                                ? `Snapshot ${fullReport.version} · ${fullReport.files_ok}/${fullReport.files_total} OK`
-                                : fullError ?? "El mod entero (base + skins) en una sola verificación"}
-                          </small>
-                        </div>
-                        {modReport && <StatusBadgeLite ok={modVerified && fullVerified} label={needsUpdate ? "Actualizar" : "Al día"} warn={needsUpdate} />}
-                      </div>
-                    </div>
-
-                    {packPending && packReport && packReport.sample_files.length > 0 && (
-                      <div className="pending-box">
-                        <div className="pending-head">
-                          <span>
-                            Se restaurarán <strong>{packReport.missing_count + packReport.mismatched_count} archivos</strong>.
-                          </span>
-                        </div>
-                        <div className="pending-list">
-                          {packReport.sample_files.slice(0, 5).map((f) => (
-                            <div className="pending-item" key={f.path}>
-                              <code>{f.path}</code>
-                              <span className="reason-tag">{f.reason === "missing" ? "Falta" : f.reason === "size" ? "Tamaño" : "SHA-256"}</span>
-                            </div>
-                          ))}
+              {view === "reparar" && (
+                <div className="view-grid">
+                  <div className="view-col">
+                    <section className="view-panel">
+                      <h3>DAYBREAK</h3>
+                      <div className="drawer-status-list">
+                        <div className="drawer-status-row">
+                          <span className={`drawer-dot ${packReport ? (packReport.up_to_date ? "is-ok" : "is-warn") : needsUpdate ? "is-warn" : "is-ok"}`} />
+                          <div>
+                            <strong>DAYBREAK{modReport ? ` · v${modReport.version}` : packReport ? ` · v${packReport.version}` : ""}</strong>
+                            <small>
+                              {packReport
+                                ? `Snapshot ${packReport.full_version} · ${packReport.files_ok}/${packReport.files_total} OK${packReport.checked_hashes ? " (SHA-256)" : ""}`
+                                : fullReport
+                                  ? `Snapshot ${fullReport.version} · ${fullReport.files_ok}/${fullReport.files_total} OK`
+                                  : fullError ?? "El mod entero (base + skins) en una sola verificación"}
+                            </small>
+                          </div>
+                          {modReport && <StatusBadgeLite ok={modVerified && fullVerified} label={needsUpdate ? "Actualizar" : "Al día"} warn={needsUpdate} />}
                         </div>
                       </div>
-                    )}
-                    {!packPending && fullPending && fullReport && fullReport.sample_files.length > 0 && (
-                      <div className="pending-box">
-                        <div className="pending-head">
-                          <span>
-                            Se restaurarán <strong>{fullReport.missing_count + fullReport.mismatched_count} archivos</strong> ({formatBytes(fullReport.part_bytes_to_download)}).
-                          </span>
-                        </div>
-                        <div className="pending-list">
-                          {fullReport.sample_files.slice(0, 5).map((f) => (
-                            <div className="pending-item" key={f.path}>
-                              <code>{f.path}</code>
-                              <span className="reason-tag">{f.reason === "missing" ? "Falta" : f.reason === "size" ? "Tamaño" : "SHA-256"}</span>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    )}
 
-                    <div className="drawer-btn-col">
-                      <button className="btn btn-ghost" type="button" disabled={isBusy || !config?.daybreak_dir} onClick={() => void handleVerifyPackQuick()}>
-                        <Icon.Refresh />
-                        Verificar DAYBREAK
-                      </button>
-                      <button className="btn btn-ghost" type="button" disabled={isBusy || !config?.daybreak_dir} onClick={() => void handleVerifyPackDeep()}>
-                        <Icon.Shield />
-                        Verificación profunda (SHA-256)
-                      </button>
-                      {needsUpdate ? (
-                        <button
-                          className={`btn ${confirmFullRepair ? "btn-primary" : "btn-ghost"}`}
-                          type="button"
-                          disabled={isBusy}
-                          onClick={() => void handleFullRepair()}
-                        >
-                          <Icon.Download />
-                          {confirmFullRepair
-                            ? `¿Seguro? Reparar${fullReport && fullPending ? ` (${formatBytes(fullReport.part_bytes_to_download)})` : ""}`
-                            : `Reparar instalación${fullReport && fullPending ? ` (${formatBytes(fullReport.part_bytes_to_download)})` : ""}`}
-                        </button>
-                      ) : (
-                        <p className="drawer-note drawer-note-ok">Sin descargas pendientes.</p>
-                      )}
-                      {gameRunning && (
-                        <button className={`btn btn-stop ${confirmClose ? "is-confirming" : ""}`} type="button" disabled={closingGame} onClick={() => void handleCloseGame()}>
-                          {closingGame ? <span className="spinner" /> : <Icon.Stop />}
-                          {closingGame ? "Cerrando…" : confirmClose ? "¿Seguro? Clic para cerrar el juego" : "Cerrar juego"}
-                        </button>
-                      )}
-                    </div>
-
-                    <div className="drawer-divider" />
-
-                    <div className="drawer-btn-col">
-                      <button
-                        className={`btn ${confirmMe3Install ? "btn-primary" : "btn-ghost"}`}
-                        type="button"
-                        disabled={isBusy}
-                        onClick={() => void handleReinstallModEngine()}
-                        title="Descarga ModEngine3 v0.14.0 y lo instala en la carpeta del launcher"
-                      >
-                        <Icon.Download />
-                        {busy === "me3-install" ? "Instalando ModEngine3…" : confirmMe3Install ? "¿Seguro? Reinstalar ModEngine3" : "Reinstalar ModEngine3"}
-                      </button>
-                      <button
-                        className={`btn ${confirmRestoreSave ? "btn-primary" : "btn-ghost"}`}
-                        type="button"
-                        disabled={isBusy || gameRunning || !config?.daybreak_dir}
-                        onClick={() => void handleRestoreSave()}
-                        title="Restaura el último respaldo automático de tus partidas (.sl2 / .co2)"
-                      >
-                        <Icon.Refresh />
-                        {busy === "save-restore" ? "Restaurando save…" : confirmRestoreSave ? "¿Seguro? Restaurar último save" : "Restaurar último save"}
-                      </button>
-                      <p className="drawer-note">Tus partidas se respaldan solos al iniciar el juego (últimas 5 copias en .daybreak-saves/).</p>
-                    </div>
-                    <p className="drawer-note">La reparación conserva tus .ini y el perfil .me3 si ya existen. Lo reemplazado queda en .daybreak-backup/.</p>
-                  </section>
-
-                  <section className="drawer-section">
-                    <h3>Componentes técnicos</h3>
-                    {modsError && !profileMods && <div className="inline-note">{modsError}</div>}
-                    {!profileMods && !modsError && <div className="inline-note">Cargando mods del perfil…</div>}
-                    {profileMods && (
-                      <>
-                        <div className="drawer-toggle-list">
-                          {advancedToggleMods.map((m) => (
-                            <div className="drawer-toggle-row" key={m.path}>
-                              <div className="mod-toggle-info">
-                                <div className="mod-toggle-name">
-                                  <span>{m.name}</span>
-                                  {m.category === "seamless" && <span className="tag tag-gold">Importante</span>}
-                                </div>
-                                <p>{m.description}</p>
+                      {packPending && packReport && packReport.sample_files.length > 0 && (
+                        <div className="pending-box">
+                          <div className="pending-head">
+                            <span>
+                              Se restaurarán <strong>{packReport.missing_count + packReport.mismatched_count} archivos</strong>.
+                            </span>
+                          </div>
+                          <div className="pending-list">
+                            {packReport.sample_files.slice(0, 5).map((f) => (
+                              <div className="pending-item" key={f.path}>
+                                <code>{f.path}</code>
+                                <span className="reason-tag">{f.reason === "missing" ? "Falta" : f.reason === "size" ? "Tamaño" : "SHA-256"}</span>
                               </div>
-                              <ToggleSwitch
-                                checked={m.enabled}
-                                onChange={(next) => void handleToggleMod(m, next)}
-                                disabled={modsBusy !== null}
-                                label={`${m.name}: ${m.enabled ? "activado" : "desactivado"}`}
-                              />
-                            </div>
-                          ))}
-                          <div className="drawer-toggle-row">
-                            <div className="mod-toggle-info">
-                              <div className="mod-toggle-name"><span>Modo seguro</span></div>
-                              <p>Desactiva Seamless Coop y los extras para diagnosticar fallos. El núcleo de DAYBREAK sigue activo.</p>
-                            </div>
-                            <ToggleSwitch
-                              checked={safeMode}
-                              onChange={(next) => void handleSafeMode(next)}
-                              disabled={modsBusy !== null || toggleableMods.length === 0}
-                              label={`Modo seguro: ${safeMode ? "activado" : "desactivado"}`}
-                            />
+                            ))}
                           </div>
                         </div>
-                        <button
-                          className={`btn btn-sm ${confirmRestoreProfile ? "btn-primary" : "btn-ghost"} drawer-wide-btn`}
-                          onClick={() => void handleRestoreProfile()}
-                          disabled={profileRestoring || modsBusy !== null || busy !== null}
-                          type="button"
-                        >
-                          <Icon.Download />
-                          {profileRestoring ? "Restaurando…" : confirmRestoreProfile ? "¿Seguro? Reemplazar perfil" : "Restaurar perfil .me3 oficial"}
-                        </button>
-                      </>
-                    )}
-                  </section>
-                </>
-              )}
+                      )}
+                      {!packPending && fullPending && fullReport && fullReport.sample_files.length > 0 && (
+                        <div className="pending-box">
+                          <div className="pending-head">
+                            <span>
+                              Se restaurarán <strong>{fullReport.missing_count + fullReport.mismatched_count} archivos</strong> ({formatBytes(fullReport.part_bytes_to_download)}).
+                            </span>
+                          </div>
+                          <div className="pending-list">
+                            {fullReport.sample_files.slice(0, 5).map((f) => (
+                              <div className="pending-item" key={f.path}>
+                                <code>{f.path}</code>
+                                <span className="reason-tag">{f.reason === "missing" ? "Falta" : f.reason === "size" ? "Tamaño" : "SHA-256"}</span>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
 
-              {drawerTab === "soporte" && (
-                <>
-                  <section className="drawer-section">
-                    <button className="btn btn-primary drawer-wide-btn drawer-copy-main" type="button" onClick={() => void handleCopyLogs()}>
-                      <Icon.Copy />
-                      {copiedKey === "logs-copy" ? "¡Copiado!" : "Copiar diagnóstico para Discord"}
-                    </button>
-                    <div className="diag-full soporte-summary">
-                      <div><span>Launcher</span><code>v{launcherVersion || diagnostics?.launcher_version || "?"}</code></div>
-                      <div><span>Juego</span><code>{runtime.game_running ? `Abierto${runtime.game_pid ? ` · PID ${runtime.game_pid}` : ""}` : "Cerrado"}</code></div>
-                      <div>
-                        <span>Steam</span>
-                        <code>{runtime.steam_running ? "Abierto" : "Cerrado"}</code>
-                        {!runtime.steam_running && (
-                          <button className="link-btn" type="button" onClick={() => void handleStartSteam()} disabled={steamBusy}>
-                            {steamBusy ? "Abriendo…" : "Abrir Steam"}
+                      <div className="drawer-btn-col">
+                        <button className="btn btn-ghost" type="button" disabled={isBusy || !config?.daybreak_dir} onClick={() => void handleVerifyPackQuick()}>
+                          <Icon.Refresh />
+                          Verificar DAYBREAK
+                        </button>
+                        <button className="btn btn-ghost" type="button" disabled={isBusy || !config?.daybreak_dir} onClick={() => void handleVerifyPackDeep()}>
+                          <Icon.Shield />
+                          Verificación profunda (SHA-256)
+                        </button>
+                        {needsUpdate ? (
+                          <button
+                            className={`btn ${confirmFullRepair ? "btn-primary" : "btn-ghost"}`}
+                            type="button"
+                            disabled={isBusy}
+                            onClick={() => void handleFullRepair()}
+                          >
+                            <Icon.Download />
+                            {confirmFullRepair
+                              ? `¿Seguro? Reparar${fullReport && fullPending ? ` (${formatBytes(fullReport.part_bytes_to_download)})` : ""}`
+                              : `Reparar instalación${fullReport && fullPending ? ` (${formatBytes(fullReport.part_bytes_to_download)})` : ""}`}
+                          </button>
+                        ) : (
+                          <p className="drawer-note drawer-note-ok">Sin descargas pendientes.</p>
+                        )}
+                        {gameRunning && (
+                          <button className={`btn btn-stop ${confirmClose ? "is-confirming" : ""}`} type="button" disabled={closingGame} onClick={() => void handleCloseGame()}>
+                            {closingGame ? <span className="spinner" /> : <Icon.Stop />}
+                            {closingGame ? "Cerrando…" : confirmClose ? "¿Seguro? Clic para cerrar el juego" : "Cerrar juego"}
                           </button>
                         )}
                       </div>
-                      <div><span>Perfil</span><code>{diagnostics?.profile_name ?? report?.daybreak.profile_name ?? "—"}</code></div>
-                      <div>
-                        <span>Snapshot</span>
-                        <code>
-                          {packReport
-                            ? `${packReport.full_version} · ${packReport.missing_count} faltantes · ${packReport.mismatched_count} distintos`
-                            : diagnostics?.full_snapshot_version
-                              ? `${diagnostics.full_snapshot_version} · ${diagnostics.full_missing_count ?? 0} faltantes · ${diagnostics.full_mismatched_count ?? 0} distintos`
-                              : "sin revisar"}
-                        </code>
-                      </div>
-                    </div>
-                  </section>
 
-                  <section className="drawer-section">
-                    <h3>Archivos</h3>
-                    <div className="support-grid">
-                      {config?.daybreak_dir && (
-                        <button className="btn btn-ghost" type="button" onClick={() => void handleOpenPath(config.daybreak_dir!)}>
+                      <div className="drawer-divider" />
+
+                      <div className="drawer-btn-col">
+                        <button
+                          className={`btn ${confirmMe3Install ? "btn-primary" : "btn-ghost"}`}
+                          type="button"
+                          disabled={isBusy}
+                          onClick={() => void handleReinstallModEngine()}
+                          title="Descarga ModEngine3 v0.14.0 y lo instala en la carpeta del launcher"
+                        >
+                          <Icon.Download />
+                          {busy === "me3-install" ? "Instalando ModEngine3…" : confirmMe3Install ? "¿Seguro? Reinstalar ModEngine3" : "Reinstalar ModEngine3"}
+                        </button>
+                        <button
+                          className={`btn ${confirmRestoreSave ? "btn-primary" : "btn-ghost"}`}
+                          type="button"
+                          disabled={isBusy || gameRunning || !config?.daybreak_dir}
+                          onClick={() => void handleRestoreSave()}
+                          title="Restaura el último respaldo automático de tus partidas (.sl2 / .co2)"
+                        >
+                          <Icon.Refresh />
+                          {busy === "save-restore" ? "Restaurando save…" : confirmRestoreSave ? "¿Seguro? Restaurar último save" : "Restaurar último save"}
+                        </button>
+                        <p className="drawer-note">Tus partidas se respaldan solas al iniciar el juego (últimas 5 copias en .daybreak-saves/).</p>
+                      </div>
+                      <p className="drawer-note">La reparación conserva tus .ini y el perfil .me3 si ya existen. Lo reemplazado queda en .daybreak-backup/.</p>
+                    </section>
+                  </div>
+
+                  <div className="view-col">
+                    <section className="view-panel">
+                      <h3>Componentes técnicos</h3>
+                      {modsError && !profileMods && <div className="inline-note">{modsError}</div>}
+                      {!profileMods && !modsError && <div className="inline-note">Cargando mods del perfil…</div>}
+                      {profileMods && (
+                        <>
+                          <div className="drawer-toggle-list">
+                            {advancedToggleMods.map((m) => (
+                              <div className="drawer-toggle-row" key={m.path}>
+                                <div className="mod-toggle-info">
+                                  <div className="mod-toggle-name">
+                                    <span>{m.name}</span>
+                                    {m.category === "seamless" && <span className="tag tag-gold">Importante</span>}
+                                  </div>
+                                  <p>{m.description}</p>
+                                </div>
+                                <ToggleSwitch
+                                  checked={m.enabled}
+                                  onChange={(next) => void handleToggleMod(m, next)}
+                                  disabled={modsBusy !== null}
+                                  label={`${m.name}: ${m.enabled ? "activado" : "desactivado"}`}
+                                />
+                              </div>
+                            ))}
+                            <div className="drawer-toggle-row">
+                              <div className="mod-toggle-info">
+                                <div className="mod-toggle-name"><span>Modo seguro</span></div>
+                                <p>Desactiva Seamless Coop y los extras para diagnosticar fallos. El núcleo de DAYBREAK sigue activo.</p>
+                              </div>
+                              <ToggleSwitch
+                                checked={safeMode}
+                                onChange={(next) => void handleSafeMode(next)}
+                                disabled={modsBusy !== null || toggleableMods.length === 0}
+                                label={`Modo seguro: ${safeMode ? "activado" : "desactivado"}`}
+                              />
+                            </div>
+                          </div>
+                          <button
+                            className={`btn btn-sm ${confirmRestoreProfile ? "btn-primary" : "btn-ghost"} drawer-wide-btn`}
+                            onClick={() => void handleRestoreProfile()}
+                            disabled={profileRestoring || modsBusy !== null || busy !== null}
+                            type="button"
+                          >
+                            <Icon.Download />
+                            {profileRestoring ? "Restaurando…" : confirmRestoreProfile ? "¿Seguro? Reemplazar perfil" : "Restaurar perfil .me3 oficial"}
+                          </button>
+                        </>
+                      )}
+                    </section>
+                  </div>
+                </div>
+              )}
+
+              {view === "soporte" && (
+                <div className="view-grid">
+                  <div className="view-col">
+                    <section className="view-panel">
+                      <button className={`btn btn-primary drawer-wide-btn drawer-copy-main ${copiedKey === "logs-copy" ? "is-copied" : ""}`} type="button" onClick={() => void handleCopyLogs()}>
+                        {copiedKey === "logs-copy" ? <Icon.Check /> : <Icon.Copy />}
+                        {copiedKey === "logs-copy" ? "¡Copiado!" : "Copiar diagnóstico para Discord"}
+                      </button>
+                      <div className="diag-full soporte-summary">
+                        <div><span>Launcher</span><code>v{launcherVersion || diagnostics?.launcher_version || "?"}</code></div>
+                        <div><span>Juego</span><code>{runtime.game_running ? `Abierto${runtime.game_pid ? ` · PID ${runtime.game_pid}` : ""}` : "Cerrado"}</code></div>
+                        <div>
+                          <span>Steam</span>
+                          <code>{runtime.steam_running ? "Abierto" : "Cerrado"}</code>
+                          {!runtime.steam_running && (
+                            <button className="link-btn" type="button" onClick={() => void handleStartSteam()} disabled={steamBusy}>
+                              {steamBusy ? "Abriendo…" : "Abrir Steam"}
+                            </button>
+                          )}
+                        </div>
+                        <div><span>Perfil</span><code>{diagnostics?.profile_name ?? report?.daybreak.profile_name ?? "—"}</code></div>
+                        <div>
+                          <span>Snapshot</span>
+                          <code>
+                            {packReport
+                              ? `${packReport.full_version} · ${packReport.missing_count} faltantes · ${packReport.mismatched_count} distintos`
+                              : diagnostics?.full_snapshot_version
+                                ? `${diagnostics.full_snapshot_version} · ${diagnostics.full_missing_count ?? 0} faltantes · ${diagnostics.full_mismatched_count ?? 0} distintos`
+                                : "sin revisar"}
+                          </code>
+                        </div>
+                      </div>
+                    </section>
+                  </div>
+
+                  <div className="view-col">
+                    <section className="view-panel">
+                      <h3>Archivos</h3>
+                      <div className="support-grid">
+                        {config?.daybreak_dir && (
+                          <button className="btn btn-ghost" type="button" onClick={() => void handleOpenPath(config.daybreak_dir!)}>
+                            <Icon.Folder />
+                            Carpeta DAYBREAK
+                          </button>
+                        )}
+                        <button className="btn btn-ghost" type="button" onClick={() => void handleOpenLogs()}>
                           <Icon.Folder />
-                          Carpeta DAYBREAK
+                          Carpeta de logs
+                        </button>
+                        {diagnostics?.crash_dumps_dir && (
+                          <button className="btn btn-ghost" type="button" onClick={() => void handleOpenPath(diagnostics.crash_dumps_dir!)}>
+                            <Icon.Folder />
+                            Crash dumps
+                          </button>
+                        )}
+                        <button
+                          className="btn btn-ghost"
+                          type="button"
+                          onClick={async () => {
+                            await refreshDiagnostics();
+                            await refreshRuntime();
+                            addLog("info", "Diagnóstico actualizado.");
+                          }}
+                        >
+                          <Icon.Refresh />
+                          Actualizar diagnóstico
+                        </button>
+                      </div>
+                      {diagnostics?.latest_me3_log && (
+                        <button className="btn btn-ghost drawer-wide-btn" type="button" onClick={() => void handleOpenFile(diagnostics.latest_me3_log!)}>
+                          <Icon.Activity />
+                          Abrir último log de ModEngine3
                         </button>
                       )}
-                      <button className="btn btn-ghost" type="button" onClick={() => void handleOpenLogs()}>
-                        <Icon.Folder />
-                        Carpeta de logs
-                      </button>
-                      {diagnostics?.crash_dumps_dir && (
-                        <button className="btn btn-ghost" type="button" onClick={() => void handleOpenPath(diagnostics.crash_dumps_dir!)}>
-                          <Icon.Folder />
-                          Crash dumps
-                        </button>
-                      )}
-                      <button
-                        className="btn btn-ghost"
-                        type="button"
-                        onClick={async () => {
-                          await refreshDiagnostics();
-                          await refreshRuntime();
-                          addLog("info", "Diagnóstico actualizado.");
-                        }}
-                      >
-                        <Icon.Refresh />
-                        Actualizar diagnóstico
-                      </button>
-                    </div>
-                    {diagnostics?.latest_me3_log && (
-                      <button className="btn btn-ghost drawer-wide-btn" type="button" onClick={() => void handleOpenFile(diagnostics.latest_me3_log!)}>
-                        <Icon.Activity />
-                        Abrir último log de ModEngine3
-                      </button>
+                    </section>
+
+                    {config && (
+                      <details className="drawer-details view-details">
+                        <summary>URLs de manifiestos (solo mantenimiento)</summary>
+                        <div className="form-group">
+                          <label htmlFor="manifest-url">Manifiesto del parche</label>
+                          <div className="input-row">
+                            <input id="manifest-url" className="text-input" value={manifestDraft} onChange={(e) => setManifestDraft(e.target.value)} placeholder="https://raw.githubusercontent.com/…/manifest.json" spellCheck={false} />
+                            <button className="btn btn-primary" onClick={() => void handleSaveManifest()} disabled={isBusy || manifestDraft.trim() === config.manifest_url} type="button">Guardar</button>
+                          </div>
+                        </div>
+                        <div className="form-group">
+                          <label htmlFor="full-manifest-url">Snapshot completo</label>
+                          <div className="input-row">
+                            <input id="full-manifest-url" className="text-input" value={fullManifestDraft} onChange={(e) => setFullManifestDraft(e.target.value)} placeholder="https://raw.githubusercontent.com/…/full-manifest.json" spellCheck={false} />
+                            <button className="btn btn-primary" onClick={() => void handleSaveFullManifest()} disabled={isBusy || fullManifestDraft.trim() === config.full_manifest_url} type="button">Guardar</button>
+                          </div>
+                        </div>
+                      </details>
                     )}
-                  </section>
-
-                  {config && (
-                    <details className="drawer-details">
-                      <summary>URLs de manifiestos (solo mantenimiento)</summary>
-                      <div className="form-group">
-                        <label htmlFor="manifest-url">Manifiesto del parche</label>
-                        <div className="input-row">
-                          <input id="manifest-url" className="text-input" value={manifestDraft} onChange={(e) => setManifestDraft(e.target.value)} placeholder="https://raw.githubusercontent.com/…/manifest.json" spellCheck={false} />
-                          <button className="btn btn-primary" onClick={() => void handleSaveManifest()} disabled={isBusy || manifestDraft.trim() === config.manifest_url} type="button">Guardar</button>
-                        </div>
-                      </div>
-                      <div className="form-group">
-                        <label htmlFor="full-manifest-url">Snapshot completo</label>
-                        <div className="input-row">
-                          <input id="full-manifest-url" className="text-input" value={fullManifestDraft} onChange={(e) => setFullManifestDraft(e.target.value)} placeholder="https://raw.githubusercontent.com/…/full-manifest.json" spellCheck={false} />
-                          <button className="btn btn-primary" onClick={() => void handleSaveFullManifest()} disabled={isBusy || fullManifestDraft.trim() === config.full_manifest_url} type="button">Guardar</button>
-                        </div>
-                      </div>
-                    </details>
-                  )}
-                </>
+                  </div>
+                </div>
               )}
             </div>
-          </aside>
-        </>
+          </div>
+        </main>
       )}
-
 
       {notesOpen && modReport && (
         <div className="modal-backdrop" onClick={() => setNotesOpen(false)}>
@@ -2557,7 +3066,7 @@ export default function App() {
               <span className="whats-new-note">¡Gracias por usar Daybreak Launcher!</span>
               <div className="modal-footer-actions">
                 <button className="btn btn-primary" onClick={() => setNotesOpen(false)} type="button">
-                  ¡A jugar!
+                  Aceptar
                 </button>
               </div>
             </div>
@@ -2590,11 +3099,18 @@ export default function App() {
               <span className="whats-new-note">¡Gracias por usar Daybreak Launcher!</span>
               <div className="modal-footer-actions">
                 <button className="btn btn-primary" onClick={() => setWhatsNewOpen(false)} type="button">
-                  ¡A jugar!
+                  Aceptar
                 </button>
               </div>
             </div>
           </div>
+        </div>
+      )}
+
+      {toast && (
+        <div className={`mini-toast tone-${toast.tone}`} role="status" aria-live="polite">
+          <span className="mini-toast-dot" />
+          {toast.message}
         </div>
       )}
     </div>

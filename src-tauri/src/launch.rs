@@ -262,7 +262,17 @@ async fn ensure_steam_running() -> AppResult<()> {
     ))
 }
 
-pub async fn launch_game(config: &Config) -> AppResult<LaunchResult> {
+fn emit_stage(app: Option<&tauri::AppHandle>, stage: &str) {
+    if let Some(app) = app {
+        use tauri::Emitter;
+        let _ = app.emit("launch-stage", stage.to_string());
+    }
+}
+
+pub async fn launch_game(
+    config: &Config,
+    app: Option<&tauri::AppHandle>,
+) -> AppResult<LaunchResult> {
     let report = report_for(config);
     let mut problems: Vec<String> = Vec::new();
     if !report.game.valid {
@@ -307,7 +317,16 @@ pub async fn launch_game(config: &Config) -> AppResult<LaunchResult> {
         .with_detail("Cierra el juego antes de volver a iniciarlo desde el launcher."));
     }
 
+    emit_stage(
+        app,
+        if steam::is_running() {
+            "launching"
+        } else {
+            "steam"
+        },
+    );
     ensure_steam_running().await?;
+    emit_stage(app, "launching");
 
     // Respaldo silencioso de saves antes de lanzar (nunca bloquea el inicio).
     {
@@ -497,6 +516,7 @@ pub async fn launch_game(config: &Config) -> AppResult<LaunchResult> {
     }
 
     logging::info(&format!("Juego iniciado y estable (PID {})", game_pid));
+    emit_stage(app, "running");
     Ok(LaunchResult {
         started: true,
         message: "Juego iniciado".to_string(),

@@ -10,6 +10,18 @@ export interface WhatsNewEntry {
  */
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
+    version: "0.5.0",
+    title: "Novedades de la v0.5.0",
+    items: [
+      "Botón principal con brillo que sigue al cursor y respuesta táctil, con transiciones suaves entre estados (Verificando… → Abriendo Steam… → Iniciando… → Jugando…).",
+      "La barra de progreso tiene efecto shimmer y muestra el avance en formato claro (archivos y porcentaje).",
+      "Fondos de Nightreign con Ken Burns, parallax suave que sigue al mouse, motas etéreas en diagonal y niebla baja; cada efecto se activa o desactiva por separado en General y todo respeta el movimiento reducido. El color del botón Jugar, su brillo, la pestaña activa y las motas se adaptan al wallpaper actual.",
+      "Bandeja del sistema: al jugar o cerrar con la X el launcher se oculta en la bandeja (sin consumir recursos) y se restaura desde el ícono o el menú contextual (Abrir DAYBREAK / Jugar / Salir).",
+      "Copiar logs muestra un tilde verde y un aviso breve; barra inferior y panel Avanzado con efecto vidrio esmerilado.",
+      "Navegación superior centrada alrededor del logo con 4 pestañas (Jugar · General · Reparar · Soporte) y ventana que arranca más grande (1180×760) y se puede achicar hasta 820×540. Discord Rich Presence con interruptor y estado visible en General.",
+    ],
+  },
+  {
     version: "0.4.1",
     title: "Novedades de la v0.4.1",
     items: [
@@ -29,7 +41,7 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       "Todo lo técnico quedó escondido en Avanzado (engranaje): rutas, reparación e instalación completa, componentes, modo seguro, restaurar perfil, cerrar el juego y copiar logs/diagnóstico para soporte.",
       "Si el juego está abierto, el botón principal queda deshabilitado en «Jugando…» para evitar abrir dos instancias; el cierre forzado está en Avanzado.",
       "Verificación unificada de DAYBREAK: un solo chequeo para todo el modpack (base + skins) y una verificación profunda SHA-256 que hashea cada archivo una sola vez.",
-      "Fondos de Nightreign rotativos: cambia el wallpaper cada día y podés ciclarlo con «Cambiar fondo» en Avanzado → General.",
+      "Fondos de Nightreign con Ken Burns, parallax suave que sigue al mouse y partículas de brasas/polvo; todo se puede apagar con «Efectos de fondo» en General y respeta el movimiento reducido. El color del botón Jugar, su brillo y la pestaña activa se adaptan al wallpaper actual.",
       "La ventana ahora se puede redimensionar y el panel Avanzado se organiza en pestañas General / Reparar / Soporte.",
     ],
   },

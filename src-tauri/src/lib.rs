@@ -6,9 +6,11 @@ mod launch;
 mod logging;
 mod manifest;
 mod modengine;
+mod presence;
 mod profile;
 mod saves;
 mod steam;
+mod tray;
 mod update;
 mod verify;
 
@@ -505,9 +507,19 @@ async fn restore_latest_save(
 }
 
 #[tauri::command]
-async fn launch_game(state: State<'_, ConfigState>) -> AppResult<LaunchResult> {
+fn set_discord_presence(
+    state: State<'_, ConfigState>,
+    playing: bool,
+    version: String,
+) -> String {
+    let enabled = state.get().discord_rpc;
+    presence::set_presence(playing, &version, enabled)
+}
+
+#[tauri::command]
+async fn launch_game(app: AppHandle, state: State<'_, ConfigState>) -> AppResult<LaunchResult> {
     let cfg = state.get();
-    let res = launch::launch_game(&cfg).await;
+    let res = launch::launch_game(&cfg, Some(&app)).await;
     if let Err(e) = &res {
         logging::error(&format!("Error al lanzar el juego: {e}"));
     }
@@ -736,6 +748,10 @@ pub fn run() {
             ));
             let state = ConfigState::load(config_dir.join("config.json"));
             app.manage(state);
+            tray::install_close_handler(app);
+            if let Err(e) = tray::setup_tray(app) {
+                logging::warn(&format!("No se pudo crear el ícono de la bandeja: {e}"));
+            }
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -751,6 +767,7 @@ pub fn run() {
             ping_pack_version,
             install_modengine,
             restore_latest_save,
+            set_discord_presence,
             launch_game,
             get_runtime_status,
             close_game,

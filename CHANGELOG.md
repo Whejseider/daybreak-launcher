@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.5.0
+
+- Botón principal con *magnetic glow* (gradiente radial que sigue al cursor), `active` táctil, transición animada de etiqueta y etapas integradas de lanzamiento: Verificando… → Abriendo Steam… → Iniciando… → Jugando… (eventos `launch-stage` desde Rust).
+- Barra de progreso con shimmer y texto humano (archivos y porcentaje), para actualización, reparación, ModEngine3 y verificación profunda.
+- Copiar logs / diagnóstico: ícono de check verde por ~2 s y mini toast («Diagnóstico copiado. Pegalo en Discord.»).
+- Wallpapers: crossfade de 700 ms, rotación automática cada 5 minutos (pausada con la ventana oculta), Ken Burns sutil (scale 1.0 → 1.06 + drift), miniaturas de los 6 fondos con borde dorado en el activo y toggle «Rotar fondos automáticamente» en General.
+- Glassmorphism en barra inferior, drawer y popover.
+- Bandeja del sistema (Tauri tray): ocultar al lanzar (config `minimize_on_launch`) o al cerrar con la X (nueva config `close_to_tray`), restaurar con clic izquierdo, menú «Abrir DAYBREAK / Jugar / Salir»; animaciones CSS y rotación pausadas mientras está oculta.
+- Discord Rich Presence (`discord-rich-presence`) con toggle y estado visible en Avanzado → General; Application ID de DAYBREAK incluido por defecto (`1588819899826831382`), sobreescribible con `DAYBREAK_DISCORD_CLIENT_ID`; falla en silencio si Discord no está abierto.
+- Escala fluida con `html { font-size: clamp(14px, 0.5vw + 9.4px, 16px) }` y medidas principales en `rem`: en 920×580 se ve igual y en 1920×1080 crece ~14 % sin `zoom` ni `transform: scale`. Contenedor de vistas hasta 1280 px y Hero hasta 760 px en monitores anchos.
+- Ventana por defecto 1180×760 con mínimo 820×540 (redimensionable y maximizable). Barra superior con las 4 pestañas (Jugar · General · Reparar · Soporte) agrupadas y centradas alrededor del logo con separadores; solo los controles de ventana quedan a la derecha.
+- Fondo en capas: Ken Burns (scale 1.06→1.11, 27 s), parallax muy suave con el mouse (±9/±6 px, capa interna separada), 22 motas etéreas en Canvas (1–3 px, subida diagonal, oscilación y fade in/out, color `--accent` interpolado suave) y niebla baja (dos capas radiales difuminadas en contramovimiento). Toggles individuales Ken Burns / Parallax / Partículas / Niebla baja en General (persistidos en localStorage, con migración del interruptor único); capas atenuadas en General/Reparar/Soporte, pausadas con ventana oculta/en bandeja y desactivadas con `prefers-reduced-motion`.
+- Acento dinámico según wallpaper: cada uno de los 6 fondos tiene una paleta curada (color principal, glow, soft/border y texto con contraste) aplicada en `:root`; el botón Jugar, su magnetic glow y la pestaña activa transicionan ~700 ms al cambiar de fondo. Los estados Actualizar/Reparar/error mantienen ámbar/rojo fijos.
+- Navegación superior con el logo centrado y 4 pestañas (Jugar · General · Reparar · Soporte): el drawer lateral se reemplazó por vistas completas con grilla de 2 columnas (1 columna debajo de 860 px) y ancho máximo 1080 px, scroll propio por vista que vuelve arriba al cambiar de pestaña; barra inferior solo en Jugar; el botón «Ajustes» abre General y el logo vuelve a Jugar. Esc vuelve a Jugar desde cualquier pestaña.
+- Correcciones: fondos sin superposición (solo dos capas con limpieza a los 760 ms), scroll del drawer reiniciado al cambiar de pestaña, modal de novedades con scroll interno y footer fijo, botón de maximizar/restaurar en la barra superior.
+
 ## 0.4.1
 
 - Auto-instalación de ModEngine3 v0.14.0: si no se detecta `me3.exe`, el hero muestra «Falta ModEngine3» y el CTA principal «Instalar ModEngine3» (descarga fijada por URL + SHA-256, extracción segura y ruta guardada). Ante error de descarga o bloqueo, mensaje claro sobre Windows Defender / Smart App Control y exclusiones. En Avanzado → Reparar: «Reinstalar ModEngine3» con confirmación.
