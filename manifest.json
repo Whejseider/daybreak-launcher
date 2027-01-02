@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "version": "2027.01.01",
+  "version": "2027.01.02",
   "name": "DAYBREAK 2.1.9 Hotfix-1 + Skin Overhaul",
-  "notes": "Paquete corregido: variantes _l de skins, textos LATAM 1056 + textos de Skin Overhaul, corrección de item_dlc01.",
-  "published_at": "2027-01-01T08:19:23Z",
+  "notes": "Se agregan textos en inglés (engus) para nombres de jefes/objetos y UnlockTheFps (DLL + config) para que todos tengan los mismos archivos.",
+  "published_at": "2027-01-02T02:32:04Z",
   "base_url": null,
   "base_required": [
     "Daybreak Launcher - 2.1.9 Hotfix-1.me3",
@@ -2943,6 +2943,36 @@
       "size": 2494257,
       "sha256": "f956fdc4d260b50a147aef3109eab2bdc05915745afd9829f23381ecbd305e7d",
       "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.01/f956fdc4d260b50a147aef3109eab2bdc05915745afd9829f23381ecbd305e7d.bin"
+    },
+    {
+      "path": "mod/msg/engus/item_dlc01.msgbnd.dcx",
+      "size": 210016,
+      "sha256": "1edad86238b1733b4e123acedec97d8575a78b534108dcc069a8b105386dff24",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.02/1edad86238b1733b4e123acedec97d8575a78b534108dcc069a8b105386dff24.bin"
+    },
+    {
+      "path": "mod/msg/engus/menu_dlc01.msgbnd.dcx",
+      "size": 171104,
+      "sha256": "c40bfaf4e1ef39d81ff0474c494d04c3cac0da9bb82ba25a4114377809a274c5",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.02/c40bfaf4e1ef39d81ff0474c494d04c3cac0da9bb82ba25a4114377809a274c5.bin"
+    },
+    {
+      "path": "mod/msg/engus/ngword.msgbnd.dcx",
+      "size": 6240,
+      "sha256": "87ff1673466413108ef1fc6fb56a53208e80f9339a4e5346cc99108ffd7181ea",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.02/87ff1673466413108ef1fc6fb56a53208e80f9339a4e5346cc99108ffd7181ea.bin"
+    },
+    {
+      "path": "dll/UnlockTheFps.dll",
+      "size": 380928,
+      "sha256": "aac2b2872eb3a8111e4cf0647ef5425ce00bd829110def5863c47c3ffdba29ae",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.02/aac2b2872eb3a8111e4cf0647ef5425ce00bd829110def5863c47c3ffdba29ae.bin"
+    },
+    {
+      "path": "dll/UnlockTheFps/config.ini",
+      "size": 27,
+      "sha256": "bbdad62ec1e9f5cb737134669dc3b11f078a123dbacfa456852994d8dd6c2999",
+      "url": "https://github.com/Whejseider/daybreak-launcher/releases/download/mod-2027.01.02/bbdad62ec1e9f5cb737134669dc3b11f078a123dbacfa456852994d8dd6c2999.bin"
     }
   ]
 }
