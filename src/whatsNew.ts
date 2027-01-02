@@ -10,8 +10,8 @@ export interface WhatsNewEntry {
  */
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
-    version: "0.3.0",
-    title: "Novedades de la v0.3.0",
+    version: "0.3.1",
+    title: "Novedades de la v0.3.1",
     items: [
       "Nueva tarjeta «Instalación completa»: el launcher ahora puede revisar y reparar toda la instalación de DAYBREAK (dlls, herramientas, Seamless Coop y todo `mod/`) desde un snapshot completo guardado en GitHub. Si un amigo borró un archivo base como `UnlockTheFps.dll`, ya no hace falta reinstalar todo a mano.",
       "La reparación descarga solo las partes que faltan o están distintas, verifica cada archivo por SHA-256, conserva tus `.ini` y tu perfil `.me3` si ya existen, y respalda lo reemplazado en `.daybreak-backup/`.",

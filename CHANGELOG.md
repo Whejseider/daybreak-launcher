@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.3.0
+## 0.3.1
 
 - Nueva tarjeta «Instalación completa»: revisión y reparación de **toda** la instalación de DAYBREAK (dlls, `tools/`, Seamless Coop y todo `mod/`) desde un snapshot completo versionado en GitHub Releases (`full-manifest.json`, partes ZIP verificadas por SHA-256). Pensado para cuando un amigo borra un archivo base (por ejemplo `UnlockTheFps.dll`) que el parche incremental nunca incluía.
 - La reparación descarga solo las partes necesarias, verifica cada archivo extraído por SHA-256, conserva `.ini` y perfil `.me3` existentes (se restauran solo si faltan) y guarda lo reemplazado en `.daybreak-backup/`.
